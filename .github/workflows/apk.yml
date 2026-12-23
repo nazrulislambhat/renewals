@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # The website and pictures don't change the app.
-    paths-ignore: ["site/**", "branding/**", "docs/**", "**.md"]
+    paths-ignore: ["site/**", "branding/**", "docs/**", "vercel.json", "**.md"]
   workflow_dispatch:
 
 permissions:
@@ -45,6 +45,8 @@ jobs:
         run: |
           cd build/screenshots
           git init -q -b screenshots
+          # Pictures only: Vercel shouldn't publish this branch.
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json
           git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -qm "Screenshots of $GITHUB_SHA"
