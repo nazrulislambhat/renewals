@@ -16,8 +16,7 @@ import 'package:tickpocket/data/store.dart';
 import 'package:tickpocket/services/logos.dart';
 import 'package:tickpocket/services/reminders.dart';
 import 'package:tickpocket/ui/editor_page.dart';
-import 'package:tickpocket/ui/home_page.dart';
-import 'package:tickpocket/ui/settings_page.dart';
+import 'package:tickpocket/ui/shell.dart';
 import 'package:tickpocket/ui/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -88,11 +87,17 @@ Future<void> _save(WidgetTester t, String name) async {
   });
 }
 
+/// Tests normally draw shadows as solid blocks. Pictures should look real.
+class _Binding extends AutomatedTestWidgetsFlutterBinding {
+  @override
+  bool get disableShadows => false;
+}
+
 void main() {
+  _Binding();
   late SharedPreferences prefs;
 
   setUpAll(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();
     await Logos.instance.load();
   });
@@ -128,7 +133,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  HomePage home(AppStore s) => HomePage(
+  AppShell home(AppStore s) => AppShell(
     store: s,
     session: AppSession(s),
     reminders: Reminders(),
@@ -180,10 +185,15 @@ void main() {
         store: s,
         reminders: Reminders(),
         today: _today,
-        existing: _everyday[4],
+        existing: _everyday[3],
       ),
     );
     await _save(t, 'editor');
+    await t.drag(find.byType(ListView).first, const Offset(0, -452));
+    await t.pumpAndSettle();
+    await _save(t, 'editor_reminders');
+    await t.drag(find.byType(ListView).first, const Offset(0, 452));
+    await t.pumpAndSettle();
     await t.tap(find.text('Add a logo'));
     await t.pumpAndSettle();
     await _save(t, 'logo_picker');
@@ -191,11 +201,31 @@ void main() {
 
   testWidgets('settings', (t) async {
     final s = await store(t, _everyday);
-    await show(
-      t,
-      SettingsPage(store: s, session: AppSession(s), reminders: Reminders()),
-    );
+    await show(t, home(s));
+    await t.tap(find.text('Settings'));
+    await t.pumpAndSettle();
     await _save(t, 'settings');
+  });
+
+  testWidgets('everything', (t) async {
+    await show(t, home(await store(t, _brands)));
+    await t.tap(find.text('Everything'));
+    await t.pumpAndSettle();
+    await _save(t, 'everything');
+  });
+
+  testWidgets('everything, for the store', (t) async {
+    await show(t, home(await store(t, _everyday)));
+    await t.tap(find.text('Everything'));
+    await t.pumpAndSettle();
+    await _save(t, 'everything_plain');
+  });
+
+  testWidgets('day sheet', (t) async {
+    await show(t, home(await store(t, _brands)));
+    await t.tap(find.bySemanticsLabel(RegExp('^Monday 28 December')));
+    await t.pumpAndSettle();
+    await _save(t, 'day');
   });
 
   testWidgets('sign in', (t) async {

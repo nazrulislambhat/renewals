@@ -11,6 +11,7 @@ import '../data/store.dart';
 import '../services/logos.dart';
 import '../services/reminders.dart';
 import 'badge.dart';
+import 'fit_width.dart';
 import 'logo_picker.dart';
 import 'theme.dart';
 
@@ -56,6 +57,8 @@ class _EditorPageState extends State<EditorPage> {
   late final _price = TextEditingController(
     text: _s == null || _s.amountMinor == 0
         ? ''
+        : _s.amountMinor % 100 == 0
+        ? '${_s.amountMinor ~/ 100}'
         : '${_s.amountMinor ~/ 100}.'
               '${(_s.amountMinor % 100).toString().padLeft(2, '0')}',
   );
@@ -208,8 +211,13 @@ class _EditorPageState extends State<EditorPage> {
     );
     // Ask only now, when the reason is obvious.
     if (s.reminders.isNotEmpty) {
-      await widget.reminders.refreshStatus();
-      if (!widget.reminders.allowed) await widget.reminders.askPermission();
+      try {
+        await widget.reminders.refreshStatus();
+        if (!widget.reminders.allowed) await widget.reminders.askPermission();
+      } catch (e) {
+        // Never lose the item because the question couldn't be asked.
+        debugPrint('Could not check notifications: $e');
+      }
     }
     await widget.store.save(s);
     navigator.pop();
@@ -223,8 +231,15 @@ class _EditorPageState extends State<EditorPage> {
             next == null
                 ? 'Saved. All its reminder times have already passed.'
                 : 'Saved. Next reminder ${next.day} ${shortMonth(next.month)}, '
-                      '${_clock(next.hour, next.minute)}',
+                      '${_clock(next.hour, next.minute)}'
+                      '${widget.reminders.exact ? '' : '. It may arrive late.'}',
           ),
+          action: next == null || widget.reminders.exact
+              ? null
+              : SnackBarAction(
+                  label: 'Make exact',
+                  onPressed: widget.reminders.askExact,
+                ),
         ),
       );
     }
@@ -499,12 +514,14 @@ class _PickRow extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     contentPadding: EdgeInsets.zero,
     title: Text(label),
-    trailing: Text(
-      value,
-      style: TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        color: context.colors.ink,
+    trailing: FitWidth(
+      child: Text(
+        value,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: context.colors.ink,
+        ),
       ),
     ),
     onTap: onTap,

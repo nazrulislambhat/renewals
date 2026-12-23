@@ -101,7 +101,7 @@ class LogoTile extends StatelessWidget {
 Color _on(int background) =>
     ThemeData.estimateBrightnessForColor(Color(background)) == Brightness.dark
     ? Colors.white
-    : const Color(0xFF111113);
+    : const Color(0xFF16181A);
 
 /// Draws a brand's one-colour mark on its own colour.
 class _GlyphPainter extends CustomPainter {

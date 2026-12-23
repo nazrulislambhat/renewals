@@ -19,5 +19,13 @@ String friendlyDate(DateTime day, DateTime today) {
   return '${weekdayNames[day.weekday - 1]}, $date';
 }
 
+/// The day without its date, for rows that already show the number.
+String dayWord(DateTime day, DateTime today) =>
+    switch (day.difference(today).inDays) {
+      0 => 'Today',
+      1 => 'Tomorrow',
+      _ => weekdayNames[day.weekday - 1],
+    };
+
 String fullDate(DateTime d) =>
     '${weekdayNames[d.weekday - 1]} ${d.day} ${monthName(d.month)} ${d.year}';

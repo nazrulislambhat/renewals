@@ -1,7 +1,7 @@
 name: tickpocket
 description: Never miss a renewal. Subscriptions, bills, domains and recurring payments, all in one pocket.
 publish_to: none
-version: 0.4.0+4
+version: 0.5.0+5
 
 environment:
   sdk: ^3.12.0
@@ -27,17 +27,23 @@ flutter:
     - assets/logos/brands.tsv
     - assets/logos/color/
   fonts:
-    - family: Familjen Grotesk
+    - family: Instrument Sans
       fonts:
-        - asset: assets/fonts/FamiljenGrotesk-700.ttf
-          weight: 700
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/Inter-400.ttf
+        - asset: assets/fonts/InstrumentSans-400.ttf
           weight: 400
-        - asset: assets/fonts/Inter-500.ttf
+        - asset: assets/fonts/InstrumentSans-500.ttf
           weight: 500
-        - asset: assets/fonts/Inter-600.ttf
+        - asset: assets/fonts/InstrumentSans-600.ttf
           weight: 600
-        - asset: assets/fonts/Inter-700.ttf
+        - asset: assets/fonts/InstrumentSans-700.ttf
+          weight: 700
+    - family: Rupee
+      fonts:
+        - asset: assets/fonts/Rupee-400.ttf
+          weight: 400
+        - asset: assets/fonts/Rupee-500.ttf
+          weight: 500
+        - asset: assets/fonts/Rupee-600.ttf
+          weight: 600
+        - asset: assets/fonts/Rupee-700.ttf
           weight: 700

@@ -57,7 +57,7 @@ class Reminders extends ChangeNotifier {
       importance: Importance.high,
       priority: Priority.high,
       category: AndroidNotificationCategory.reminder,
-      color: Color(0xFF2B2FA8),
+      color: Color(0xFFC81E25),
     ),
   );
 

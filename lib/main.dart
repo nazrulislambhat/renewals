@@ -11,7 +11,7 @@ import 'core/config.dart';
 import 'data/store.dart';
 import 'services/logos.dart';
 import 'services/reminders.dart';
-import 'ui/home_page.dart';
+import 'ui/shell.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -45,12 +45,12 @@ Future<void> main() async {
     },
   );
   final session = AppSession(store);
-  runApp(TickpocketApp(store: store, session: session, reminders: reminders));
+  runApp(TickPocketApp(store: store, session: session, reminders: reminders));
   await session.start();
 }
 
-class TickpocketApp extends StatefulWidget {
-  const TickpocketApp({
+class TickPocketApp extends StatefulWidget {
+  const TickPocketApp({
     super.key,
     required this.store,
     required this.session,
@@ -62,10 +62,10 @@ class TickpocketApp extends StatefulWidget {
   final Reminders reminders;
 
   @override
-  State<TickpocketApp> createState() => _TickpocketAppState();
+  State<TickPocketApp> createState() => _TickPocketAppState();
 }
 
-class _TickpocketAppState extends State<TickpocketApp> {
+class _TickPocketAppState extends State<TickPocketApp> {
   late DateTime _today = dateOnly(DateTime.now());
   late final AppLifecycleListener _lifecycle;
 
@@ -95,8 +95,14 @@ class _TickpocketAppState extends State<TickpocketApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'tickpocket',
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: widget.store.appearance,
+    builder: (context, mode, _) => _app(mode),
+  );
+
+  Widget _app(ThemeMode mode) => MaterialApp(
+    title: 'TickPocket',
+    themeMode: mode,
     debugShowCheckedModeBanner: false,
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
@@ -106,7 +112,7 @@ class _TickpocketAppState extends State<TickpocketApp> {
         Stage.loading => const Scaffold(),
         Stage.signedOut => SignInPage(session: widget.session),
         Stage.newPassword => NewPasswordPage(session: widget.session),
-        Stage.ready => HomePage(
+        Stage.ready => AppShell(
           store: widget.store,
           session: widget.session,
           reminders: widget.reminders,

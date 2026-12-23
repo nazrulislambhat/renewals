@@ -87,6 +87,7 @@ class _RollingTextState extends State<RollingText>
       excludeSemantics: true,
       child: FittedBox(
         fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
         child: Row(mainAxisSize: MainAxisSize.min, children: slots),
       ),
     );

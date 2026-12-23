@@ -123,6 +123,8 @@ void main() {
     expect(Currency.inr.format(12345678), '₹1,23,456.78');
     expect(Currency.usd.format(12345678), r'$123,456.78');
     expect(Currency.usd.format(5897), r'$58.97');
+    expect(Currency.inr.format(1800000), '₹18,000');
+    expect(Currency.usd.format(105), r'$1.05');
     expect(parseMinor('1,499.5'), 149950);
     expect(parseMinor(''), 0);
     expect(parseMinor('12.345'), isNull);

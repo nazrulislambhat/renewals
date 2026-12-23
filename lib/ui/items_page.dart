@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+
+import '../core/billing.dart';
+import '../core/dates.dart';
+import '../data/store.dart';
+import '../services/reminders.dart';
+import 'badge.dart';
+import 'renewal_row.dart';
+import 'theme.dart';
+
+enum _Sort {
+  next('Next'),
+  price('Price'),
+  name('Name');
+
+  const _Sort(this.label);
+  final String label;
+}
+
+/// Every item in one list, however far away its next date is.
+class ItemsPage extends StatefulWidget {
+  const ItemsPage({
+    super.key,
+    required this.store,
+    required this.reminders,
+    required this.today,
+  });
+
+  final AppStore store;
+  final Reminders reminders;
+  final DateTime today;
+
+  @override
+  State<ItemsPage> createState() => _ItemsPageState();
+}
+
+class _ItemsPageState extends State<ItemsPage> {
+  final _query = TextEditingController();
+  _Sort _sort = _Sort.next;
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  void _edit([Subscription? s]) => openEditor(
+    context,
+    store: widget.store,
+    reminders: widget.reminders,
+    today: widget.today,
+    existing: s,
+  );
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.store,
+    builder: (context, _) {
+      final c = context.colors;
+      final q = _query.text.trim().toLowerCase();
+      final active = <(Subscription, DateTime)>[];
+      final finished = <Subscription>[];
+      for (final s in widget.store.items) {
+        if (!s.name.toLowerCase().contains(q)) continue;
+        final next = s.nextOnOrAfter(widget.today);
+        next == null ? finished.add(s) : active.add((s, next));
+      }
+      int byName(Subscription a, Subscription b) =>
+          a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      active.sort((a, b) {
+        final first = switch (_sort) {
+          _Sort.next => a.$2.compareTo(b.$2),
+          _Sort.price => b.$1.amountMinor.compareTo(a.$1.amountMinor),
+          _Sort.name => 0,
+        };
+        return first != 0 ? first : byName(a.$1, b.$1);
+      });
+      finished.sort((a, b) => b.anchor.compareTo(a.anchor));
+
+      String when(DateTime d) =>
+          '${d.day} ${monthName(d.month)}'
+          '${d.year == widget.today.year ? '' : ' ${d.year}'}';
+      Widget row(Subscription s, DateTime d) => RenewalRow(
+        leading: LogoTile.of(s, size: 42),
+        title: s.name,
+        subtitle: '${when(d)}, ${s.cycle.label.toLowerCase()}',
+        price: widget.store.currency.priceOf(s),
+        muted: s.reminders.isEmpty,
+        onTap: () => _edit(s),
+      );
+      final count = widget.store.items.length;
+
+      return Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                children: [
+                  Row(
+                    children: [
+                      const Expanded(child: PageTitle('Everything')),
+                      IconButton.filled(
+                        tooltip: 'Add a renewal',
+                        icon: const Icon(Icons.add),
+                        onPressed: _edit,
+                      ),
+                    ],
+                  ),
+                  if (count == 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: Text(
+                        'Everything you add shows here, soonest first.',
+                        style: TextStyle(fontSize: 16, color: c.muted),
+                      ),
+                    )
+                  else ...[
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _query,
+                      textInputAction: TextInputAction.search,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText:
+                            'Search $count ${count == 1 ? 'item' : 'items'}',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: q.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Clear search',
+                                icon: const Icon(Icons.close),
+                                onPressed: () => setState(_query.clear),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final s in _Sort.values)
+                          ChoiceChip(
+                            label: Text(s.label),
+                            selected: _sort == s,
+                            onSelected: (_) => setState(() => _sort = s),
+                          ),
+                      ],
+                    ),
+                    for (final (s, next) in active) row(s, next),
+                    if (active.isEmpty && finished.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 20),
+                        child: Text(
+                          'Nothing called “${_query.text.trim()}”.',
+                          style: TextStyle(fontSize: 16, color: c.muted),
+                        ),
+                      ),
+                    if (finished.isNotEmpty) ...[
+                      const SectionTitle('Finished'),
+                      for (final s in finished) row(s, s.anchor),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// The large title at the top of a tab.
+class PageTitle extends StatelessWidget {
+  const PageTitle(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 52),
+    alignment: Alignment.centerLeft,
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 28,
+          letterSpacing: -1,
+          fontWeight: FontWeight.w600,
+          color: context.colors.ink,
+        ),
+      ),
+    ),
+  );
+}
+
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 26, bottom: 2),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: context.colors.muted,
+        ),
+      ),
+    ),
+  );
+}

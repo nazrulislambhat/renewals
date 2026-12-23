@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/billing.dart';
@@ -13,7 +14,11 @@ import 'remote.dart';
 /// the account. Changes made offline wait in [_dirty] / [_deleted].
 class AppStore extends ChangeNotifier {
   AppStore(this._prefs, {this.onChanged})
-    : currency = Currency.parse(_prefs.getString('currency'));
+    : currency = Currency.parse(_prefs.getString('currency')),
+      appearance = ValueNotifier(
+        ThemeMode.values.asNameMap()[_prefs.getString('appearance')] ??
+            ThemeMode.system,
+      );
 
   final SharedPreferences _prefs;
 
@@ -21,6 +26,9 @@ class AppStore extends ChangeNotifier {
   final void Function(List<Subscription> items)? onChanged;
 
   Currency currency;
+
+  /// Light, dark or whatever the phone uses.
+  final ValueNotifier<ThemeMode> appearance;
   bool syncFailed = false;
   bool syncing = false;
 
@@ -29,10 +37,22 @@ class AppStore extends ChangeNotifier {
   List<Subscription> _items = [];
   Set<String> _dirty = {};
   Set<String> _deleted = {};
+
+  /// Items the database turned down. Kept on the phone and skipped until they
+  /// are edited, so they can't hold up everything else.
+  final Set<String> _refused = {};
+
+  /// How many saved items couldn't be read, until the person has been told.
+  int unreadable = 0;
   Future<void> _queue = Future.value();
 
   List<Subscription> get items => List.unmodifiable(_items);
   bool get hasUnsynced => _dirty.isNotEmpty || _deleted.isNotEmpty;
+
+  List<Subscription> get refused => [
+    for (final s in _items)
+      if (_refused.contains(s.id)) s,
+  ];
 
   static const _guest = 'guest';
   String get _scope => _userId ?? _guest;
@@ -42,10 +62,15 @@ class AppStore extends ChangeNotifier {
   Future<void> open(String? userId, Remote? remote) async {
     _userId = userId;
     _remote = remote;
-    _read(_scope);
+    final damaged = _read(_scope);
+    if (damaged.isNotEmpty) {
+      await _setAside(damaged);
+      await _write();
+    }
     if (userId != null) {
-      final guest = _decode(_prefs.getString('items_$_guest'));
-      if (guest.isNotEmpty) {
+      final (guest, bad) = _decode(_prefs.getString('items_$_guest'));
+      if (bad.isNotEmpty) await _setAside(bad);
+      if (guest.isNotEmpty || bad.isNotEmpty) {
         // Fresh ids: the same phone may sign in to a second account later.
         final moved = [for (final s in guest) s.withId(newId())];
         _items = [..._items, ...moved];
@@ -66,6 +91,7 @@ class AppStore extends ChangeNotifier {
       s,
     ];
     if (_userId != null) _dirty.add(s.id);
+    _refused.remove(s.id);
     await _write();
     _changed();
     unawaited(sync());
@@ -83,6 +109,7 @@ class AppStore extends ChangeNotifier {
         if (x.id != id) x,
     ];
     _dirty.remove(id);
+    _refused.remove(id);
     if (_userId != null) _deleted.add(id);
     await _write();
     _changed();
@@ -95,11 +122,23 @@ class AppStore extends ChangeNotifier {
     await _prefs.setString('currency', c.name);
   }
 
+  Future<void> setAppearance(ThemeMode mode) async {
+    appearance.value = mode;
+    await _prefs.setString('appearance', mode.name);
+  }
+
   /// Removes this account's copy from the phone (sign out, account deletion).
   Future<void> forget(String userId) async {
-    for (final k in ['items_', 'dirty_', 'deleted_']) {
+    for (final k in ['items_', 'dirty_', 'deleted_', 'damaged_', 'unread_']) {
       await _prefs.remove('$k$userId');
     }
+  }
+
+  /// The person has seen the notice about unreadable items.
+  Future<void> dismissUnreadable() async {
+    unreadable = 0;
+    notifyListeners();
+    await _prefs.remove('unread_$_scope');
   }
 
   /// Runs one at a time, so an older pull can't overwrite a newer push.
@@ -120,12 +159,20 @@ class AppStore extends ChangeNotifier {
         _deleted.remove(id);
       }
       for (final id in _dirty.toList()) {
+        if (_refused.contains(id)) continue;
         final sent = _find(id);
         if (sent == null) {
           _dirty.remove(id);
           continue;
         }
-        await remote.upsert(sent);
+        try {
+          await remote.upsert(sent);
+        } on ItemRefused catch (e) {
+          if (switched()) return;
+          debugPrint('The database refused an item: $e');
+          if (identical(_find(id), sent)) _refused.add(id);
+          continue;
+        }
         if (switched()) return;
         // Edited again while sending: keep it queued.
         if (identical(_find(id), sent)) _dirty.remove(id);
@@ -164,11 +211,28 @@ class AppStore extends ChangeNotifier {
     onChanged?.call(items);
   }
 
-  void _read(String scope) {
-    _items = _decode(_prefs.getString('items_$scope'));
+  /// Loads a scope and returns the text of any item that couldn't be read.
+  List<String> _read(String scope) {
+    final (items, damaged) = _decode(_prefs.getString('items_$scope'));
+    _items = items;
+    _refused.clear();
+    unreadable = _prefs.getInt('unread_$scope') ?? 0;
     _dirty = {...?_prefs.getStringList('dirty_$scope')};
     _deleted = {...?_prefs.getStringList('deleted_$scope')};
     syncFailed = false;
+    return damaged;
+  }
+
+  /// Keeps the original text of damaged items before anything is saved over
+  /// it, so they can still be recovered.
+  Future<void> _setAside(List<String> damaged) async {
+    final scope = _scope;
+    unreadable += damaged.length;
+    await _prefs.setStringList('damaged_$scope', [
+      ...?_prefs.getStringList('damaged_$scope'),
+      ...damaged,
+    ]);
+    await _prefs.setInt('unread_$scope', unreadable);
   }
 
   Future<void> _write() async {
@@ -181,17 +245,27 @@ class AppStore extends ChangeNotifier {
     await _prefs.setStringList('deleted_$scope', deleted);
   }
 
-  static List<Subscription> _decode(String? raw) {
-    if (raw == null) return [];
+  /// Reads items one at a time, so a damaged one can't take the rest with it.
+  static (List<Subscription>, List<String>) _decode(String? raw) {
+    if (raw == null) return ([], []);
+    final Object? all;
     try {
-      return [
-        for (final j in jsonDecode(raw) as List)
-          Subscription.fromJson(j as Map<String, dynamic>),
-      ];
-    } catch (e) {
-      debugPrint('Ignoring unreadable cache: $e');
-      return [];
+      all = jsonDecode(raw);
+    } on FormatException {
+      return ([], [raw]);
     }
+    if (all is! List) return ([], [raw]);
+    final items = <Subscription>[];
+    final damaged = <String>[];
+    for (final j in all) {
+      try {
+        items.add(Subscription.fromJson(j as Map<String, dynamic>));
+      } catch (e) {
+        debugPrint('Setting aside an unreadable item: $e');
+        damaged.add(jsonEncode(j));
+      }
+    }
+    return (items, damaged);
   }
 
   static final _random = Random.secure();
