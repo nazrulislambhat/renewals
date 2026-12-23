@@ -1,18 +1,167 @@
-# tickpocket
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/logo/stacked-white.svg">
+    <img src="branding/logo/stacked-colour.svg" alt="tickpocket" width="300">
+  </picture>
+</p>
 
-Never miss a renewal. Subscriptions, bills, domains and recurring payments, all
-in one pocket. Flutter, Android first. Product by StackNothing.
+<p align="center">
+  <strong>Never miss a renewal.</strong><br>
+  Subscriptions, bills, domains and recurring payments — all in one pocket.
+</p>
 
-## Get the APK
+<p align="center">
+  <a href="https://github.com/nazrulislambhat/tickpocket/releases">Download for Android</a>
+</p>
 
-Push to `main`. GitHub Actions builds it and attaches `tickpocket.apk` to a new
-release. Open the release on your phone and tap the file. Android asks once to
-allow installs from your browser.
+## Why it exists
 
-## Accounts
+Recurring payments are easy to start and easy to forget. Streaming plans, rent,
+insurance, broadband and domain names each renew on their own date, and the
+reminders are scattered across emails, bank messages and apps. You often find
+out when the money has gone, or when a domain has already lapsed.
 
-The app opens straight to the calendar and works without an account. Signing in
-is optional, under Settings, and backs everything up to Supabase.
+tickpocket puts them all on one calendar. It shows what is still to pay this
+month and what is coming next, and tells you early enough to pay, cancel or
+change your mind.
+
+It only tracks and reminds. It never connects to your bank or makes payments.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/home.png" alt="Home screen with this month's remaining total, a calendar and a list of upcoming payments"><br>
+      What's left to pay this month
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/page-turn.png" alt="A calendar page curling upwards to show the month beneath"><br>
+      Flip to the next month
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/next-month.png" alt="January's calendar and the total due that month"><br>
+      Next month's total and dates
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/reminders.png" alt="Edit screen with price, repeat and reminder choices"><br>
+      Reminders weeks, days or hours before
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/logos.png" alt="Home screen showing logos beside each subscription"><br>
+      Logos added as you type a name
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/logo-picker.png" alt="Logo sheet with upload, website and search options"><br>
+      Upload a logo or search for one
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/dark.png" alt="Home screen in dark mode"><br>
+      Dark mode
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/first-run.png" alt="Empty home screen with an Add your first button"><br>
+      First run, no account needed
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/sign-in.png" alt="Sign-in screen with an option to use the app without an account"><br>
+      Optional account for backup
+    </td>
+  </tr>
+</table>
+
+These are pictures of the real app with sample data, taken automatically on
+each build. The newest full-size set is on the
+[`screenshots`](https://github.com/nazrulislambhat/tickpocket/tree/screenshots)
+branch.
+
+## What it does
+
+- **Calendar:** a desk calendar with pages that curl over. Each due date shows
+  the service's logo, with a tick once the date has passed.
+- **Totals:** what is left to pay this month, or what is due in any other month.
+- **Anything with a date:** one-time, weekly, monthly, every 3 months or yearly.
+- **Reminders:** as many as you like per item, from a week before to the exact
+  time, or any custom number of minutes, hours, days or weeks. They are set on
+  the phone, so they work offline.
+- **Logos:** over 4,500 built in. For other services, the app can fetch one
+  from a website, or you can upload a picture and it is trimmed and centred.
+- **Works without an account:** sign in only if you want a backup or a second
+  phone. Changes made offline sync later.
+- **Currencies:** rupee, US dollar, euro, pound and New Zealand dollar. One
+  currency is used for the whole app.
+- **Accessible:** built with screen reader labels, larger text and Android's
+  "remove animations" setting in mind.
+
+## Install
+
+You need Android 7 or newer.
+
+1. Open the [releases page](https://github.com/nazrulislambhat/tickpocket/releases)
+   on your phone and tap `tickpocket.apk` under the newest build.
+2. Allow installs from your browser when Android asks.
+3. Allow notifications when you save your first reminder. In Settings, turn on
+   **Exact timing** so reminders arrive on the minute.
+
+Open the app now and then: it schedules the next 200 reminders each time.
+
+## Status
+
+In testing, and not on the Play Store yet. Android only for now. Google sign-in
+is built but switched off.
+
+## Privacy
+
+- Without an account, your items stay on your phone.
+- With an account, they are stored in Supabase, where row-level security lets
+  each person read only their own. You can delete your account and everything in
+  it from Settings.
+- Fetching a logo contacts that service's website and, if needed, Google's icon
+  service. Only the website name is sent, never your prices or dates.
+
+## How it's built
+
+| Part | Used for |
+|---|---|
+| Flutter | The app, including the page curl, which bends a picture of the page with `drawVertices` |
+| Supabase | Optional accounts and sync, with row-level security |
+| flutter_local_notifications | Reminders scheduled on the phone |
+| GitHub Actions | Tests, screenshots and an APK on every merge to `main` |
+
+### Where things are
+
+- `lib/core/billing.dart`: renewal dates and reminder times
+- `lib/core/curl.dart`: page-curl geometry
+- `lib/core/brands.dart`, `lib/core/logo_fit.dart`: logo matching and fitting
+- `lib/ui/`: screens
+- `lib/data/store.dart`: offline-first storage and sync
+- `lib/services/reminders.dart`: Android notifications
+- `lib/auth/`: sign in, sign up, reset, sign out, delete account
+- `supabase/migrations/`: database tables and rules
+- `android_overlay/`, `tool/`: Android setup and logo scripts
+- `branding/`: logos, icons, wallpapers and store pictures
+
+## Run locally
+
+    flutter create --platforms=android --org com.stacknothing --project-name tickpocket .
+    rm -f test/widget_test.dart
+    python3 tool/setup_android.py
+    flutter run
+
+`android/` is generated, so change `tool/setup_android.py` or `android_overlay/`.
+
+Run the tests with `flutter test --exclude-tags screenshots`.
+
+## Releasing an APK
+
+Every merge to `main` runs the tests, builds `tickpocket.apk` and adds it to a
+new release. To build another branch, run **Build APK** by hand under Actions.
+
+## Setting up accounts
 
 - The project URL and publishable key are in `lib/core/config.dart`. Both are
   public by design. Never commit the secret or service-role key.
@@ -25,19 +174,7 @@ is optional, under Settings, and backs everything up to Supabase.
 Google sign-in is built but off. To use it, enable the Google provider in
 Supabase, then add the GitHub Actions variable `GOOGLE_SIGN_IN` = `true`.
 
-## Logos
-
-Typing a name picks its logo. `assets/logos` holds over 4,500, built by
-`tool/build_logos.py` from Simple Icons (CC0), gilbarbara/logos (CC0) and
-LobeHub Icons (MIT). Services without open artwork are listed in that script
-with their website, and the app fetches the logo from there, falling back to
-Google's public icon service. Only the website name is sent.
-
-Uploaded pictures are trimmed, centred and stored as a small PNG with the item.
-Logos are trademarks of their owners and are used only to identify the service.
-"Check website logos" under Actions reports which websites still provide one.
-
-## Signing
+## Signing key
 
 Android refuses an update signed with a different key. Until you add your own
 key, builds share a cached test key, which GitHub deletes after a week unused.
@@ -49,25 +186,26 @@ key, builds share a cached test key, which GitHub deletes after a week unused.
 Save the output as the secret `KEYSTORE_BASE64` and the password as
 `KEYSTORE_PASSWORD`. Keep a backup: a lost key can't be replaced.
 
-## Run locally
+## Logo sources
 
-    flutter create --platforms=android --org com.stacknothing --project-name tickpocket .
-    rm -f test/widget_test.dart
-    python3 tool/setup_android.py
-    flutter run
+Typing a name picks its logo. `assets/logos` holds over 4,500, built by
+`tool/build_logos.py` from Simple Icons (CC0), gilbarbara/logos (CC0) and
+LobeHub Icons (MIT). Services without open artwork are listed in that script
+with their website, and the app fetches the logo from there, falling back to
+Google's public icon service. Only the website name is sent.
 
-`android/` is generated, so change `tool/setup_android.py` or `android_overlay/`.
+Uploaded pictures are trimmed, centred and stored as a small PNG with the item.
+Logos are trademarks of their owners and are used only to identify the service.
+"Check website logos" under Actions reports which websites still provide one.
 
 ## Brand
 
-Sources and exports are in `branding/`. `branding/build.py` draws everything.
+Logos, icons, wallpapers and store pictures are in [`branding/`](branding), with
+a one-page [brand guide](branding/brand-guide.pdf). `branding/build.py` draws
+everything.
 
-## Where things are
+Fonts: Inter, Familjen Grotesk and Space Mono, under the SIL Open Font License.
 
-- `lib/core/billing.dart`: renewal dates and reminder times
-- `lib/core/curl.dart`: page-curl geometry
-- `lib/data/store.dart`: offline-first storage and sync
-- `lib/services/reminders.dart`: Android notifications
-- `lib/auth/`: sign in, sign up, reset, sign out, delete account
+---
 
-Fonts: Inter and Familjen Grotesk, SIL Open Font License (`assets/fonts`).
+Product by [StackNothing](https://stacknothing.com).
