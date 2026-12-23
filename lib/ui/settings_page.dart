@@ -7,6 +7,7 @@ import '../data/store.dart';
 import '../services/reminders.dart';
 import 'brand_mark.dart';
 import 'items_page.dart';
+import 'renewal_row.dart';
 import 'theme.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -277,7 +278,7 @@ class _Row extends StatelessWidget {
               ),
               if (trailing case final widget?) ...[
                 const SizedBox(width: 14),
-                widget,
+                FitWidth(child: widget),
               ],
             ],
           ),

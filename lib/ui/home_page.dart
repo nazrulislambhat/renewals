@@ -435,12 +435,14 @@ class _Notice extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  action,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: c.onButton,
+                FitWidth(
+                  child: Text(
+                    action,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: c.onButton,
+                    ),
                   ),
                 ),
               ],
