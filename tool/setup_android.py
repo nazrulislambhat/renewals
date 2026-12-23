@@ -76,6 +76,7 @@ m = insert(
 """,
     after=False,
 )
+m = swap(m, 'android:label="tickpocket"', 'android:label="TickPocket"')
 path.write_text(m)
 
 # --- Gradle ---------------------------------------------------------------

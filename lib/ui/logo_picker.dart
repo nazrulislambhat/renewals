@@ -141,9 +141,7 @@ class _LogoPickerState extends State<_LogoPicker> {
                       child: Text(
                         status,
                         style: TextStyle(
-                          color: _busy == null
-                              ? const Color(0xFFDC2626)
-                              : c.muted,
+                          color: _busy == null ? c.red : c.muted,
                         ),
                       ),
                     ),
@@ -205,7 +203,7 @@ class _LogoPickerState extends State<_LogoPicker> {
           LogoTile(
             name: b.title,
             logo: b.kind == BrandKind.web ? LogoRef.none : LogoRef.brand(b),
-            color: 0xFF66666E,
+            color: 0xFF5B6167,
             size: 46,
           ),
           const SizedBox(height: 5),

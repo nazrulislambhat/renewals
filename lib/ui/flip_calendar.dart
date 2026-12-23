@@ -225,9 +225,9 @@ class _FlipCalendarState extends State<FlipCalendar>
                     boxShadow: [
                       if (i == 2)
                         const BoxShadow(
-                          color: Color(0x14000000),
-                          blurRadius: 18,
-                          offset: Offset(0, 8),
+                          color: Color(0x2416181A),
+                          blurRadius: 26,
+                          offset: Offset(0, 14),
                         ),
                     ],
                   ),
@@ -258,7 +258,12 @@ class _FlipCalendarState extends State<FlipCalendar>
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
-                  painter: _SheetPainter(_turn, () => _sheet, () => _blank),
+                  painter: _SheetPainter(
+                    _turn,
+                    () => _sheet,
+                    () => _blank,
+                    c.shadow,
+                  ),
                 ),
               ),
             ),
@@ -281,14 +286,16 @@ class _FlipCalendarState extends State<FlipCalendar>
   }
 }
 
-const _cardRadius = 18.0;
+const _cardRadius = 22.0;
 
 class _SheetPainter extends CustomPainter {
-  _SheetPainter(this.turn, this.sheet, this.blank) : super(repaint: turn);
+  _SheetPainter(this.turn, this.sheet, this.blank, this.shadow)
+    : super(repaint: turn);
 
   final Animation<double> turn;
   final ui.Image? Function() sheet;
   final ui.Image? Function() blank;
+  final double shadow;
 
   static final _identity = Matrix4.identity().storage;
 
@@ -305,7 +312,7 @@ class _SheetPainter extends CustomPainter {
     );
 
     // Shadow the lifted page casts on the one below.
-    final strength = (1 - t) * 0.16;
+    final strength = (1 - t) * shadow;
     if (strength > 0.005 && mesh.foldLeft < size.height + 40) {
       canvas.save();
       canvas.clipRRect(
@@ -373,30 +380,19 @@ class _RingsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final turn = over;
     if (turn != null && (sheet?.call() == null || turn.value < 0.76)) return;
-    const count = 12, inset = 26.0;
+    const count = 11, inset = 36.0;
     final gap = (size.width - inset * 2) / (count - 1);
     for (var i = 0; i < count; i++) {
       final x = inset + gap * i;
-      canvas.drawCircle(
-        Offset(x, size.height - 3),
-        2.6,
-        Paint()..color = colors.ink.withValues(alpha: 0.22),
-      );
       final wire = RRect.fromRectAndRadius(
         Rect.fromCenter(
           center: Offset(x, size.height / 2 - 1),
-          width: 4.5,
+          width: 5,
           height: size.height - 4,
         ),
         const Radius.circular(3),
       );
-      canvas.drawRRect(
-        wire,
-        Paint()
-          ..shader = const LinearGradient(
-            colors: [Color(0xFF7D7D84), Color(0xFFF2F2F4), Color(0xFF8A8A92)],
-          ).createShader(wire.outerRect),
-      );
+      canvas.drawRRect(wire, Paint()..color = colors.ring);
     }
   }
 
@@ -426,7 +422,7 @@ class _MonthPage extends StatelessWidget {
   /// clash with the live page's tooltips and focus.
   final bool interactive;
 
-  static const _gridHeight = 246.0;
+  static const _gridHeight = 250.0;
 
   @override
   Widget build(BuildContext context) {
@@ -441,7 +437,7 @@ class _MonthPage extends StatelessWidget {
 
     Widget arrow(IconData icon, String label, int by) => IconButton(
       onPressed: interactive ? () => onStep(by) : null,
-      icon: Icon(icon, color: c.muted),
+      icon: Icon(icon, color: c.ink),
       tooltip: interactive ? label : null,
     );
 
@@ -471,7 +467,9 @@ class _MonthPage extends StatelessWidget {
                           text: monthName(month.month),
                           children: [
                             TextSpan(
-                              text: ' ${month.year}',
+                              text: month.year == today.year
+                                  ? ''
+                                  : ' ${month.year}',
                               style: TextStyle(
                                 color: c.muted,
                                 fontWeight: FontWeight.w400,
@@ -481,7 +479,8 @@ class _MonthPage extends StatelessWidget {
                         ),
                         maxLines: 1,
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 20,
+                          letterSpacing: -0.4,
                           fontWeight: FontWeight.w600,
                           color: c.ink,
                         ),
@@ -494,13 +493,17 @@ class _MonthPage extends StatelessWidget {
                 ExcludeSemantics(
                   child: Row(
                     children: [
-                      for (final d in weekdayNames)
+                      for (final (i, d) in weekdayNames.indexed)
                         Expanded(
                           child: Text(
-                            d.substring(0, 3),
+                            d.substring(0, 1),
                             textAlign: TextAlign.center,
                             maxLines: 1,
-                            style: TextStyle(fontSize: 11, color: c.muted),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: i == 6 ? c.red : c.muted,
+                            ),
                           ),
                         ),
                     ],
@@ -550,7 +553,7 @@ class _MonthPage extends StatelessWidget {
         child: Center(
           child: Text(
             '${day.day}',
-            style: TextStyle(fontSize: 14, color: c.faint),
+            style: TextStyle(fontSize: 16, color: c.faint),
           ),
         ),
       );
@@ -560,8 +563,8 @@ class _MonthPage extends StatelessWidget {
     final Widget face;
     if (due.isEmpty) {
       face = Container(
-        width: 32,
-        height: 32,
+        width: 34,
+        height: 34,
         alignment: Alignment.center,
         decoration: isToday
             ? BoxDecoration(color: c.accent, shape: BoxShape.circle)
@@ -569,9 +572,13 @@ class _MonthPage extends StatelessWidget {
         child: Text(
           '${day.day}',
           style: TextStyle(
-            fontSize: 14,
+            fontSize: 16,
             fontWeight: FontWeight.w500,
-            color: isToday ? c.onAccent : c.ink,
+            color: isToday
+                ? c.onAccent
+                : day.weekday == DateTime.sunday
+                ? c.red
+                : c.ink,
           ),
         ),
       );
@@ -579,7 +586,7 @@ class _MonthPage extends StatelessWidget {
       face = _DayBadge(
         day: day,
         renewals: due,
-        paid: day.isBefore(today),
+        past: day.isBefore(today),
         isToday: isToday,
         bus: bus,
       );
@@ -608,14 +615,14 @@ class _DayBadge extends StatelessWidget {
   const _DayBadge({
     required this.day,
     required this.renewals,
-    required this.paid,
+    required this.past,
     required this.isToday,
     required this.bus,
   });
 
   final DateTime day;
   final List<Renewal> renewals;
-  final bool paid;
+  final bool past;
   final bool isToday;
   final PulseBus bus;
 
@@ -627,53 +634,73 @@ class _DayBadge extends StatelessWidget {
       bus: bus,
       pulseKeys: {for (final r in renewals) r.key},
       child: SizedBox(
-        width: 38,
-        height: 34,
+        width: 44,
+        height: 41,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            // A second tile peeks out when more than one thing is due.
-            if (renewals.length > 1)
-              Positioned(
-                left: 6,
-                top: 0,
-                child: Transform.rotate(
-                  angle: 0.16,
-                  child: LogoTile.of(renewals[1].sub, size: 27),
+            // Past ones fade; the date stays readable.
+            Positioned.fill(
+              child: Opacity(
+                opacity: past ? 0.45 : 1,
+                child: Stack(
+                  children: [
+                    // A second tile peeks out when more than one thing is due.
+                    if (renewals.length > 1)
+                      Positioned(
+                        left: 12,
+                        top: 0,
+                        child: LogoTile.of(renewals[1].sub, size: 30),
+                      ),
+                    Positioned(
+                      left: renewals.length > 1 ? 1 : 4,
+                      top: renewals.length > 1 ? 5 : 2,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(9),
+                          border: renewals.length > 1
+                              ? Border.all(
+                                  color: c.paper,
+                                  width: 1.5,
+                                  strokeAlign: BorderSide.strokeAlignOutside,
+                                )
+                              : null,
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x3316181A),
+                              blurRadius: 6,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: LogoTile.of(first, size: 34),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            Positioned(
-              left: 2,
-              top: 1,
-              child: Transform.rotate(
-                angle: -0.08,
-                child: LogoTile.of(first, size: 28),
               ),
             ),
             Positioned(
               right: 0,
               bottom: 0,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+                constraints: const BoxConstraints(minWidth: 17),
+                height: 17,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
-                  color: isToday ? c.accent : c.paper,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: c.paperEdge, width: 0.5),
+                  color: isToday ? c.accent : c.button,
+                  borderRadius: BorderRadius.circular(9),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (paid) Icon(Icons.check, size: 9, color: c.paid),
-                    Text(
-                      '${day.day}',
-                      style: TextStyle(
-                        fontSize: 10,
-                        height: 1.1,
-                        fontWeight: FontWeight.w600,
-                        color: isToday ? c.onAccent : c.ink,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  '${day.day}',
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.1,
+                    fontWeight: FontWeight.w700,
+                    color: isToday ? c.onAccent : c.onButton,
+                  ),
                 ),
               ),
             ),

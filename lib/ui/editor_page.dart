@@ -208,8 +208,13 @@ class _EditorPageState extends State<EditorPage> {
     );
     // Ask only now, when the reason is obvious.
     if (s.reminders.isNotEmpty) {
-      await widget.reminders.refreshStatus();
-      if (!widget.reminders.allowed) await widget.reminders.askPermission();
+      try {
+        await widget.reminders.refreshStatus();
+        if (!widget.reminders.allowed) await widget.reminders.askPermission();
+      } catch (e) {
+        // Never lose the item because the question couldn't be asked.
+        debugPrint('Could not check notifications: $e');
+      }
     }
     await widget.store.save(s);
     navigator.pop();
@@ -223,8 +228,15 @@ class _EditorPageState extends State<EditorPage> {
             next == null
                 ? 'Saved. All its reminder times have already passed.'
                 : 'Saved. Next reminder ${next.day} ${shortMonth(next.month)}, '
-                      '${_clock(next.hour, next.minute)}',
+                      '${_clock(next.hour, next.minute)}'
+                      '${widget.reminders.exact ? '' : '. It may arrive late.'}',
           ),
+          action: next == null || widget.reminders.exact
+              ? null
+              : SnackBarAction(
+                  label: 'Make exact',
+                  onPressed: widget.reminders.askExact,
+                ),
         ),
       );
     }

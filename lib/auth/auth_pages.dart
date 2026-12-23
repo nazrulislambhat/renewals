@@ -139,8 +139,7 @@ class _SignInPageState extends State<SignInPage> {
                           onSubmitted: _submit,
                         ),
                       ],
-                      if (_error != null)
-                        _Message(_error!, color: const Color(0xFFDC2626)),
+                      if (_error != null) _Message(_error!, color: c.red),
                       if (_notice != null) _Message(_notice!, color: c.paid),
                       const SizedBox(height: 20),
                       FilledButton(
@@ -309,7 +308,7 @@ class _NewPasswordPageState extends State<NewPasswordPage> {
             onSubmitted: _submit,
           ),
         ),
-        if (_error != null) _Message(_error!, color: const Color(0xFFDC2626)),
+        if (_error != null) _Message(_error!, color: context.colors.red),
         const SizedBox(height: 20),
         FilledButton(
           onPressed: _busy ? null : _submit,
