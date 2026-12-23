@@ -1,5 +1,5 @@
-"""tickpocket mark. A pocket with the tick cut out of it; where the tick leaves
-the pocket it turns solid. One colour is enough to draw it."""
+"""TickPocket mark. A pocket with the tick cut out of it; where the tick leaves
+the pocket it turns solid red. One colour is enough to draw it."""
 import pathlib
 import pathops, uharfbuzz as hb
 HERE=pathlib.Path(__file__).parent
@@ -50,7 +50,7 @@ _f={}
 def text(s,font,size,track=0):
     """(svg path at baseline 0, advance width)"""
     if font not in _f:
-        b=hb.Blob.from_file_path(f'{HERE}/fonts/{font}.ttf');_f[font]=hb.Font(hb.Face(b))
+        b=hb.Blob.from_file_path(HERE.parents[1]/f'assets/fonts/InstrumentSans-{font}.ttf');_f[font]=hb.Font(hb.Face(b))
     F=_f[font];u=F.face.upem;k=size/u;B=hb.Buffer();B.add_str(s);B.guess_segment_properties();hb.shape(F,B,{'kern':True})
     x=0;o=[]
     for i,q in zip(B.glyph_infos,B.glyph_positions):

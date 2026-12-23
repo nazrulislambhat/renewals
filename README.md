@@ -1,13 +1,13 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="branding/logo/stacked-white.svg">
-    <img src="branding/logo/stacked-colour.svg" alt="tickpocket" width="300">
+    <source media="(prefers-color-scheme: dark)" srcset="branding/logo/stacked-on-dark.svg">
+    <img src="branding/logo/stacked-colour.svg" alt="TickPocket" width="300">
   </picture>
 </p>
 
 <p align="center">
   <strong>Never miss a renewal.</strong><br>
-  Subscriptions, bills, domains and recurring payments — all in one pocket.
+  Subscriptions, bills, domains and recurring payments, all in one pocket.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@ insurance, broadband and domain names each renew on their own date, and the
 reminders are scattered across emails, bank messages and apps. You often find
 out when the money has gone, or when a domain has already lapsed.
 
-tickpocket puts them all on one calendar. It shows what is still to pay this
+TickPocket puts them all on one calendar. It shows what is still to pay this
 month and what is coming next, and tells you early enough to pay, cancel or
 change your mind.
 
@@ -50,8 +50,8 @@ It only tracks and reminds. It never connects to your bank or makes payments.
       Reminders weeks, days or hours before
     </td>
     <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/logos.png" alt="Home screen showing logos beside each subscription"><br>
-      Logos added as you type a name
+      <img src="docs/screenshots/everything.png" alt="A list of every subscription with its logo, next date and price"><br>
+      Everything in one list
     </td>
     <td width="33%" align="center" valign="top">
       <img src="docs/screenshots/logo-picker.png" alt="Logo sheet with upload, website and search options"><br>
@@ -64,7 +64,7 @@ It only tracks and reminds. It never connects to your bank or makes payments.
       Dark mode
     </td>
     <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/first-run.png" alt="Empty home screen with an Add your first button"><br>
+      <img src="docs/screenshots/first-run.png" alt="Empty home screen with an Add a renewal button"><br>
       First run, no account needed
     </td>
     <td width="33%" align="center" valign="top">
@@ -82,8 +82,9 @@ branch.
 ## What it does
 
 - **Calendar:** a desk calendar with pages that curl over. Each due date shows
-  the service's logo, with a tick once the date has passed.
+  the service's logo, which fades once the date has passed.
 - **Totals:** what is left to pay this month, or what is due in any other month.
+- **Everything:** one list of all your items, with search and sorting.
 - **Anything with a date:** one-time, weekly, monthly, every 3 months or yearly.
 - **Reminders:** as many as you like per item, from a week before to the exact
   time, or any custom number of minutes, hours, days or weeks. They are set on
@@ -95,7 +96,7 @@ branch.
 - **Currencies:** rupee, US dollar, euro, pound and New Zealand dollar. One
   currency is used for the whole app.
 - **Accessible:** built with screen reader labels, larger text and Android's
-  "remove animations" setting in mind.
+  "remove animations" setting in mind. Light and dark modes.
 
 ## Install
 
@@ -154,7 +155,7 @@ is built but switched off.
 
 `android/` is generated, so change `tool/setup_android.py` or `android_overlay/`.
 
-Run the tests with `flutter test --exclude-tags screenshots`.
+Run the tests with `flutter test --exclude-tags screenshots --dart-define=SUPABASE_URL=`.
 
 ## Releasing an APK
 
@@ -204,8 +205,12 @@ Logos, icons, wallpapers and store pictures are in [`branding/`](branding), with
 a one-page [brand guide](branding/brand-guide.pdf). `branding/build.py` draws
 everything.
 
-Fonts: Inter, Familjen Grotesk and Space Mono, under the SIL Open Font License.
+Write the name as TickPocket: capital T, capital P, no space. Web addresses,
+social handles and code use `tickpocket`.
+
+Fonts: Instrument Sans, with the rupee sign from Inter. Both are under the SIL
+Open Font License.
 
 ---
 
-Product by [StackNothing](https://stacknothing.com).
+A [StackNothing](https://stacknothing.com) product.
