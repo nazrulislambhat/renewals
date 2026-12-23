@@ -185,7 +185,7 @@ void main() {
         store: s,
         reminders: Reminders(),
         today: _today,
-        existing: _everyday[4],
+        existing: _everyday[3],
       ),
     );
     await _save(t, 'editor');
