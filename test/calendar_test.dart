@@ -39,7 +39,12 @@ void main() {
 
     await t.tap(find.byTooltip('Next month'));
     await t.pump();
+    await t.pump();
     await t.pump(const Duration(milliseconds: 200));
+    // Still turning: the page really is animating, not just swapping.
+    expect(settled, 0);
+    await t.pump(const Duration(milliseconds: 200));
+    expect(settled, 0);
     await t.pumpAndSettle();
     expect(title('January'), findsOneWidget);
     expect(settled, 1);

@@ -385,7 +385,7 @@ class _EditorPageState extends State<EditorPage> {
                     ),
                 ],
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _price,
               keyboardType: const TextInputType.numberWithOptions(
