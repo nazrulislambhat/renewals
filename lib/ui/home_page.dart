@@ -243,7 +243,10 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 2),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 260),
+                duration: const Duration(milliseconds: 320),
+                // One leaves before the other arrives, so they never overlap.
+                switchInCurve: const Interval(0.5, 1),
+                switchOutCurve: const Interval(0.5, 1),
                 child: Text(
                   caption,
                   key: ValueKey(caption),

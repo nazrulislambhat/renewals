@@ -49,8 +49,8 @@ class _FlipCalendarState extends State<FlipCalendar>
     duration: const Duration(milliseconds: 620),
   );
 
-  // Two stacked layers. While turning back, the incoming month is painted
-  // underneath for one frame so it can be captured.
+  // Two stacked layers. The incoming month is painted underneath first, so
+  // either page can be captured and its pictures are ready.
   final _topKey = GlobalKey();
   final _underKey = GlobalKey();
   late YearMonth _top = widget.month;
@@ -115,7 +115,6 @@ class _FlipCalendarState extends State<FlipCalendar>
   void _go(YearMonth shown, YearMonth target) {
     // A tap mid-turn lands the current page at once and starts the next.
     final run = ++_run;
-    final shownKey = _top == shown ? _topKey : _underKey;
     _turn.stop();
     _disposeImages();
 
@@ -125,30 +124,32 @@ class _FlipCalendarState extends State<FlipCalendar>
       _settle(run);
       return;
     }
-    if (target.compareTo(shown) > 0) {
-      final image = _capture(shownKey, MediaQuery.devicePixelRatioOf(context));
-      _top = target;
-      _under = null;
-      _start(run, image, forward: true);
-    } else {
-      _top = shown;
-      _under = target;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || run != _run) return;
-        final image = _capture(
-          _underKey,
-          MediaQuery.devicePixelRatioOf(context),
-        );
-        _start(run, image, forward: false, landing: target);
-      });
-    }
+    final forward = target.compareTo(shown) > 0;
+    _top = shown;
+    _under = target;
+    // Capture once this frame is painted: the tap's own ripple may still be
+    // waiting to draw, and a page can't be captured until it has.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || run != _run) return;
+      final image = _capture(
+        forward ? _topKey : _underKey,
+        MediaQuery.devicePixelRatioOf(context),
+      );
+      if (forward) {
+        setState(() {
+          _top = target;
+          _under = null;
+        });
+      }
+      _start(run, image, forward: forward, landing: target);
+    });
   }
 
   Future<void> _start(
     int run,
     ui.Image? image, {
     required bool forward,
-    YearMonth? landing,
+    required YearMonth landing,
   }) async {
     if (image != null) {
       final dpr = MediaQuery.devicePixelRatioOf(context);
@@ -170,7 +171,7 @@ class _FlipCalendarState extends State<FlipCalendar>
     }
     if (!mounted || run != _run) return;
     setState(() {
-      if (landing != null) _top = landing;
+      _top = landing;
       _under = null;
       _disposeImages();
     });

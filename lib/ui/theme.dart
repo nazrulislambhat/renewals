@@ -127,6 +127,14 @@ ThemeData buildTheme(Brightness brightness) {
         borderSide: BorderSide(color: c.paperEdge),
       ),
     ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.background,
+      surfaceTintColor: Colors.transparent,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: c.background,
+      surfaceTintColor: Colors.transparent,
+    ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
 }

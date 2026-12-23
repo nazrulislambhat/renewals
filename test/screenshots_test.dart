@@ -140,7 +140,8 @@ void main() {
     await _save(t, 'home');
     await t.tap(find.byTooltip('Next month'));
     await t.pump();
-    for (final (i, ms) in [200, 90, 90, 90].indexed) {
+    await t.pump();
+    for (final (i, ms) in [150, 100, 120, 120].indexed) {
       await t.pump(Duration(milliseconds: ms));
       await _save(t, 'turn_$i');
     }
