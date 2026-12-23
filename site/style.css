@@ -50,10 +50,19 @@ h1+p,h2+p{margin-top:clamp(24px,2.6vw,44px)}
 .skip{position:fixed;left:16px;top:-80px;z-index:5;background:#16181A;color:#fff;padding:12px 18px;border-radius:10px}.skip:focus{top:16px}
 .foot{display:flex;justify-content:space-between;gap:24px;padding:28px var(--gut) 36px;font-size:.82em}
 .foot a{display:inline-block;padding:10px 0;text-underline-offset:.25em;text-decoration-thickness:1px}
+/* Without 3D: the same scenes as still pictures. */
 .poster{display:none}
-.flat .poster{display:block}
-.flat .shot,.flat .shot:first-child,.flat .shot.year{height:auto}.flat .hold{position:static;height:auto;min-height:80vh;padding-top:120px;padding-bottom:80px}
-.poster{width:100%;height:auto;margin-top:40px}
+.flat .poster{display:block;width:auto;height:auto;object-fit:contain}
+.flat .shot,.flat .shot:first-child,.flat .shot.year,.flat .shot:last-child{height:auto}
+.flat .hold{position:relative;height:auto;min-height:100vh}
+.flat .shot:nth-child(6){background:#121416;--ink:#F3F4F5;--quiet:#A9B0B6;color:var(--ink)}
+.flat .shot:last-child .hold{min-height:60vh;justify-content:center;padding-top:0}
+@media (min-aspect-ratio:95/100){
+  .flat .left .poster,.flat .right .poster{position:absolute;top:50%;transform:translateY(-50%);max-width:44vw;max-height:78vh}
+  .flat .left .poster{right:var(--gut)}.flat .right .poster{left:var(--gut)}
+  .flat .mid .poster{max-width:46vw;max-height:58vh;margin-top:5vh}
+}
+@media (max-aspect-ratio:95/100){.flat .hold{padding-bottom:80px!important}.flat .poster{width:100%;max-width:440px!important;margin:56px auto 0}}
 @media (max-aspect-ratio:95/100){
   .hold,.right .hold,.mid .hold{justify-content:flex-start;align-items:flex-start;text-align:left;padding:clamp(100px,14svh,130px) 28px 0}
   .hold>*,h1,.mid .hold>*{max-width:560px!important}

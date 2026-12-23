@@ -65,7 +65,7 @@ function frame(ts) {
   raf = 0; const dt = Math.min(.05, (ts - last) / 1000 || .016), fresh = ts - last < 100; last = ts; let live = false;
   for (const k in now) { const d = want[k] - now[k]; if (Math.abs(d) > .0004) { now[k] += calm.matches ? d : d * (1 - Math.exp(-dt * (k === "t" || k === "q" ? 9 : 5))); live = true; } else now[k] = want[k]; }
   if (hop > .002) { hop *= Math.exp(-dt * 5); live = true; } else hop = 0;
-  const s = state(); words(s);
+  const s = state(); if (root.classList.contains("flat")) { s.month = 3; s.night = 0; } words(s); // the still picture shows the fourth page
   if (stage) {
     stage.draw(s, calm.matches ? 0 : Math.sin(hop * 9) * hop);
     // Step the sharpness down on slower devices instead of dropping frames.
@@ -92,5 +92,5 @@ measure(); now.t = want.t; now.q = want.q;
     stage = await build($("#stage"), W < 800); measure(); now.t = want.t; now.q = want.q;
     stage.draw(state()); root.classList.add("ready"); Object.defineProperty(stage, "dirty", { set() { wake(); } });
     $("#stage").addEventListener("webglcontextlost", () => { root.classList.replace("ready", "flat"); fade(); });
-  } catch (e) { root.classList.add("flat"); fade(); console.warn("3D is off:", e.message); }
+  } catch (e) { root.classList.add("flat"); fade(); wake(); console.warn("3D is off:", e.message); }
 })();
