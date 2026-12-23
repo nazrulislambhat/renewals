@@ -1,0 +1,72 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+
+      - name: Generate the Android project
+        run: |
+          flutter create --platforms=android --org dev.nazrulislam --project-name renewals .
+          rm -f test/widget_test.dart
+          python3 tool/setup_android.py
+
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+      # Android only installs an update signed with the same key as before.
+      # Your own key is best; otherwise reuse one cached test key.
+      - name: Load signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "RENEWALS_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "RENEWALS_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: test-signing-key-v1
+
+      - name: Build
+        env:
+          GOOGLE_SIGN_IN: ${{ vars.GOOGLE_SIGN_IN || 'false' }}
+        run: |
+          flutter build apk --release \
+            --build-number "$GITHUB_RUN_NUMBER" \
+            --dart-define="GOOGLE_SIGN_IN=$GOOGLE_SIGN_IN"
+          cp build/app/outputs/flutter-apk/app-release.apk renewals.apk
+
+      - name: Publish for download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-$GITHUB_RUN_NUMBER" renewals.apk \
+            --title "Build $GITHUB_RUN_NUMBER" --target "$GITHUB_SHA" \
+            --notes "Open this page on your phone and tap renewals.apk."

@@ -1,0 +1,57 @@
+# Renewals
+
+A flip calendar for subscriptions, bills and anything else with a due date.
+Flutter, Android first.
+
+## Get the APK
+
+Push to `main`. GitHub Actions builds it and attaches `renewals.apk` to a new
+release. Open the release on your phone and tap the file. Android asks once to
+allow installs from your browser.
+
+## Accounts
+
+The app opens straight to the calendar and works without an account. Signing in
+is optional, under Settings, and backs everything up to Supabase.
+
+- The project URL and publishable key are in `lib/core/config.dart`. Both are
+  public by design. Never commit the secret or service-role key.
+- The database lives in `supabase/migrations/`.
+- For email links to open the app, add `dev.nazrulislam.renewals://login-callback`
+  in Supabase under Authentication > URL Configuration > Redirect URLs.
+- Before other people use it, set up your own SMTP server. Supabase's built-in
+  email is heavily rate limited.
+
+Google sign-in is built but off. To use it, enable the Google provider in
+Supabase, then add the GitHub Actions variable `GOOGLE_SIGN_IN` = `true`.
+
+## Signing
+
+Android refuses an update signed with a different key. Until you add your own
+key, builds share a cached test key, which GitHub deletes after a week unused.
+
+    keytool -genkeypair -v -keystore release.jks -alias renewals \
+      -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000
+    base64 -w0 release.jks
+
+Save the output as the secret `KEYSTORE_BASE64` and the password as
+`KEYSTORE_PASSWORD`. Keep a backup: a lost key can't be replaced.
+
+## Run locally
+
+    flutter create --platforms=android --org dev.nazrulislam --project-name renewals .
+    rm -f test/widget_test.dart
+    python3 tool/setup_android.py
+    flutter run
+
+`android/` is generated, so change `tool/setup_android.py` or `android_overlay/`.
+
+## Where things are
+
+- `lib/core/billing.dart`: renewal dates and reminder times
+- `lib/core/curl.dart`: page-curl geometry
+- `lib/data/store.dart`: offline-first storage and sync
+- `lib/services/reminders.dart`: Android notifications
+- `lib/auth/`: sign in, sign up, reset, sign out, delete account
+
+Font: Inter, SIL Open Font License (`assets/fonts/OFL.txt`).

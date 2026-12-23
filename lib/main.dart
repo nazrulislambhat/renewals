@@ -1,0 +1,109 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'auth/auth_pages.dart';
+import 'auth/session.dart';
+import 'core/billing.dart';
+import 'core/config.dart';
+import 'data/store.dart';
+import 'services/reminders.dart';
+import 'ui/home_page.dart';
+import 'ui/theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final reminders = Reminders();
+  try {
+    await reminders.init();
+  } catch (e) {
+    // The calendar is still useful without notifications.
+    debugPrint('Notifications unavailable: $e');
+  }
+  if (Config.hasBackend) {
+    await Supabase.initialize(
+      url: Config.supabaseUrl,
+      publishableKey: Config.supabaseKey,
+    );
+  }
+  late final AppStore store;
+  store = AppStore(
+    prefs,
+    onChanged: (items) =>
+        unawaited(reminders.reschedule(items, store.currency)),
+  );
+  final session = AppSession(store);
+  runApp(RenewalsApp(store: store, session: session, reminders: reminders));
+  await session.start();
+}
+
+class RenewalsApp extends StatefulWidget {
+  const RenewalsApp({
+    super.key,
+    required this.store,
+    required this.session,
+    required this.reminders,
+  });
+
+  final AppStore store;
+  final AppSession session;
+  final Reminders reminders;
+
+  @override
+  State<RenewalsApp> createState() => _RenewalsAppState();
+}
+
+class _RenewalsAppState extends State<RenewalsApp> {
+  late DateTime _today = dateOnly(DateTime.now());
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Picks up a new day, a new time zone, changed permissions and other
+  /// devices' edits.
+  Future<void> _onResume() async {
+    setState(() => _today = dateOnly(DateTime.now()));
+    if (widget.session.stage != Stage.ready) return;
+    await widget.reminders.refreshStatus();
+    await widget.reminders.reschedule(
+      widget.store.items,
+      widget.store.currency,
+    );
+    await widget.store.sync();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Renewals',
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(Brightness.light),
+    darkTheme: buildTheme(Brightness.dark),
+    home: ListenableBuilder(
+      listenable: widget.session,
+      builder: (context, _) => switch (widget.session.stage) {
+        Stage.loading => const Scaffold(),
+        Stage.signedOut => SignInPage(session: widget.session),
+        Stage.newPassword => NewPasswordPage(session: widget.session),
+        Stage.ready => HomePage(
+          store: widget.store,
+          session: widget.session,
+          reminders: widget.reminders,
+          today: _today,
+        ),
+      },
+    ),
+  );
+}
