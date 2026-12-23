@@ -1,0 +1,17 @@
+name: Check website logos
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [assets/logos/brands.tsv, tool/check_web_logos.py]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow && python3 tool/check_web_logos.py

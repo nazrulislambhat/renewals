@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/billing.dart';
+import '../core/brands.dart';
 import '../core/dates.dart';
 import '../core/money.dart';
 import '../data/store.dart';
+import '../services/logos.dart';
 import '../services/reminders.dart';
 import 'badge.dart';
+import 'logo_picker.dart';
 import 'theme.dart';
 
 const _palette = <(int, String)>[
@@ -63,8 +68,87 @@ class _EditorPageState extends State<EditorPage> {
   late final Set<int> _reminders = {...?_s?.reminders, if (_s == null) 1440};
   bool _busy = false;
 
+  /// What is saved. Stays automatic until the user picks something.
+  late String _logo = _s?.logo ?? LogoRef.auto;
+  bool _chosen = false;
+
+  /// A logo fetched for the current name, while still automatic.
+  String? _fetched;
+  Future<void>? _search;
+  bool _searching = false;
+  Timer? _debounce;
+  int _lookup = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _chosen = _logo != LogoRef.auto;
+    _name.addListener(_onName);
+    if (!_chosen) _findLogo();
+  }
+
+  String _lastName = '';
+
+  void _onName() {
+    if (_chosen || _name.text == _lastName) return;
+    _lastName = _name.text;
+    _lookup++;
+    setState(() {
+      _fetched = null;
+      _searching = false;
+    });
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 600), _findLogo);
+  }
+
+  /// Catalogue logos appear by themselves; this handles the rest.
+  void _findLogo() {
+    final brand = Logos.instance.index.match(_name.text);
+    if (brand == null || brand.kind != BrandKind.web) return;
+    final run = ++_lookup;
+    if (mounted) setState(() => _searching = true);
+    _search = Logos.instance.forService(brand).then((logo) {
+      if (!mounted || run != _lookup || _chosen) return;
+      setState(() {
+        _searching = false;
+        _fetched = logo;
+      });
+    });
+  }
+
+  String get _shownLogo => _fetched ?? _logo;
+
+  bool get _hasLogo =>
+      _shownLogo.startsWith('img:') ||
+      Logos.instance.brandFor(_shownLogo, _name.text) != null;
+
+  String get _logoStatus {
+    if (_searching) return 'Looking for the logo…';
+    if (_chosen) return _hasLogo ? 'Logo chosen' : 'Using a letter';
+    if (_hasLogo) return 'Logo added automatically';
+    return _name.text.trim().isEmpty
+        ? 'The logo appears as you type'
+        : 'No logo found for this name';
+  }
+
+  Future<void> _pickLogo() async {
+    FocusScope.of(context).unfocus();
+    final ref = await showLogoPicker(context, name: _name.text.trim());
+    if (ref == null || !mounted) return;
+    _debounce?.cancel();
+    _lookup++;
+    setState(() {
+      _logo = ref;
+      _chosen = ref != LogoRef.auto;
+      _fetched = null;
+      _searching = false;
+    });
+    if (!_chosen) _findLogo();
+  }
+
   @override
   void dispose() {
+    _debounce?.cancel();
     _name.dispose();
     _price.dispose();
     _note.dispose();
@@ -101,6 +185,15 @@ class _EditorPageState extends State<EditorPage> {
     setState(() => _busy = true);
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    // Saved before the logo arrived: give it a moment. If it takes longer, the
+    // app fills it in afterwards.
+    if (_debounce?.isActive ?? false) {
+      _debounce!.cancel();
+      _findLogo();
+    }
+    if (_searching) {
+      await _search?.timeout(const Duration(seconds: 3), onTimeout: () {});
+    }
     final s = Subscription(
       id: _s?.id ?? AppStore.newId(),
       name: _name.text.trim(),
@@ -111,6 +204,7 @@ class _EditorPageState extends State<EditorPage> {
       reminders: _reminders.toList()..sort((a, b) => b.compareTo(a)),
       minuteOfDay: _minute,
       note: _note.text.trim(),
+      logo: _shownLogo,
     );
     // Ask only now, when the reason is obvious.
     if (s.reminders.isNotEmpty) {
@@ -198,10 +292,21 @@ class _EditorPageState extends State<EditorPage> {
           children: [
             Row(
               children: [
-                ListenableBuilder(
-                  listenable: _name,
-                  builder: (_, _) =>
-                      NameTile(name: _name.text, color: _color, size: 56),
+                Semantics(
+                  button: true,
+                  label: 'Change logo. $_logoStatus',
+                  excludeSemantics: true,
+                  onTap: _pickLogo,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: _pickLogo,
+                    child: LogoTile(
+                      name: _name.text,
+                      logo: _shownLogo,
+                      color: _color,
+                      size: 58,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -220,48 +325,66 @@ class _EditorPageState extends State<EditorPage> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Wrap(
+            Row(
               children: [
-                for (final (value, label) in _palette)
-                  Semantics(
-                    button: true,
-                    selected: value == _color,
-                    label: label,
-                    child: InkResponse(
-                      radius: 24,
-                      onTap: () => setState(() => _color = value),
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Center(
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                width: 2,
-                                color: value == _color
-                                    ? c.ink
-                                    : Colors.transparent,
-                              ),
-                            ),
-                            child: DecoratedBox(
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _logoStatus,
+                      style: TextStyle(fontSize: 13, color: c.muted),
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _pickLogo,
+                  child: Text(_hasLogo ? 'Change logo' : 'Add a logo'),
+                ),
+              ],
+            ),
+            // The colour only matters for a letter tile.
+            if (!_hasLogo && !_searching)
+              Wrap(
+                children: [
+                  for (final (value, label) in _palette)
+                    Semantics(
+                      button: true,
+                      selected: value == _color,
+                      label: label,
+                      child: InkResponse(
+                        radius: 24,
+                        onTap: () => setState(() => _color = value),
+                        child: SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Center(
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              padding: const EdgeInsets.all(3),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Color(value),
-                                border: Border.all(color: c.paperEdge),
+                                border: Border.all(
+                                  width: 2,
+                                  color: value == _color
+                                      ? c.ink
+                                      : Colors.transparent,
+                                ),
+                              ),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(value),
+                                  border: Border.all(color: c.paperEdge),
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              ),
             const SizedBox(height: 8),
             TextFormField(
               controller: _price,

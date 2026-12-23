@@ -71,6 +71,12 @@ class AppStore extends ChangeNotifier {
     unawaited(sync());
   }
 
+  /// Fills in a logo found in the background, unless one was chosen meanwhile.
+  Future<void> fillLogo(String id, String logo) async {
+    final s = _find(id);
+    if (s != null && s.logo.isEmpty) await save(s.withLogo(logo));
+  }
+
   Future<void> delete(String id) async {
     _items = [
       for (final x in _items)

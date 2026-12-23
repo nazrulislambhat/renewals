@@ -64,6 +64,7 @@ class Subscription {
     this.reminders = const [1440],
     this.minuteOfDay = 9 * 60,
     this.note = '',
+    this.logo = '',
   });
 
   final String id;
@@ -83,6 +84,9 @@ class Subscription {
   /// Local time of day the renewal is counted from, in minutes after midnight.
   final int minuteOfDay;
   final String note;
+
+  /// See LogoRef in services/logos.dart. Empty means automatic.
+  final String logo;
 
   int get _stepMonths => switch (cycle) {
     BillingCycle.monthly => 1,
@@ -141,6 +145,9 @@ class Subscription {
   Subscription withId(String newId) =>
       Subscription.fromJson({...toJson(), 'id': newId});
 
+  Subscription withLogo(String newLogo) =>
+      Subscription.fromJson({...toJson(), 'logo': newLogo});
+
   /// The same shape is used for the on-device cache and the database row.
   Map<String, Object?> toJson() => {
     'id': id,
@@ -152,6 +159,7 @@ class Subscription {
     'reminders': reminders,
     'minute_of_day': minuteOfDay,
     'note': note,
+    'logo': logo,
   };
 
   factory Subscription.fromJson(Map<String, dynamic> j) => Subscription(
@@ -166,6 +174,7 @@ class Subscription {
     ],
     minuteOfDay: (j['minute_of_day'] as num? ?? 540).toInt(),
     note: j['note'] as String? ?? '',
+    logo: j['logo'] as String? ?? '',
   );
 }
 

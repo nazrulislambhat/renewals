@@ -56,6 +56,24 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+    widget.store.addListener(_loadLogos);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadLogos();
+  }
+
+  /// A page is captured one frame after it is built, so its pictures must be
+  /// ready beforehand or the turning sheet would show blanks.
+  void _loadLogos() {
+    for (final s in widget.store.items) {
+      final image = LogoTile.imageFor(s.logo, s.name);
+      if (image != null) {
+        precacheImage(image, context, onError: (_, _) {});
+      }
+    }
   }
 
   @override
@@ -69,6 +87,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    widget.store.removeListener(_loadLogos);
     _scroll.dispose();
     _bus.dispose();
     super.dispose();
@@ -481,7 +500,7 @@ class _RenewalRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Row(
             children: [
-              NameTile(name: s.name, color: s.color, size: 42),
+              LogoTile.of(s, size: 42),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

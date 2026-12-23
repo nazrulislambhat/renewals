@@ -9,6 +9,7 @@ import 'auth/session.dart';
 import 'core/billing.dart';
 import 'core/config.dart';
 import 'data/store.dart';
+import 'services/logos.dart';
 import 'services/reminders.dart';
 import 'ui/home_page.dart';
 import 'ui/theme.dart';
@@ -16,6 +17,12 @@ import 'ui/theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  final logos = Logos.instance;
+  try {
+    await logos.load();
+  } catch (e) {
+    debugPrint('Logos unavailable: $e');
+  }
   final reminders = Reminders();
   try {
     await reminders.init();
@@ -32,8 +39,10 @@ Future<void> main() async {
   late final AppStore store;
   store = AppStore(
     prefs,
-    onChanged: (items) =>
-        unawaited(reminders.reschedule(items, store.currency)),
+    onChanged: (items) {
+      unawaited(reminders.reschedule(items, store.currency));
+      unawaited(logos.backfill(items, store.fillLogo));
+    },
   );
   final session = AppSession(store);
   runApp(RenewalsApp(store: store, session: session, reminders: reminders));

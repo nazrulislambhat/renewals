@@ -25,6 +25,18 @@ is optional, under Settings, and backs everything up to Supabase.
 Google sign-in is built but off. To use it, enable the Google provider in
 Supabase, then add the GitHub Actions variable `GOOGLE_SIGN_IN` = `true`.
 
+## Logos
+
+Typing a name picks its logo. `assets/logos` holds over 4,500, built by
+`tool/build_logos.py` from Simple Icons (CC0), gilbarbara/logos (CC0) and
+LobeHub Icons (MIT). Services without open artwork are listed in that script
+with their website, and the app fetches the logo from there, falling back to
+Google's public icon service. Only the website name is sent.
+
+Uploaded pictures are trimmed, centred and stored as a small PNG with the item.
+Logos are trademarks of their owners and are used only to identify the service.
+"Check website logos" under Actions reports which websites still provide one.
+
 ## Signing
 
 Android refuses an update signed with a different key. Until you add your own

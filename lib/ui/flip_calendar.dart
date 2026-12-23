@@ -638,11 +638,7 @@ class _DayBadge extends StatelessWidget {
                 top: 0,
                 child: Transform.rotate(
                   angle: 0.16,
-                  child: NameTile(
-                    name: renewals[1].sub.name,
-                    color: renewals[1].sub.color,
-                    size: 27,
-                  ),
+                  child: LogoTile.of(renewals[1].sub, size: 27),
                 ),
               ),
             Positioned(
@@ -650,7 +646,7 @@ class _DayBadge extends StatelessWidget {
               top: 1,
               child: Transform.rotate(
                 angle: -0.08,
-                child: NameTile(name: first.name, color: first.color, size: 28),
+                child: LogoTile.of(first, size: 28),
               ),
             ),
             Positioned(
