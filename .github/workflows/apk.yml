@@ -39,10 +39,14 @@ jobs:
 
       # Pictures of the real app, for checking changes and for the store page.
       - run: flutter test --tags screenshots --dart-define=SUPABASE_URL= test/screenshots_test.dart
-      - uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: build/screenshots
+      - name: Save pictures to the screenshots branch
+        run: |
+          cd build/screenshots
+          git init -q -b screenshots
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Screenshots of $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" screenshots
 
       # Android only installs an update signed with the same key as before.
       # Your own key is best; otherwise reuse one cached test key.
