@@ -145,7 +145,8 @@ is built but switched off.
 - `supabase/migrations/`: database tables and rules
 - `android_overlay/`, `tool/`: Android setup and logo scripts
 - `branding/`: logos, icons, wallpapers and store pictures
-- `site/`: the website, plain HTML, CSS and JavaScript with no build step.
+- `site/`: the website, as Vercel serves it. `site-src/` holds the code for its 3D
+  calendar; after a change there, run `npm install && npm run build` in it.
   `vercel.json` tells Vercel to publish that folder.
 
 ## Run locally
