@@ -204,7 +204,9 @@ class _HomePageState extends State<HomePage> {
     final rows = _rows();
     final diff = _settled.compareTo(YearMonth.of(widget.today));
     final month = monthName(_settled.month);
-    final caption = diff == 0
+    final caption = rows.isEmpty
+        ? 'nothing ${diff < 0 ? 'renewed' : 'due'} in $month'
+        : diff == 0
         ? 'left to pay in $month'
         : '${diff > 0 ? 'due' : 'renewed'} in $month';
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
@@ -244,7 +246,7 @@ class _HomePageState extends State<HomePage> {
                 style: TextStyle(
                   fontSize: 56,
                   height: 1.1,
-                  letterSpacing: -2.4,
+                  letterSpacing: -1.9,
                   fontWeight: FontWeight.w600,
                   color: c.ink,
                   fontFeatures: const [FontFeature.tabularFigures()],

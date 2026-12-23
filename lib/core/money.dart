@@ -14,8 +14,10 @@ enum Currency {
 
   String format(int minor) {
     final whole = (minor ~/ 100).toString();
-    final cents = (minor % 100).toString().padLeft(2, '0');
-    return '$symbol${_group(whole)}.$cents';
+    final cents = minor % 100;
+    // Whole amounts read better without ".00".
+    final rest = cents == 0 ? '' : '.${cents.toString().padLeft(2, '0')}';
+    return '$symbol${_group(whole)}$rest';
   }
 
   /// 1,23,456 for rupees; 123,456 for everything else.

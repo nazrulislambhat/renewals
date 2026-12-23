@@ -87,11 +87,17 @@ Future<void> _save(WidgetTester t, String name) async {
   });
 }
 
+/// Tests normally draw shadows as solid blocks. Pictures should look real.
+class _Binding extends AutomatedTestWidgetsFlutterBinding {
+  @override
+  bool get disableShadows => false;
+}
+
 void main() {
+  _Binding();
   late SharedPreferences prefs;
 
   setUpAll(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
     await _loadFonts();
     await Logos.instance.load();
   });

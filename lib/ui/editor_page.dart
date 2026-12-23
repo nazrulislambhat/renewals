@@ -57,6 +57,8 @@ class _EditorPageState extends State<EditorPage> {
   late final _price = TextEditingController(
     text: _s == null || _s.amountMinor == 0
         ? ''
+        : _s.amountMinor % 100 == 0
+        ? '${_s.amountMinor ~/ 100}'
         : '${_s.amountMinor ~/ 100}.'
               '${(_s.amountMinor % 100).toString().padLeft(2, '0')}',
   );
