@@ -1,0 +1,13 @@
+{
+  "name": "tickpocket-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --format=esm --target=es2020 --legal-comments=none --outfile=../site/app.js",
+    "dev": "esbuild main.js --bundle --format=esm --outfile=../site/app.js --servedir=../site"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}

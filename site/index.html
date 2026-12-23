@@ -4,122 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TickPocket: never miss a renewal</title>
-<meta name="description" content="Subscriptions, bills, domains and insurance on one calendar, with reminders weeks, days or hours before each one. Free Android test version.">
-<meta name="theme-color" content="#ECEEEF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121416" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
+<meta name="description" content="One calendar for everything that renews, and one reminder before it does. Coming soon to Google Play and the App Store.">
+<meta name="theme-color" content="#E9EBEC">
+<meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TickPocket: never miss a renewal">
-<meta property="og:description" content="Subscriptions, bills, domains and insurance on one calendar, with reminders before each one.">
-<meta property="og:image" content="https://tickpocket.vercel.app/img/link-preview.png">
-<meta property="og:image:alt" content="TickPocket. Never miss a renewal.">
+<meta property="og:description" content="One calendar for everything that renews, and one reminder before it does.">
+<meta property="og:image" content="https://tickpocket.vercel.app/img/link-preview.jpg">
+<meta property="og:image:alt" content="A white porcelain desk calendar with coloured tiles on the days something renews">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/instrument-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
+<noscript><style>.poster{display:block!important}</style></noscript>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="8 4 84 92"><path class="pocket" d="M12.00,37.00C12.00,34.24 14.24,32.00 17.00,32.00L61.05,32.00L39.81,61.18L31.57,52.93Q29.88,51.25 27.50,51.25Q25.12,51.25 23.43,52.93Q21.75,54.62 21.75,57.00Q21.75,59.38 23.43,61.07L36.43,74.07Q38.12,75.75 40.50,75.75Q42.88,75.75 44.57,74.07Q44.88,73.75 45.15,73.38L74.34,33.28C75.36,34.20 76.00,35.52 76.00,37.00L76.00,70.88C76.00,74.05 74.33,76.99 71.59,78.62L48.59,92.27C45.76,93.95 42.24,93.95 39.41,92.27L16.41,78.62C13.67,76.99 12.00,74.05 12.00,70.88Z"/><path class="tick" d="M75.28,32.00L61.05,32.00L77.35,9.62Q78.75,7.69 81.11,7.32Q83.46,6.95 85.38,8.35Q87.31,9.75 87.68,12.11Q88.05,14.46 86.65,16.38L75.28,32.00Z"/></symbol></svg>
 <a class="skip" href="#main">Skip to the page</a>
-<header class="top wrap">
+<div class="ground" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header class="top">
   <a class="brand" href="/" aria-label="TickPocket home"><svg aria-hidden="true"><use href="#mark"/></svg>TickPocket</a>
-  <nav aria-label="Page">
-    <a class="hide-s" href="#reminders">Reminders</a>
-    <a class="hide-s" href="#privacy">Privacy</a>
-    <a class="btn small" href="#get">Get the app</a>
-  </nav>
+  <a class="soon" href="#soon">Coming soon</a>
 </header>
 
 <main id="main">
-<section class="hero wrap">
-  <div class="pitch">
-    <h1>Never miss a&nbsp;renewal</h1>
-    <p class="lead">Subscriptions, bills, domains and insurance on one calendar, with a reminder before each one takes your money.</p>
-    <div class="actions">
-      <a class="btn" href="#get">Get it for Android</a>
-      <p class="note">Free while in testing. No account needed.</p>
-    </div>
-  </div>
+<section class="shot left" data-shot><div class="hold">
+  <h1>Never miss a&nbsp;renewal.</h1>
+  <p>One calendar for everything that renews. One reminder before it does.</p>
+  <img class="poster" src="/img/poster.webp" width="1054" height="887" alt="A white porcelain desk calendar with coloured tiles on the days something renews">
+</div></section>
 
-  <div class="demo">
-    <div class="sum" aria-live="polite"><span id="total" class="total">&nbsp;</span><span id="caption" class="caption">&nbsp;</span></div>
-    <div class="cal" id="cal">
-      <div class="edge e2"></div><div class="edge e1"></div>
-      <canvas id="page" role="img" aria-label="A month calendar with an icon on each day something renews"></canvas>
-      <button id="prev" type="button" aria-label="Previous month"></button>
-      <button id="next" type="button" aria-label="Next month"></button>
-      <div class="rings" id="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <canvas id="sheet" aria-hidden="true"></canvas>
-      <noscript><img src="/img/home.webp" width="640" height="1387" alt="The TickPocket home screen: the total left to pay, a calendar and the next renewals"></noscript>
-    </div>
-    <ul id="list" class="list" aria-label="Renewals this month"></ul>
-  </div>
-</section>
+<section class="shot right" data-shot><div class="hold">
+  <h2>Put it on its&nbsp;day.</h2>
+  <p>Rent, broadband, the gym, a passport. Add it once and it takes its place, every month or every year.</p>
+</div></section>
 
-<section class="remind" id="reminders">
-  <div class="wrap two">
-    <div>
-      <h2>You choose how early it speaks up</h2>
-      <p class="lead">A domain name needs a week’s notice. The gym needs a day. Set as many reminders as you like for each item, down to the minute.</p>
-      <fieldset class="chips"><legend>Remind me about the domain name</legend>
-        <button type="button" aria-pressed="false" data-m="20160">2 weeks before</button>
-        <button type="button" aria-pressed="true" data-m="10080">1 week before</button>
-        <button type="button" aria-pressed="true" data-m="2880">2 days before</button>
-        <button type="button" aria-pressed="false" data-m="1440">1 day before</button>
-        <button type="button" aria-pressed="true" data-m="180">3 hours before</button>
-      </fieldset>
-    </div>
-    <ol id="notes" class="notes" aria-live="polite" aria-label="Reminders you would get"></ol>
-  </div>
-</section>
+<section class="shot left" data-shot><div class="hold">
+  <h2>Hear about it first.</h2>
+  <div class="early" role="group" aria-label="When to remind you about the domain name"><span>Tell me</span> <button type="button" aria-pressed="true" data-h="336">2 weeks</button> <button type="button" aria-pressed="true" data-h="48">2 days</button> <button type="button" aria-pressed="false" data-h="3">3 hours</button> <span>before.</span></div>
+  <ol id="when" aria-live="polite" aria-label="You would hear from TickPocket on"></ol>
+</div></section>
 
-<section class="wrap app">
-  <div class="phones">
-    <picture><source srcset="/img/home-dark.webp" media="(prefers-color-scheme: dark)"><img src="/img/home.webp" width="640" height="1387" loading="lazy" alt="Home: ₹5,449 left to pay in December, the calendar, and the next renewals"></picture>
-    <img src="/img/everything.webp" width="640" height="1387" loading="lazy" alt="Everything: all items in one list with search, next date and price">
-  </div>
-  <div class="facts">
-    <h2>Everything you pay for, in one list</h2>
-    <dl>
-      <div><dt>What’s left this month</dt><dd>The total counts down as dates pass, so you know what is still to come.</dd></div>
-      <div><dt>Logos that add themselves</dt><dd>Type a name and its logo appears, from more than 4,500 built in. Or upload your own.</dd></div>
-      <div><dt>Any date that matters</dt><dd>One time, weekly, monthly, every three months or yearly. Passports and warranties count too.</dd></div>
-      <div><dt>Works offline</dt><dd>Reminders are set on your phone, so they don’t need a connection.</dd></div>
-    </dl>
-  </div>
-</section>
+<section class="shot mid year" data-shot><div class="hold">
+  <h2>See what’s coming.</h2>
+  <p class="sum" aria-hidden="true"><span id="sum">₹0</span><span id="cap">&nbsp;</span></p>
+  <p class="hush">Each page shows what that month will cost you.</p>
+</div></section>
 
-<section class="wrap private" id="privacy">
-  <h2>It never touches your bank</h2>
-  <div class="cols">
-    <p>TickPocket only keeps dates and reminds you. It can’t see your accounts, cards or payments, and it never makes one.</p>
-    <p>Without an account, your list stays on your phone. Sign in only if you want a backup, and delete it all whenever you like.</p>
-    <p>There are no ads. To fetch a missing logo, the app asks for that service’s website by name. Your prices and dates are never part of that.</p>
-  </div>
-</section>
+<section class="shot left" data-shot><div class="hold">
+  <h2>Then it gets out of the way.</h2>
+  <p>No budgets, no charts, no feed. TickPocket reminds you, and that’s all it does.</p>
+  <img class="poster" src="/img/home.webp" width="640" height="1387" loading="lazy" alt="The TickPocket home screen: what’s left to pay, a calendar and the next renewals">
+</div></section>
 
-<section class="get" id="get">
-  <div class="wrap">
-    <h2>Try it on your Android phone</h2>
-    <a class="btn paper" href="https://github.com/nazrulislambhat/tickpocket/releases/latest/download/tickpocket.apk">Download TickPocket</a>
-    <p>Test version, about 61&nbsp;MB, for Android 7 or newer.</p>
-    <ol>
-      <li>Open the download on your phone.</li>
-      <li>Allow installs from your browser when Android asks.</li>
-      <li>In Settings, turn on exact timing and send yourself a test reminder.</li>
-    </ol>
-    <p>It isn’t on the Play Store yet, and an iPhone version comes later.</p>
-  </div>
-</section>
+<section class="shot right" data-shot><div class="hold">
+  <h2>Nobody else needs to&nbsp;know.</h2>
+  <p>Your dates stay on your phone unless you choose to back them up. It never connects to your bank, and there are no ads.</p>
+</div></section>
+
+<section class="shot mid" id="soon" data-shot><div class="hold">
+  <h2>Coming soon.</h2>
+  <p>To Google Play and the App Store. We’re building it now.</p>
+  <p>Free, or a couple of dollars once. Never one more subscription.</p>
+</div></section>
 </main>
 
-<footer class="wrap foot">
-  <a class="brand" href="/" aria-label="TickPocket home"><svg aria-hidden="true"><use href="#mark"/></svg>TickPocket</a>
+<footer class="foot">
   <p>A <a href="https://stacknothing.com">StackNothing</a> product</p>
-  <p><a href="https://github.com/nazrulislambhat/tickpocket">Code on GitHub</a></p>
+  <p><a href="https://github.com/nazrulislambhat/tickpocket/releases/latest/download/tickpocket.apk">Android test version</a></p>
 </footer>
-<script src="/app.js" defer></script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>
