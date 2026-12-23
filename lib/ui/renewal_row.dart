@@ -5,6 +5,7 @@ import '../core/money.dart';
 import '../data/store.dart';
 import '../services/reminders.dart';
 import 'editor_page.dart';
+import 'fit_width.dart';
 import 'theme.dart';
 
 Future<void> openEditor(
@@ -122,19 +123,4 @@ class RenewalRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Shrinks what sits at the end of a row rather than squeezing out the name,
-/// with very long prices or very large text.
-class FitWidth extends StatelessWidget {
-  const FitWidth({super.key, required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(
-      maxWidth: MediaQuery.sizeOf(context).width * 0.4,
-    ),
-    child: FittedBox(fit: BoxFit.scaleDown, child: child),
-  );
 }

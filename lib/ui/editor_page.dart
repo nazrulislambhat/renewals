@@ -11,6 +11,7 @@ import '../data/store.dart';
 import '../services/logos.dart';
 import '../services/reminders.dart';
 import 'badge.dart';
+import 'fit_width.dart';
 import 'logo_picker.dart';
 import 'theme.dart';
 
@@ -511,12 +512,14 @@ class _PickRow extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     contentPadding: EdgeInsets.zero,
     title: Text(label),
-    trailing: Text(
-      value,
-      style: TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        color: context.colors.ink,
+    trailing: FitWidth(
+      child: Text(
+        value,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: context.colors.ink,
+        ),
       ),
     ),
     onTap: onTap,

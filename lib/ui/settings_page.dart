@@ -7,7 +7,7 @@ import '../data/store.dart';
 import '../services/reminders.dart';
 import 'brand_mark.dart';
 import 'items_page.dart';
-import 'renewal_row.dart';
+import 'fit_width.dart';
 import 'theme.dart';
 
 class SettingsPage extends StatelessWidget {

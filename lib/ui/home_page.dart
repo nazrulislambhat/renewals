@@ -6,6 +6,7 @@ import '../data/store.dart';
 import '../services/reminders.dart';
 import 'badge.dart' show LogoTile, PulseBus;
 import 'brand_mark.dart';
+import 'fit_width.dart';
 import 'flip_calendar.dart';
 import 'renewal_row.dart';
 import 'rolling_text.dart';
