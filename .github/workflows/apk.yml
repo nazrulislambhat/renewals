@@ -35,7 +35,7 @@ jobs:
           python3 tool/setup_android.py
 
       - run: flutter analyze --no-fatal-infos
-      - run: flutter test --exclude-tags screenshots
+      - run: flutter test --exclude-tags screenshots --dart-define=SUPABASE_URL=
 
       # Pictures of the real app, for checking changes and for the store page.
       - run: flutter test --tags screenshots --dart-define=SUPABASE_URL= test/screenshots_test.dart

@@ -209,6 +209,7 @@ class _HomePageState extends State<HomePage> {
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     _rowHeight = 63 * scale;
 
+    final notices = _notices();
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -277,7 +278,7 @@ class _HomePageState extends State<HomePage> {
           onDay: _openDay,
         ),
         const SizedBox(height: 6),
-        ..._notices(context),
+        ...notices,
       ],
     );
 
@@ -317,7 +318,7 @@ class _HomePageState extends State<HomePage> {
               builder: (context, box) {
                 // On short screens or with very large text, scroll everything
                 // together so the list isn't squeezed to nothing.
-                if (box.maxHeight < 510 + 150 * scale) {
+                if (box.maxHeight < 480 + (180 + 80 * notices.length) * scale) {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                     children: [
@@ -358,7 +359,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// Only shown when something would otherwise go wrong without a word.
-  List<Widget> _notices(BuildContext context) {
+  List<Widget> _notices() {
     final store = widget.store;
     final wantsReminders = store.items.any((s) => s.reminders.isNotEmpty);
     final refused = store.refused;
