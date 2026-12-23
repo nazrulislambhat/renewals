@@ -2,7 +2,7 @@
 """Prepares the android/ folder that `flutter create` generates.
 
 Run from the project root, after:
-  flutter create --platforms=android --org dev.nazrulislam --project-name renewals .
+  flutter create --platforms=android --org com.stacknothing --project-name tickpocket .
 Safe to run more than once. Stops with an error if Flutter's template changes in
 a way it doesn't recognise, rather than producing a half-configured app.
 """
@@ -31,7 +31,6 @@ def swap(text, old, new):
 # --- Manifest -------------------------------------------------------------
 path = APP / "src/main/AndroidManifest.xml"
 m = path.read_text()
-m = swap(m, 'android:label="renewals"', 'android:label="tickpocket"')
 m = insert(
     m,
     '<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
@@ -51,7 +50,7 @@ m = insert(
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="dev.nazrulislam.renewals" android:host="login-callback"/>
+                <data android:scheme="com.stacknothing.tickpocket" android:host="login-callback"/>
             </intent-filter>""",
 )
 # supabase_flutter handles links itself; stop Flutter's router also opening them.
@@ -88,13 +87,13 @@ g = insert(
     g,
     "    buildTypes {",
     """    // Uses your own key when CI provides one, so updates install over the old app.
-    val storePath = System.getenv("RENEWALS_KEYSTORE")
+    val storePath = System.getenv("TICKPOCKET_KEYSTORE")
     if (storePath != null) {
         signingConfigs.create("release") {
             storeFile = file(storePath)
-            storePassword = System.getenv("RENEWALS_KEYSTORE_PASSWORD")
-            keyAlias = "renewals"
-            keyPassword = System.getenv("RENEWALS_KEYSTORE_PASSWORD")
+            storePassword = System.getenv("TICKPOCKET_KEYSTORE_PASSWORD")
+            keyAlias = "tickpocket"
+            keyPassword = System.getenv("TICKPOCKET_KEYSTORE_PASSWORD")
         }
     }
 

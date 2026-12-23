@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:renewals/core/brands.dart';
-import 'package:renewals/core/logo_fit.dart';
+import 'package:tickpocket/core/brands.dart';
+import 'package:tickpocket/core/logo_fit.dart';
 
 /// A [w] x [h] picture of [bg] with a rectangle of [ink] drawn on it.
 Uint8List picture(int w, int h, int bg, int ink, List<int> box) {
