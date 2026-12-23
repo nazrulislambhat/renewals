@@ -148,25 +148,31 @@ class Logos {
   }
 
   /// Looks for a logo on the service's own website, then in Google's public
-  /// icon cache. Only the website name is sent. Null when nothing usable.
+  /// icon cache, and keeps the sharpest. Only the website name is sent. Null
+  /// when nothing usable turns up.
   Future<String?> fromWebsite(String domain) async {
+    Uint8List? best;
+    var bestSize = 31; // Anything smaller is a blur at this size.
     for (final url in [
       Uri.https('www.$domain', '/apple-touch-icon.png'),
       Uri.https(domain, '/apple-touch-icon.png'),
-      Uri.https('www.google.com', '/s2/favicons', {
-        'domain': domain,
-        'sz': '128',
-      }),
+      for (final host in [domain, 'www.$domain'])
+        Uri.https('www.google.com', '/s2/favicons', {
+          'domain': host,
+          'sz': '128',
+        }),
     ]) {
       try {
         final file = await _download(url);
-        if (file == null || !await _sharpEnough(file)) continue;
-        return await fit(file);
+        if (file == null) continue;
+        final size = await _shortSide(file);
+        if (size > bestSize) (best, bestSize) = (file, size);
+        if (bestSize >= 96) break;
       } catch (e) {
         debugPrint('No logo at ${url.host}: $e');
       }
     }
-    return null;
+    return best == null ? null : fit(best);
   }
 
   final _found = <String, Future<String?>>{};
@@ -203,11 +209,11 @@ class Logos {
     }
   }
 
-  Future<bool> _sharpEnough(Uint8List file) async {
+  Future<int> _shortSide(Uint8List file) async {
     final image = await _decode(file);
-    final ok = min(image.width, image.height) >= 32;
+    final side = min(image.width, image.height);
     image.dispose();
-    return ok;
+    return side;
   }
 
   static const _maxDownload = 1024 * 1024;

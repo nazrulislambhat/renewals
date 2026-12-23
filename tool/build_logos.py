@@ -65,7 +65,6 @@ ALIASES = {
 
 # No open logo exists for these, so the app fetches one from the site.
 WEB = """
-Google One=one.google.com
 Amazon Prime|Amazon Prime Membership=amazon.in
 Prime Video|Amazon Prime Video=primevideo.com
 JioHotstar|Hotstar|Disney Hotstar|Disney+ Hotstar=hotstar.com
@@ -87,7 +86,7 @@ Wynk Music=wynk.in
 Kuku FM=kukufm.com
 Pocket FM=pocketfm.com
 Vi|Vodafone Idea|Vi Postpaid=myvi.in
-BSNL|BSNL Fiber=bsnl.co.in
+BSNL|BSNL Fiber=bsnl.in
 ACT Fibernet|ACT|ACT Broadband=actcorp.in
 Hathway=hathway.com
 Tata Play|Tata Sky|Tata Play Fiber=tataplay.com
@@ -101,7 +100,7 @@ Zepto|Zepto Pass=zeptonow.com
 BigBasket|bbstar=bigbasket.com
 Nykaa=nykaa.com
 Tata Neu=tataneu.com
-Ola=olacabs.com
+Ola=ola.co
 Rapido=rapido.bike
 Cult.fit|Cultpass|Cult|Cure.fit=cult.fit
 HealthifyMe|Healthify=healthifyme.com
@@ -114,7 +113,7 @@ Digit Insurance=godigit.com
 Acko=acko.com
 Star Health|Star Health Insurance=starhealth.in
 Niva Bupa=nivabupa.com
-SBI|State Bank of India|SBI Card=sbi.co.in
+SBI|State Bank of India|SBI Card=sbi.bank.in
 BESCOM=bescom.co.in
 Tata Power=tatapower.com
 Adani Electricity=adanielectricity.com
@@ -170,7 +169,7 @@ def rasterise(svg, slug):
     if not box:
         return False
     im = im.crop(box)
-    if not 0.55 < im.width / im.height < 1.8:
+    if not 0.4 < im.width / im.height < 1.8:
         return False  # A wordmark: unreadable at 28 px.
     # White artwork would vanish on a white tile.
     small = im.resize((40, 40))

@@ -3148,7 +3148,7 @@ p	ublockorigin	uBlock Origin	800000		M12 0C7.502 3 6.002 3 1.5 3c0 15.002 0 15.0
 p	ubuntu	Ubuntu	E95420		M17.61.455a3.41 3.41 0 0 0-3.41 3.41 3.41 3.41 0 0 0 3.41 3.41 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41zM12.92.8C8.923.777 5.137 2.941 3.148 6.451a4.5 4.5 0 0 1 .26-.007 4.92 4.92 0 0 1 2.585.737A8.316 8.316 0 0 1 12.688 3.6 4.944 4.944 0 0 1 13.723.834 11.008 11.008 0 0 0 12.92.8zm9.226 4.994a4.915 4.915 0 0 1-1.918 2.246 8.36 8.36 0 0 1-.273 8.303 4.89 4.89 0 0 1 1.632 2.54 11.156 11.156 0 0 0 .559-13.089zM3.41 7.932A3.41 3.41 0 0 0 0 11.342a3.41 3.41 0 0 0 3.41 3.409 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41zm2.027 7.866a4.908 4.908 0 0 1-2.915.358 11.1 11.1 0 0 0 7.991 6.698 11.234 11.234 0 0 0 2.422.249 4.879 4.879 0 0 1-.999-2.85 8.484 8.484 0 0 1-.836-.136 8.304 8.304 0 0 1-5.663-4.32zm11.405.928a3.41 3.41 0 0 0-3.41 3.41 3.41 3.41 0 0 0 3.41 3.41 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41z	
 p	ubuntumate	Ubuntu MATE	84A454		M12 0C5.373 0 0 5.372 0 12c0 6.627 5.373 12 12 12s12-5.373 12-12c0-6.628-5.373-12-12-12zm2.005 3.245L18.667 6 14 8.755ZM12 4.66c.342 0 .676.028 1.005.073v1.021A6.327 6.327 0 0 0 6.12 9.63l-.865-.51C6.378 6.503 8.978 4.66 12 4.66Zm0 2.495c.342 0 .677.041 1 .11v1.036a3.866 3.866 0 0 0-1-.13 3.812 3.812 0 0 0-3.672 2.76l-.896-.531A4.855 4.855 0 0 1 12 7.156Zm5.885.464A7.305 7.305 0 0 1 19.34 12a7.308 7.308 0 0 1-1.5 4.437l-.87-.515A6.3 6.3 0 0 0 18.329 12a6.31 6.31 0 0 0-1.313-3.865zm-2.171 1.286a4.81 4.81 0 0 1-.047 6.25l-.891-.526A3.793 3.793 0 0 0 15.828 12c0-.996-.377-1.899-.995-2.578zm-12.209.339L8.167 12 3.5 14.755Zm4.823 3.823A3.809 3.809 0 0 0 12 15.823c.346 0 .681-.047 1-.13v1.041a4.81 4.81 0 0 1-1 .11c-2.106 0-3.906-1.362-4.568-3.25zM6.12 14.37A6.327 6.327 0 0 0 12 18.328c.34 0 .67-.027.995-.078v1.016a7.212 7.212 0 0 1-.995.073c-3.022 0-5.622-1.842-6.745-4.459zm7.88.963 4.661 2.75-4.666 2.756z	
 p	udacity	Udacity	02B3E4		M8 0L0 4.8v9.6C0 20.8 4.8 24 8.8 24c1.348 0 2.786-.362 4.1-1.088l6.303-3.633C21.687 18.155 24 15.64 24 11.2V.8L22.4 0 16 4v10.4c0 1.6-.3 2.898-.785 3.948-2.002-.257-5.615-1.597-5.615-7.15V.802zm0 1.76v9.44c0 5.342 3.346 7.9 6.313 8.597-1.618 1.99-4.025 2.603-5.512 2.603-2.4 0-7.2-1.6-7.2-8V5.6zm14.4.04v9.4c0 5.45-3.482 6.84-5.504 7.132.446-1.14.704-2.45.704-3.932V4.8z	
-p	udemy	Udemy	A435F0		M12 0L5.81 3.573v3.574l6.189-3.574 6.191 3.574V3.573zM5.81 10.148v8.144c0 1.85.589 3.243 1.741 4.234S10.177 24 11.973 24s3.269-.482 4.448-1.474c1.179-.991 1.768-2.439 1.768-4.314v-8.064h-3.242v7.85c0 2.036-1.509 3.055-2.948 3.055-1.428 0-2.947-.991-2.947-3.027v-7.878z	1
+c	udemy	Udemy	FFFFFF			1
 p	ufc	UFC	D20A0A		M6.308 7.843h2.797s-1.86 6.639-1.951 6.998c-.177.69-.353 1.316-2.043 1.316-2.037 0-3.22-.007-3.777 0-.698.007-1.521-.633-1.296-1.464l1.91-6.85H4.8S3.2 13.553 3.166 13.7c-.029.148-.19.557.698.564.64.014.69-.155.803-.564.268-.922 1.64-5.857 1.64-5.857zm10.272 0l-.507 1.824H9.986l.507-1.824zm-8.404 8.314l1.459-5.244h6.086l-.507 1.823h-3.262l-.95 3.421zm11.47-5.385c-.26.957-.493 1.774-.754 2.738-.05.17-.162.416-.127.57.078.367 1.29.226 1.726.226h1.945c-.155.612-.33 1.21-.5 1.81h-4.63c-.676-.064-1.557-.353-1.472-1.226.028-.274.156-.584.24-.887a1189.7 1189.7 0 001.24-4.463c.176-.648.317-1.197.83-1.457.333-.17.861-.218 1.255-.24H24c-.162.606-.331 1.211-.5 1.81h-2.643c-.317 0-.669-.036-.845.084-.19.141-.295.775-.366 1.035z	
 p	uikit	UIkit	2396F3		M17.697 3.292l-4.109 2.489 4.738 2.696v7.077l-6.365 3.538-6.258-3.538v-5.485L1.596 7.956V18l10.219 6 10.589-6V6.002l-4.707-2.71zm-1.904-.989L11.813 0 7.665 2.568l4.032 2.218 4.096-2.483z	
 p	uipath	UiPath	FA4616		M0 7.882v8.235h8.235V7.882H0Zm.852.852h6.53v6.53H.852v-6.53Zm22.268.695c-.514 0-.886.345-.886.873 0 .511.36.878.886.878.518 0 .88-.359.88-.878 0-.521-.359-.873-.88-.873Zm-17.023.055a.501.501 0 0 0-.522.522c0 .302.22.509.522.509.302 0 .522-.206.522-.509a.501.501 0 0 0-.522-.522Zm17.023.102c.437 0 .716.278.716.716 0 .426-.274.712-.716.712-.426 0-.719-.271-.719-.712 0-.44.278-.716.719-.716Zm-.347.213v.988h.197v-.318h.14l.176.318h.22l-.186-.347a.32.32 0 0 0 .206-.311c0-.203-.159-.33-.374-.33h-.379Zm-3.74.002v4.468h.853v-1.774c0-.571.302-.914.804-.914s.763.33.763.838v1.85h.852v-1.946c0-.88-.619-1.45-1.409-1.45-.509 0-.818.192-1.01.515V9.801h-.853Zm3.937.157h.157c.115 0 .193.064.193.171 0 .118-.078.181-.193.181h-.157v-.352Zm-21.375.049v2.495c0 1.141.625 1.808 1.684 1.808 1.079 0 1.718-.681 1.718-1.808v-2.495h-.852v2.495c0 .646-.275 1.004-.846 1.004-.591 0-.852-.378-.852-1.004v-2.495h-.852Zm7.547 0v4.262h.852v-1.375h.77c.928 0 1.533-.543 1.533-1.457 0-.88-.591-1.43-1.533-1.43H9.142Zm7.809 0v.914h-.399v.722h.399v1.45c0 .791.35 1.176 1.161 1.176h.447v-.729h-.337c-.33 0-.419-.144-.419-.44v-1.457h.749v-.722h-.749v-.914h-.852Zm-6.957.687h.681c.488 0 .756.276.756.743 0 .502-.268.776-.756.776h-.681v-1.519Zm4.138.186c-.921 0-1.546.728-1.546 1.718 0 .997.639 1.712 1.546 1.712.537 0 .887-.193 1.086-.516v.475h.853v-3.348h-.853v.523c-.206-.344-.563-.564-1.086-.564Zm-8.461.041v3.348h.852v-3.348h-.852Zm8.661.701c.543 0 .886.399.886.976 0 .585-.364.963-.886.963-.578 0-.88-.406-.88-.963 0-.598.337-.976.88-.976Z	
@@ -3502,6 +3502,7 @@ c	angellist	Angellist	FFFFFF
 c	antigravity	Antigravity	FFFFFF			
 c	apacheaurora	Apache Aurora	FFFFFF			
 c	apachecamel	Apache Camel	FFFFFF			
+c	apachehttp	Apache Http	FFFFFF			
 c	apachesedona	Apache Sedona	FFFFFF			
 c	apachesoftwarefoundation	Apache Software Foundation	FFFFFF			
 c	apiai	Api AI	FFFFFF			
@@ -3639,6 +3640,7 @@ c	crateio	Crateio	FFFFFF
 c	createjs	Createjs	FFFFFF			
 c	crittercism	Crittercism	FFFFFF			
 c	crossbrowsertesting	Cross Browser Testing	FFFFFF			
+c	crossplane	Crossplane	FFFFFF			
 c	crowdprocess	Crowdprocess	FFFFFF			
 c	crucible	Crucible	FFFFFF			
 c	css3	Css 3	FFFFFF			
@@ -3689,6 +3691,7 @@ c	eclipse	Eclipse	FFFFFF
 c	edgio	Edgio	FFFFFF			
 c	effector	Effector	FFFFFF			
 c	elasticbox	Elasticbox	FFFFFF			
+c	elasticpath	Elasticpath	FFFFFF			
 c	elementalui	Elemental Ui	FFFFFF			
 c	ello	Ello	FFFFFF			
 c	elmclassic	Elm Classic	FFFFFF			
@@ -3724,6 +3727,7 @@ c	famous	Famous	FFFFFF
 c	feathersjs	Feathersjs	FFFFFF			
 c	fetch	Fetch	FFFFFF			
 c	firecrawl	Firecrawl	FFFFFF			
+c	flannel	Flannel	FFFFFF			
 c	flatui	Flat Ui	FFFFFF			
 c	flattr	Flattr	FFFFFF			
 c	flexiblegs	Flexible Gs	FFFFFF			
@@ -3785,6 +3789,7 @@ c	googlehome2020	Google Home 2020	FFFFFF
 c	googleinbox	Google Inbox	FFFFFF			
 c	googlekeep2020	Google Keep 2020	FFFFFF			
 c	googlemeet2020	Google Meet 2020	FFFFFF			
+c	googleone	Google One	FFFFFF	Google Storage		1
 c	googleoptimize	Google Optimize	FFFFFF			
 c	googlepalm	Google Palm	FFFFFF			
 c	googlephotos2020	Google Photos 2020	FFFFFF			
@@ -3836,6 +3841,7 @@ c	hume	Hume	FFFFFF
 c	humongous	Humongous	FFFFFF			
 c	imagemin	Imagemin	FFFFFF			
 c	imba	Imba	FFFFFF			
+c	impala	Impala	FFFFFF			
 c	importio	Importio	FFFFFF			
 c	inceptionlabs	Inceptionlabs	FFFFFF			
 c	incident	Incident	FFFFFF			
@@ -4536,7 +4542,6 @@ c	zencoder	Zencoder	FFFFFF
 c	zenmux	Zenmux	FFFFFF			
 c	zeroone	Zeroone	FFFFFF			
 c	zhipu	Zhipu	FFFFFF			
-w	googleone	Google One		Google Storage	one.google.com	1
 w	amazonprime	Amazon Prime		Amazon Prime Membership	amazon.in	1
 w	primevideo	Prime Video		Amazon Prime Video	primevideo.com	1
 w	jiohotstar	JioHotstar		Hotstar|Disney Hotstar|Disney+ Hotstar	hotstar.com	1
@@ -4558,7 +4563,7 @@ w	wynkmusic	Wynk Music			wynk.in	1
 w	kukufm	Kuku FM			kukufm.com	1
 w	pocketfm	Pocket FM			pocketfm.com	1
 w	vi	Vi		Vodafone Idea|Vi Postpaid	myvi.in	1
-w	bsnl	BSNL		BSNL Fiber	bsnl.co.in	1
+w	bsnl	BSNL		BSNL Fiber	bsnl.in	1
 w	actfibernet	ACT Fibernet		ACT|ACT Broadband	actcorp.in	1
 w	hathway	Hathway			hathway.com	1
 w	tataplay	Tata Play		Tata Sky|Tata Play Fiber	tataplay.com	1
@@ -4571,7 +4576,7 @@ w	blinkit	Blinkit			blinkit.com	1
 w	zepto	Zepto		Zepto Pass	zeptonow.com	1
 w	nykaa	Nykaa			nykaa.com	1
 w	tataneu	Tata Neu			tataneu.com	1
-w	ola	Ola			olacabs.com	1
+w	ola	Ola			ola.co	1
 w	rapido	Rapido			rapido.bike	1
 w	cultfit	Cult.fit		Cultpass|Cult|Cure.fit	cult.fit	1
 w	healthifyme	HealthifyMe		Healthify	healthifyme.com	1
@@ -4584,7 +4589,7 @@ w	digitinsurance	Digit Insurance			godigit.com	1
 w	acko	Acko			acko.com	1
 w	starhealth	Star Health		Star Health Insurance	starhealth.in	1
 w	nivabupa	Niva Bupa			nivabupa.com	1
-w	sbi	SBI		State Bank of India|SBI Card	sbi.co.in	1
+w	sbi	SBI		State Bank of India|SBI Card	sbi.bank.in	1
 w	bescom	BESCOM			bescom.co.in	1
 w	tatapower	Tata Power			tatapower.com	1
 w	adanielectricity	Adani Electricity			adanielectricity.com	1
