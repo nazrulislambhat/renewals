@@ -145,8 +145,8 @@ is built but switched off.
 - `supabase/migrations/`: database tables and rules
 - `android_overlay/`, `tool/`: Android setup and logo scripts
 - `branding/`: logos, icons, wallpapers and store pictures
-- `site/`: the website, plain HTML, CSS and JavaScript with no build step. On
-  Vercel, set the root directory to `site`.
+- `site/`: the website, plain HTML, CSS and JavaScript with no build step.
+  `vercel.json` tells Vercel to publish that folder.
 
 ## Run locally
 
