@@ -1,7 +1,9 @@
 name: renewals
-description: A flip-calendar for subscriptions, bills and anything else that renews.
+# The app is called tickpocket. The package and Android ids keep the original
+# name so that updates install over earlier builds.
+description: Never miss a renewal. Subscriptions, bills, domains and recurring payments, all in one pocket.
 publish_to: none
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.12.0
@@ -27,6 +29,10 @@ flutter:
     - assets/logos/brands.tsv
     - assets/logos/color/
   fonts:
+    - family: Familjen Grotesk
+      fonts:
+        - asset: assets/fonts/FamiljenGrotesk-700.ttf
+          weight: 700
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-400.ttf

@@ -45,12 +45,12 @@ Future<void> main() async {
     },
   );
   final session = AppSession(store);
-  runApp(RenewalsApp(store: store, session: session, reminders: reminders));
+  runApp(TickpocketApp(store: store, session: session, reminders: reminders));
   await session.start();
 }
 
-class RenewalsApp extends StatefulWidget {
-  const RenewalsApp({
+class TickpocketApp extends StatefulWidget {
+  const TickpocketApp({
     super.key,
     required this.store,
     required this.session,
@@ -62,10 +62,10 @@ class RenewalsApp extends StatefulWidget {
   final Reminders reminders;
 
   @override
-  State<RenewalsApp> createState() => _RenewalsAppState();
+  State<TickpocketApp> createState() => _TickpocketAppState();
 }
 
-class _RenewalsAppState extends State<RenewalsApp> {
+class _TickpocketAppState extends State<TickpocketApp> {
   late DateTime _today = dateOnly(DateTime.now());
   late final AppLifecycleListener _lifecycle;
 
@@ -96,7 +96,7 @@ class _RenewalsAppState extends State<RenewalsApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Renewals',
+    title: 'tickpocket',
     debugShowCheckedModeBanner: false,
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),

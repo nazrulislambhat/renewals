@@ -1,11 +1,11 @@
-# Renewals
+# tickpocket
 
-A flip calendar for subscriptions, bills and anything else with a due date.
-Flutter, Android first.
+Never miss a renewal. Subscriptions, bills, domains and recurring payments, all
+in one pocket. Flutter, Android first. Product by StackNothing.
 
 ## Get the APK
 
-Push to `main`. GitHub Actions builds it and attaches `renewals.apk` to a new
+Push to `main`. GitHub Actions builds it and attaches `tickpocket.apk` to a new
 release. Open the release on your phone and tap the file. Android asks once to
 allow installs from your browser.
 
@@ -58,6 +58,10 @@ Save the output as the secret `KEYSTORE_BASE64` and the password as
 
 `android/` is generated, so change `tool/setup_android.py` or `android_overlay/`.
 
+## Brand
+
+Sources and exports are in `branding/`. `branding/build.py` draws everything.
+
 ## Where things are
 
 - `lib/core/billing.dart`: renewal dates and reminder times
@@ -66,4 +70,4 @@ Save the output as the secret `KEYSTORE_BASE64` and the password as
 - `lib/services/reminders.dart`: Android notifications
 - `lib/auth/`: sign in, sign up, reset, sign out, delete account
 
-Font: Inter, SIL Open Font License (`assets/fonts/OFL.txt`).
+Fonts: Inter and Familjen Grotesk, SIL Open Font License (`assets/fonts`).

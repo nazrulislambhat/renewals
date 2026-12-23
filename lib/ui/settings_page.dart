@@ -5,6 +5,7 @@ import '../core/config.dart';
 import '../core/money.dart';
 import '../data/store.dart';
 import '../services/reminders.dart';
+import 'brand_mark.dart';
 import 'theme.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -187,6 +188,17 @@ class SettingsPage extends StatelessWidget {
                 title: Text('On this phone only'),
                 subtitle: Text("Accounts aren't connected in this build."),
               ),
+            const SizedBox(height: 32),
+            const Center(child: BrandMark(size: 44)),
+            const SizedBox(height: 10),
+            const Center(child: BrandName(size: 22)),
+            const SizedBox(height: 6),
+            Text(
+              'Product by StackNothing',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: c.muted),
+            ),
+            const SizedBox(height: 24),
           ],
         );
       },

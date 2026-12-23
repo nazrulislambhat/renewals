@@ -12,10 +12,15 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.faint,
     required this.chip,
     required this.paid,
+    required this.accent,
+    required this.onAccent,
   });
 
   final Color background, paper, paperBack, paperEdge;
   final Color ink, muted, faint, chip, paid;
+
+  /// Pocket indigo, for today, main buttons and selections.
+  final Color accent, onAccent;
 
   static const light = AppColors(
     background: Color(0xFFF7F7F8),
@@ -27,6 +32,8 @@ class AppColors extends ThemeExtension<AppColors> {
     faint: Color(0xFFB4B4BC), // only for days outside the month
     chip: Color(0xFFECECEF),
     paid: Color(0xFF15803D),
+    accent: Color(0xFF2B2FA8),
+    onAccent: Color(0xFFFFFFFF),
   );
 
   static const dark = AppColors(
@@ -39,6 +46,8 @@ class AppColors extends ThemeExtension<AppColors> {
     faint: Color(0xFF55555E),
     chip: Color(0xFF29292E),
     paid: Color(0xFF4ADE80),
+    accent: Color(0xFFAEB8FF),
+    onAccent: Color(0xFF14153D),
   );
 
   @override
@@ -57,11 +66,11 @@ ThemeData buildTheme(Brightness brightness) {
   final c = brightness == Brightness.light ? AppColors.light : AppColors.dark;
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: const Color(0xFF111113),
+        seedColor: const Color(0xFF2B2FA8),
         brightness: brightness,
       ).copyWith(
-        primary: c.ink,
-        onPrimary: c.background,
+        primary: c.accent,
+        onPrimary: c.onAccent,
         surface: c.background,
         onSurface: c.ink,
         onSurfaceVariant: c.muted,

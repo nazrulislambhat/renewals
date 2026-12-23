@@ -31,7 +31,7 @@ def swap(text, old, new):
 # --- Manifest -------------------------------------------------------------
 path = APP / "src/main/AndroidManifest.xml"
 m = path.read_text()
-m = swap(m, 'android:label="renewals"', 'android:label="Renewals"')
+m = swap(m, 'android:label="renewals"', 'android:label="tickpocket"')
 m = insert(
     m,
     '<manifest xmlns:android="http://schemas.android.com/apk/res/android">',

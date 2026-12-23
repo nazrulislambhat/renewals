@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/config.dart';
+import '../ui/brand_mark.dart';
 import '../ui/theme.dart';
 import 'session.dart';
 
@@ -92,6 +93,11 @@ class _SignInPageState extends State<SignInPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: BrandMark(size: 72),
+                      ),
+                      const SizedBox(height: 20),
                       Text(
                         title,
                         style: TextStyle(
@@ -103,7 +109,8 @@ class _SignInPageState extends State<SignInPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'See what renews, and hear about it before it does.',
+                        'Never miss a renewal. Subscriptions, bills, domains and '
+                        'recurring payments, all in one pocket.',
                         style: TextStyle(fontSize: 15, color: c.muted),
                       ),
                       const SizedBox(height: 28),

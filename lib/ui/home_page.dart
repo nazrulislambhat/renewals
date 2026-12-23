@@ -6,6 +6,7 @@ import '../core/dates.dart';
 import '../data/store.dart';
 import '../services/reminders.dart';
 import 'badge.dart';
+import 'brand_mark.dart';
 import 'editor_page.dart';
 import 'flip_calendar.dart';
 import 'rolling_text.dart';
@@ -332,7 +333,7 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Subscriptions'),
+        title: const BrandName(size: 23),
         leading: IconButton(
           tooltip: 'Settings',
           icon: const Icon(Icons.settings_outlined),

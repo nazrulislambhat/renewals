@@ -35,7 +35,14 @@ jobs:
           python3 tool/setup_android.py
 
       - run: flutter analyze --no-fatal-infos
-      - run: flutter test
+      - run: flutter test --exclude-tags screenshots
+
+      # Pictures of the real app, for checking changes and for the store page.
+      - run: flutter test --tags screenshots --dart-define=SUPABASE_URL= test/screenshots_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: build/screenshots
 
       # Android only installs an update signed with the same key as before.
       # Your own key is best; otherwise reuse one cached test key.
@@ -61,12 +68,12 @@ jobs:
           flutter build apk --release \
             --build-number "$GITHUB_RUN_NUMBER" \
             --dart-define="GOOGLE_SIGN_IN=$GOOGLE_SIGN_IN"
-          cp build/app/outputs/flutter-apk/app-release.apk renewals.apk
+          cp build/app/outputs/flutter-apk/app-release.apk tickpocket.apk
 
       - name: Publish for download
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "build-$GITHUB_RUN_NUMBER" renewals.apk \
-            --title "Build $GITHUB_RUN_NUMBER" --target "$GITHUB_SHA" \
-            --notes "Open this page on your phone and tap renewals.apk."
+          gh release create "build-$GITHUB_RUN_NUMBER" tickpocket.apk \
+            --title "tickpocket build $GITHUB_RUN_NUMBER" --target "$GITHUB_SHA" \
+            --notes "Open this page on your phone and tap tickpocket.apk."

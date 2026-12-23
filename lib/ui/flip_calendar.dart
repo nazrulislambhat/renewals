@@ -563,14 +563,14 @@ class _MonthPage extends StatelessWidget {
         height: 32,
         alignment: Alignment.center,
         decoration: isToday
-            ? BoxDecoration(color: c.ink, shape: BoxShape.circle)
+            ? BoxDecoration(color: c.accent, shape: BoxShape.circle)
             : null,
         child: Text(
           '${day.day}',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: isToday ? c.paper : c.ink,
+            color: isToday ? c.onAccent : c.ink,
           ),
         ),
       );
@@ -655,7 +655,7 @@ class _DayBadge extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
                 decoration: BoxDecoration(
-                  color: isToday ? c.ink : c.paper,
+                  color: isToday ? c.accent : c.paper,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: c.paperEdge, width: 0.5),
                 ),
@@ -669,7 +669,7 @@ class _DayBadge extends StatelessWidget {
                         fontSize: 10,
                         height: 1.1,
                         fontWeight: FontWeight.w600,
-                        color: isToday ? c.paper : c.ink,
+                        color: isToday ? c.onAccent : c.ink,
                       ),
                     ),
                   ],

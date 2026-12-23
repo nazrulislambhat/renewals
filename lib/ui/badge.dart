@@ -114,7 +114,7 @@ class _GlyphPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = Color(brand.color));
     final path = _paths.putIfAbsent(brand.slug, () {
-      final p = _PathBuilder();
+      final p = SvgPathBuilder();
       writeSvgPathDataToPath(brand.data, p);
       return p.path;
     });
@@ -130,7 +130,7 @@ class _GlyphPainter extends CustomPainter {
   bool shouldRepaint(_GlyphPainter old) => old.brand != brand;
 }
 
-class _PathBuilder extends PathProxy {
+class SvgPathBuilder extends PathProxy {
   final path = Path();
 
   @override
