@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:renewals/core/billing.dart';
-import 'package:renewals/core/curl.dart';
-import 'package:renewals/core/money.dart';
+import 'package:tickpocket/core/billing.dart';
+import 'package:tickpocket/core/curl.dart';
+import 'package:tickpocket/core/money.dart';
 
 DateTime d(int y, int m, int day) => DateTime.utc(y, m, day);
 

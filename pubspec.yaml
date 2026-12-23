@@ -1,9 +1,7 @@
-name: renewals
-# The app is called tickpocket. The package and Android ids keep the original
-# name so that updates install over earlier builds.
+name: tickpocket
 description: Never miss a renewal. Subscriptions, bills, domains and recurring payments, all in one pocket.
 publish_to: none
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ^3.12.0

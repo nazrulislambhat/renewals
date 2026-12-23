@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:renewals/core/billing.dart';
-import 'package:renewals/ui/badge.dart';
-import 'package:renewals/ui/flip_calendar.dart';
-import 'package:renewals/ui/theme.dart';
+import 'package:tickpocket/core/billing.dart';
+import 'package:tickpocket/ui/badge.dart';
+import 'package:tickpocket/ui/flip_calendar.dart';
+import 'package:tickpocket/ui/theme.dart';
 
 void main() {
   testWidgets('pages turn both ways, even when tapped quickly', (t) async {

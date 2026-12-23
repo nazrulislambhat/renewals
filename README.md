@@ -17,7 +17,7 @@ is optional, under Settings, and backs everything up to Supabase.
 - The project URL and publishable key are in `lib/core/config.dart`. Both are
   public by design. Never commit the secret or service-role key.
 - The database lives in `supabase/migrations/`.
-- For email links to open the app, add `dev.nazrulislam.renewals://login-callback`
+- For email links to open the app, add `com.stacknothing.tickpocket://login-callback`
   in Supabase under Authentication > URL Configuration > Redirect URLs.
 - Before other people use it, set up your own SMTP server. Supabase's built-in
   email is heavily rate limited.
@@ -42,7 +42,7 @@ Logos are trademarks of their owners and are used only to identify the service.
 Android refuses an update signed with a different key. Until you add your own
 key, builds share a cached test key, which GitHub deletes after a week unused.
 
-    keytool -genkeypair -v -keystore release.jks -alias renewals \
+    keytool -genkeypair -v -keystore release.jks -alias tickpocket \
       -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000
     base64 -w0 release.jks
 
@@ -51,7 +51,7 @@ Save the output as the secret `KEYSTORE_BASE64` and the password as
 
 ## Run locally
 
-    flutter create --platforms=android --org dev.nazrulislam --project-name renewals .
+    flutter create --platforms=android --org com.stacknothing --project-name tickpocket .
     rm -f test/widget_test.dart
     python3 tool/setup_android.py
     flutter run

@@ -30,7 +30,7 @@ jobs:
 
       - name: Generate the Android project
         run: |
-          flutter create --platforms=android --org dev.nazrulislam --project-name renewals .
+          flutter create --platforms=android --org com.stacknothing --project-name tickpocket .
           rm -f test/widget_test.dart
           python3 tool/setup_android.py
 
@@ -57,8 +57,8 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "RENEWALS_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "RENEWALS_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "TICKPOCKET_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "TICKPOCKET_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           fi
       - uses: actions/cache@v4
         with:
