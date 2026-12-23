@@ -189,10 +189,10 @@ void main() {
       ),
     );
     await _save(t, 'editor');
-    await t.drag(find.byType(ListView).first, const Offset(0, -420));
+    await t.drag(find.byType(ListView).first, const Offset(0, -452));
     await t.pumpAndSettle();
     await _save(t, 'editor_reminders');
-    await t.drag(find.byType(ListView).first, const Offset(0, 420));
+    await t.drag(find.byType(ListView).first, const Offset(0, 452));
     await t.pumpAndSettle();
     await t.tap(find.text('Add a logo'));
     await t.pumpAndSettle();
@@ -212,6 +212,13 @@ void main() {
     await t.tap(find.text('Everything'));
     await t.pumpAndSettle();
     await _save(t, 'everything');
+  });
+
+  testWidgets('everything, for the store', (t) async {
+    await show(t, home(await store(t, _everyday)));
+    await t.tap(find.text('Everything'));
+    await t.pumpAndSettle();
+    await _save(t, 'everything_plain');
   });
 
   testWidgets('day sheet', (t) async {
