@@ -9,3 +9,4 @@ build/
 env.json
 .idea/
 *.iml
+__pycache__/
