@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild main.js --bundle --minify --format=esm --target=es2020 --legal-comments=none --outfile=../site/app.js",
-    "dev": "esbuild main.js --bundle --format=esm --outfile=../site/app.js --servedir=../site",
+    "build": "rm -rf ../site/js && esbuild main.js --bundle --splitting --minify --format=esm --target=es2020 --legal-comments=none --outdir=../site --entry-names=app --chunk-names=js/[name]-[hash]",
+    "dev": "esbuild main.js --bundle --splitting --format=esm --outdir=../site --entry-names=app --chunk-names=js/[name]-[hash] --servedir=../site",
     "pictures": "python3 render.py && npm run build"
   },
   "devDependencies": {

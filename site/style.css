@@ -55,7 +55,7 @@ h1+p,h2+p{margin-top:clamp(24px,2.6vw,44px)}
 .strip u{position:absolute;inset:0;background:#16181A;opacity:0}
 
 .last{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14vh var(--gut)}
-.last h2{font-size:clamp(56px,8vw,150px)}.last p+p{margin-top:10px}
+.last h2{font-size:clamp(56px,8vw,150px)}.last p+p{margin-top:10px}.last .words p{max-width:none}
 :focus-visible{outline:3px solid #C81E25;outline-offset:4px;border-radius:6px}
 .early button:focus-visible,.turn button:focus-visible{border-radius:999px}
 .skip{position:fixed;left:16px;top:-80px;z-index:5;background:#16181A;color:#fff;padding:12px 18px;border-radius:10px}.skip:focus{top:16px}
@@ -74,3 +74,45 @@ h1+p,h2+p{margin-top:clamp(24px,2.6vw,44px)}
   .last{min-height:80svh;text-align:left;align-items:flex-start;padding:15vh 28px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* With 3D: the calendar sits still behind the page and each scene is a stretch of scroll. */
+.ground,#stage,#tag{display:none}
+.live .ground,.live #stage{display:block;position:fixed;inset:0;width:100%;height:100vh;height:100lvh}
+.live .ground{background:radial-gradient(120% 90% at 50% 30%,#F5F6F7 0,#E9EBEC 55%,#DDE0E2 100%)}
+.live .ground i{position:absolute;inset:0;background:radial-gradient(90% 80% at 40% 45%,#1D2023 0,#0F1113 70%);opacity:0;will-change:opacity}
+.live #stage{opacity:0;transition:opacity .5s}.live.ready #stage{opacity:1}
+.live main,.live .foot{position:relative;z-index:1}
+.live main{touch-action:pan-y pinch-zoom}
+.live.dark{--ink:#F3F4F5;--quiet:#A9B0B6}
+.live body,.live p{transition:color .3s}
+.live main>section,.live main>section.row{display:block;min-height:0;padding:0;background:none;height:165vh;height:165lvh}
+.live main>section.first{height:140vh;height:140lvh;position:relative}
+.live main>section.year{height:460vh;height:460lvh}
+.live main>section.last{height:100vh;height:100lvh}
+.live main .words{position:sticky;top:0;height:100vh;height:100svh;max-width:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 var(--gut);text-align:left}
+.live main .words>*{max-width:min(33vw,620px)}
+.live main .words>h1{max-width:min(42vw,820px)}
+.live main .words>.early{max-width:none;white-space:nowrap}
+.live main .bleed .words,.live main .night .words{padding-left:calc(100vw - var(--gut) - min(33vw,620px))}
+.live main .year .words,.live main .last .words{align-items:center;justify-content:flex-start;text-align:center;padding-top:clamp(84px,12svh,150px)}
+.live main .year .words>*,.live main .last .words>*{max-width:900px}
+.live main .year .words{flex-direction:column}
+.live .year #sum{font-size:1.35em}.live .year h2+.sum{margin-top:clamp(14px,1.6vw,26px)}
+.live .year .turn{position:absolute;inset:0;margin:0;align-items:center;justify-content:space-between;padding:0 var(--gut);max-width:none!important;top:30%;pointer-events:none}.live .year .turn button{pointer-events:auto}
+.live .last h2{font-size:clamp(44px,5vw,92px)}
+.live .pic{display:none}
+.live:not(.ready) .first .pic{display:flex;position:absolute;top:0;right:var(--gut);width:46vw;height:100svh;align-items:center}
+.live #tag{display:block;position:fixed;left:0;top:0;z-index:3;background:#16181A;color:#fff;font-size:17px;font-weight:500;line-height:1.3;padding:10px 16px;border-radius:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.live #tag.on{opacity:1}
+.live.can-grab{cursor:grab}.live.grabbing,.live.grabbing *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+@media (max-aspect-ratio:95/100){
+  .live main .words,.live main .bleed .words,.live main .night .words,.live main .year .words,.live main .last .words{justify-content:flex-start;align-items:flex-start;text-align:left;padding:clamp(92px,13svh,130px) 28px 0}
+  .live main .words>*,.live main .words>h1{max-width:560px}
+  .live main .words>.early{white-space:normal}
+  .live .year .turn{top:auto;bottom:4svh;padding:0 28px}
+  .live:not(.ready) .first .pic{top:auto;bottom:6svh;right:28px;left:28px;width:auto;height:auto}
+}
+@media (max-height:520px) and (min-aspect-ratio:95/100){
+  .live h1{font-size:15vh}.live h2,.live .last h2{font-size:12vh}.live body{font-size:16px}.live main .words h1+p,.live main .words h2+p,.live .early,.live #when{margin-top:12px}
+  .live main .year .words,.live main .last .words{padding-top:24px}
+}
