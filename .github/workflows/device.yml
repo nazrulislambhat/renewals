@@ -41,6 +41,8 @@ jobs:
           python3 tool/setup_android.py
           flutter analyze --no-fatal-infos
           flutter test --exclude-tags screenshots --dart-define=SUPABASE_URL=
+          flutter test --tags screenshots --dart-define=SUPABASE_URL= test/screenshots_test.dart
+          mkdir -p device && cp -r build/screenshots device/screens
           flutter build apk --release --target-platform android-x64 -t tool/device_demo.dart --dart-define=SUPABASE_URL=
       - name: Allow the emulator to use the processor directly
         run: |

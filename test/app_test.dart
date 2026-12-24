@@ -262,6 +262,11 @@ void main() {
       }
       await t.tap(find.text('Settings').last);
       await t.pumpAndSettle();
+      await t.scrollUntilVisible(
+        find.text('Sound and lock screen'),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tapText(t, 'Sound and lock screen');
       expect(t.takeException(), isNull, reason: 'Sound');
       await t.pageBack();
