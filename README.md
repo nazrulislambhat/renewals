@@ -119,6 +119,11 @@ is built but switched off.
 
 ## Privacy
 
+The full [privacy policy](https://tickpocket.com/privacy) and
+[terms](https://tickpocket.com/terms) are on the website. Their words live in
+`site-src/pages.py`; run it after a change, and change them whenever the app
+starts keeping or sending anything new.
+
 - Without an account, your items stay on your phone.
 - With an account, they are stored in Supabase, where row-level security lets
   each person read only their own. You can delete your account and everything in
