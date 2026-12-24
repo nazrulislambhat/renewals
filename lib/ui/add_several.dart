@@ -12,7 +12,7 @@ import '../services/reminders.dart';
 import 'badge.dart';
 import 'line_icon.dart';
 import 'setting_row.dart' show pickOne;
-import 'side_nav.dart' show isWide;
+import 'top_nav.dart' show isRoomy, isWide;
 import 'theme.dart';
 
 const _services = [
@@ -31,8 +31,14 @@ Future<void> openAddSeveral(
   required AppStore store,
   required Reminders reminders,
   required DateTime today,
+  bool offered = false,
 }) {
-  final page = AddSeveral(store: store, reminders: reminders, today: today);
+  final page = AddSeveral(
+    store: store,
+    reminders: reminders,
+    today: today,
+    offered: offered,
+  );
   // Closed only by its own buttons, so a stray tap can't lose what was typed.
   if (isWide(context)) {
     return showDialog<void>(
@@ -40,8 +46,12 @@ Future<void> openAddSeveral(
       barrierDismissible: false,
       builder: (_) => Dialog(
         clipBehavior: Clip.antiAlias,
+        insetPadding: const EdgeInsets.all(32),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640, maxHeight: 760),
+          constraints: BoxConstraints(
+            maxWidth: isRoomy(context) ? 1180 : 640,
+            maxHeight: 780,
+          ),
           child: page,
         ),
       ),
@@ -79,7 +89,11 @@ class AddSeveral extends StatefulWidget {
     required this.store,
     required this.reminders,
     required this.today,
+    this.offered = false,
   });
+
+  /// The app opened this by itself, rather than being asked to.
+  final bool offered;
 
   final AppStore store;
   final Reminders reminders;
@@ -213,7 +227,8 @@ class _AddSeveralState extends State<AddSeveral> {
         content: Text(
           items.length == 1
               ? '${items.first.name} is on your calendar.'
-              : 'All ${items.length} are on your calendar.',
+              : '${items.length == 2 ? 'Both' : 'All ${items.length}'} are on '
+                    'your calendar.',
         ),
       ),
     );
@@ -224,50 +239,220 @@ class _AddSeveralState extends State<AddSeveral> {
     canPop: false,
     onPopInvokedWithResult: (popped, _) {
       if (popped || _busy) return;
-      _details ? _goTo(details: false) : _close();
+      _details && !isRoomy(context) ? _goTo(details: false) : _close();
     },
-    child: Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        toolbarHeight: 64,
-        leading: _details
-            ? IconButton(
-                tooltip: 'Back',
-                icon: const Icon(Icons.arrow_back),
-                onPressed: _busy ? null : () => _goTo(details: false),
-              )
-            : null,
-        actions: [
-          if (!_details)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: TextButton(
-                onPressed: _close,
-                child: const Text('Not now'),
+    child: isRoomy(context) ? _sideBySide(context) : _oneByOne(context),
+  );
+
+  String get _closeLabel => widget.offered ? 'Not now' : 'Cancel';
+
+  /// Phones: choose first, then fill in.
+  Widget _oneByOne(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      automaticallyImplyLeading: false,
+      toolbarHeight: 64,
+      leading: _details
+          ? IconButton(
+              tooltip: 'Back',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: _busy ? null : () => _goTo(details: false),
+            )
+          : null,
+      actions: [
+        if (!_details)
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: TextButton(onPressed: _close, child: Text(_closeLabel)),
+          ),
+      ],
+    ),
+    bottomNavigationBar: SafeArea(
+      minimum: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      child: FilledButton(
+        onPressed: _busy || _picked.isEmpty
+            ? null
+            : _details
+            ? _save
+            : () => _goTo(details: true),
+        child: Text(
+          _details
+              ? 'Add ${_picked.length} to my calendar'
+              : _picked.isEmpty
+              ? 'Choose what you have'
+              : 'Continue with ${_picked.length}',
+        ),
+      ),
+    ),
+    body: _details ? _detailList(context) : _choices(context),
+  );
+
+  /// Computers: choose on the left, and the list fills up on the right.
+  Widget _sideBySide(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          flex: 11,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 34),
+            child: _choices(context),
+          ),
+        ),
+        Expanded(
+          flex: 10,
+          child: Material(
+            color: c.paper,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(36, 26, 36, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            'Your list',
+                            style: TextStyle(
+                              fontSize: 26,
+                              letterSpacing: -0.9,
+                              fontWeight: FontWeight.w600,
+                              color: c.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _busy ? null : _close,
+                        child: Text(_closeLabel),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: _picked.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: Text(
+                              'Choose what you have, and set its price and '
+                              'next date here.',
+                              style: TextStyle(
+                                fontSize: 16,
+                                height: 1.4,
+                                color: c.muted,
+                              ),
+                            ),
+                          )
+                        : Form(
+                            key: _form,
+                            child: SingleChildScrollView(
+                              primary: false,
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final p in _picks) _detail(context, p),
+                                ],
+                              ),
+                            ),
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: c.accent,
+                      foregroundColor: c.onAccent,
+                    ),
+                    onPressed: _busy || _picked.isEmpty ? null : _save,
+                    child: Text(
+                      _picked.isEmpty
+                          ? 'Add to my calendar'
+                          : 'Add ${_picked.length} to my calendar',
+                    ),
+                  ),
+                ],
               ),
             ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-        child: FilledButton(
-          onPressed: _busy || _picked.isEmpty
-              ? null
-              : _details
-              ? _save
-              : () => _goTo(details: true),
-          child: Text(
-            _details
-                ? 'Add ${_picked.length} to my calendar'
-                : _picked.isEmpty
-                ? 'Choose what you have'
-                : 'Continue with ${_picked.length}',
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// A choice on a computer: a card with its logo and name.
+  Widget _card(_Pick p) {
+    final c = context.colors;
+    final on = _picked.contains(p.key);
+    return Semantics(
+      button: true,
+      selected: on,
+      child: Material(
+        color: on ? c.button : c.paper,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _toggle(p),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 108),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                LogoTile(
+                  name: p.name,
+                  logo: p.logo,
+                  color: neutralTile,
+                  size: 42,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  p.name,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.2,
+                    fontWeight: FontWeight.w600,
+                    color: on ? c.onButton : c.ink,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-      body: _details ? _detailList(context) : _choices(context),
-    ),
-  );
+    );
+  }
+
+  Widget _cards(List<_Pick> picks) {
+    const across = 4;
+    return Column(
+      children: [
+        for (var i = 0; i < picks.length; i += across)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var j = i; j < i + across; j++) ...[
+                    if (j > i) const SizedBox(width: 10),
+                    Expanded(
+                      child: j < picks.length
+                          ? _card(picks[j])
+                          : const SizedBox(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   Widget _title(BuildContext context, String title, String text) => Padding(
     padding: const EdgeInsets.only(bottom: 20),
@@ -315,27 +500,29 @@ class _AddSeveralState extends State<AddSeveral> {
     ),
   );
 
-  Widget _chips(Iterable<_Pick> picks) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: [
-      for (final p in picks)
-        FilterChip(
-          avatar: Logos.instance.brandFor(p.logo, p.name) == null
-              ? null
-              : LogoTile(
-                  name: p.name,
-                  logo: p.logo,
-                  color: neutralTile,
-                  size: 26,
-                ),
-          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          label: Text(p.name),
-          selected: _picked.contains(p.key),
-          onSelected: (_) => _toggle(p),
-        ),
-    ],
-  );
+  Widget _chips(Iterable<_Pick> picks) => isRoomy(context)
+      ? _cards(picks.toList())
+      : Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final p in picks)
+              FilterChip(
+                avatar: Logos.instance.brandFor(p.logo, p.name) == null
+                    ? null
+                    : LogoTile(
+                        name: p.name,
+                        logo: p.logo,
+                        color: neutralTile,
+                        size: 26,
+                      ),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                label: Text(p.name),
+                selected: _picked.contains(p.key),
+                onSelected: (_) => _toggle(p),
+              ),
+          ],
+        );
 
   Widget _choices(BuildContext context) {
     final typed = _query.text.trim();
@@ -374,7 +561,10 @@ class _AddSeveralState extends State<AddSeveral> {
 
     return SingleChildScrollView(
       controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      primary: false,
+      padding: EdgeInsets.symmetric(
+        horizontal: isRoomy(context) ? 36 : 20,
+      ).copyWith(bottom: 24),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -382,7 +572,9 @@ class _AddSeveralState extends State<AddSeveral> {
           _title(
             context,
             'What do you pay for?',
-            'Choose everything you have. Prices and dates come next.',
+            isRoomy(context)
+                ? 'Choose everything you have.'
+                : 'Choose everything you have. Prices and dates come next.',
           ),
           TextField(
             controller: _query,
@@ -491,6 +683,11 @@ class _AddSeveralState extends State<AddSeveral> {
       );
       if (x != null) setState(() => p.cycle = x);
     });
+    final date = choice(
+      'Next payment',
+      p.date == null ? null : friendlyDate(p.date!, widget.today),
+      () => _pickDate(p),
+    );
     return Container(
       key: ValueKey(p.key),
       padding: const EdgeInsets.only(top: 16, bottom: 20),
@@ -531,7 +728,19 @@ class _AddSeveralState extends State<AddSeveral> {
             ],
           ),
           const SizedBox(height: 12),
-          if (MediaQuery.textScalerOf(context).scale(16) > 22) ...[
+          if (isRoomy(context) &&
+              MediaQuery.textScalerOf(context).scale(16) < 20)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 6, child: price),
+                const SizedBox(width: 8),
+                Expanded(flex: 7, child: repeats),
+                const SizedBox(width: 8),
+                Expanded(flex: 9, child: date),
+              ],
+            )
+          else if (MediaQuery.textScalerOf(context).scale(16) > 22) ...[
             price,
             const SizedBox(height: 12),
             repeats,
@@ -544,12 +753,11 @@ class _AddSeveralState extends State<AddSeveral> {
                 Expanded(child: repeats),
               ],
             ),
-          const SizedBox(height: 12),
-          choice(
-            'Next payment',
-            p.date == null ? null : friendlyDate(p.date!, widget.today),
-            () => _pickDate(p),
-          ),
+          if (!isRoomy(context) ||
+              MediaQuery.textScalerOf(context).scale(16) >= 20) ...[
+            const SizedBox(height: 12),
+            date,
+          ],
         ],
       ),
     );

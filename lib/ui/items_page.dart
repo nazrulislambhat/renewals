@@ -5,17 +5,18 @@ import '../core/dates.dart';
 import '../data/store.dart';
 import '../services/reminders.dart';
 import 'badge.dart';
+import 'items_table.dart';
 import 'line_icon.dart';
 import 'renewal_row.dart';
-import 'side_nav.dart';
+import 'top_nav.dart';
 import 'theme.dart';
 
-enum _Sort {
+enum ItemSort {
   next('Next'),
   price('Price'),
   name('Name');
 
-  const _Sort(this.label);
+  const ItemSort(this.label);
   final String label;
 }
 
@@ -40,7 +41,10 @@ class ItemsPage extends StatefulWidget {
 
 class _ItemsPageState extends State<ItemsPage> {
   final _query = TextEditingController();
-  _Sort _sort = _Sort.next;
+  ItemSort _sort = ItemSort.next;
+
+  /// The item whose details show beside the table.
+  String? _selected;
 
   @override
   void dispose() {
@@ -73,9 +77,9 @@ class _ItemsPageState extends State<ItemsPage> {
           a.name.toLowerCase().compareTo(b.name.toLowerCase());
       active.sort((a, b) {
         final first = switch (_sort) {
-          _Sort.next => a.$2.compareTo(b.$2),
-          _Sort.price => b.$1.amountMinor.compareTo(a.$1.amountMinor),
-          _Sort.name => 0,
+          ItemSort.next => a.$2.compareTo(b.$2),
+          ItemSort.price => b.$1.amountMinor.compareTo(a.$1.amountMinor),
+          ItemSort.name => 0,
         };
         return first != 0 ? first : byName(a.$1, b.$1);
       });
@@ -102,6 +106,53 @@ class _ItemsPageState extends State<ItemsPage> {
         ),
       );
 
+      final search = TextField(
+        controller: _query,
+        textInputAction: TextInputAction.search,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: 'Search $count ${count == 1 ? 'item' : 'items'}',
+          prefixIcon: const Padding(
+            padding: EdgeInsets.only(left: 16, right: 11),
+            child: LineIcon(Line.search, size: 22),
+          ),
+          prefixIconConstraints: const BoxConstraints(),
+          hintStyle: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: c.muted,
+          ),
+          border: _pill(c.line),
+          enabledBorder: _pill(c.line),
+          focusedBorder: _pill(c.ink, 2),
+          suffixIcon: q.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Clear search',
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(_query.clear),
+                ),
+        ),
+      );
+      if (isRoomy(context) && count > 0) {
+        final all = [...active.map((a) => a.$1), ...finished];
+        return ItemsTable(
+          search: search,
+          query: _query.text.trim(),
+          active: active,
+          finished: finished,
+          sort: _sort,
+          onSort: (s) => setState(() => _sort = s),
+          selected:
+              all.where((s) => s.id == _selected).firstOrNull ??
+              all.firstOrNull,
+          onSelect: (s) => setState(() => _selected = s.id),
+          onEdit: _edit,
+          currency: widget.store.currency,
+          today: widget.today,
+        );
+      }
+
       return Scaffold(
         body: SafeArea(
           bottom: false,
@@ -111,7 +162,7 @@ class _ItemsPageState extends State<ItemsPage> {
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   20,
-                  isWide(context) ? 32 : 0,
+                  isWide(context) ? 14 : 0,
                   20,
                   24,
                 ),
@@ -119,7 +170,7 @@ class _ItemsPageState extends State<ItemsPage> {
                   Row(
                     children: [
                       const Expanded(child: PageTitle('Everything')),
-                      AddButton(onPressed: _edit),
+                      if (!isWide(context)) AddButton(onPressed: _edit),
                     ],
                   ),
                   if (count == 0) ...[
@@ -133,40 +184,12 @@ class _ItemsPageState extends State<ItemsPage> {
                     several,
                   ] else ...[
                     const SizedBox(height: 8),
-                    TextField(
-                      controller: _query,
-                      textInputAction: TextInputAction.search,
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(
-                        hintText:
-                            'Search $count ${count == 1 ? 'item' : 'items'}',
-                        prefixIcon: const Padding(
-                          padding: EdgeInsets.only(left: 16, right: 11),
-                          child: LineIcon(Line.search, size: 22),
-                        ),
-                        prefixIconConstraints: const BoxConstraints(),
-                        hintStyle: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w500,
-                          color: c.muted,
-                        ),
-                        border: _pill(c.line),
-                        enabledBorder: _pill(c.line),
-                        focusedBorder: _pill(c.ink, 2),
-                        suffixIcon: q.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: 'Clear search',
-                                icon: const Icon(Icons.close),
-                                onPressed: () => setState(_query.clear),
-                              ),
-                      ),
-                    ),
+                    search,
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
                       children: [
-                        for (final s in _Sort.values)
+                        for (final s in ItemSort.values)
                           ChoiceChip(
                             label: Text(s.label),
                             selected: _sort == s,
@@ -188,7 +211,7 @@ class _ItemsPageState extends State<ItemsPage> {
                       const SectionTitle('Finished'),
                       for (final s in finished) row(s, s.anchor),
                     ],
-                    if (q.isEmpty) several,
+                    if (q.isEmpty && !isWide(context)) several,
                   ],
                 ],
               ),

@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.12.0",
+    "added": [
+      "A new layout for computers and large tablets: a wall calendar with names and prices, a table of everything, and details beside it"
+    ],
+    "improved": [],
+    "fixed": [],
+    "removed": []
+  },
+  {
     "version": "0.11.0",
     "added": [
       "Add everything you pay for at once: choose from a list, then set prices and dates"

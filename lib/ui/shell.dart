@@ -11,7 +11,7 @@ import 'home_page.dart';
 import 'items_page.dart';
 import 'line_icon.dart';
 import 'settings_page.dart';
-import 'side_nav.dart';
+import 'top_nav.dart';
 import 'theme.dart';
 import 'update_sheet.dart';
 
@@ -70,13 +70,14 @@ class _AppShellState extends State<AppShell> {
     if (store.items.length >= 3) return;
     unawaited(store.markOfferedSeveral());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_addSeveral());
+      if (mounted) unawaited(_addSeveral(offered: true));
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
-  Future<void> _addSeveral() => openAddSeveral(
+  Future<void> _addSeveral({bool offered = false}) => openAddSeveral(
     context,
+    offered: offered,
     store: widget.store,
     reminders: widget.reminders,
     today: widget.today,
@@ -135,17 +136,15 @@ class _AppShellState extends State<AppShell> {
     };
     if (wide) {
       return Scaffold(
-        body: Row(
+        body: Column(
           children: [
-            SideNav(selected: _tab, onSelected: _show),
-            Expanded(
-              child: Column(
-                children: [
-                  Expanded(child: pages),
-                  ?banner,
-                ],
-              ),
+            TopNav(
+              selected: _tab,
+              onSelected: _show,
+              onAdd: () => unawaited(_addSeveral()),
             ),
+            Expanded(child: pages),
+            ?banner,
           ],
         ),
       );
