@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -223,7 +224,9 @@ class _EditorPageState extends State<EditorPage> {
     await widget.store.save(s);
     navigator.pop();
 
-    if (s.reminders.isNotEmpty) {
+    if (kIsWeb) {
+      messenger.showSnackBar(const SnackBar(content: Text('Saved.')));
+    } else if (s.reminders.isNotEmpty) {
       final plan = planReminders([s], DateTime.now());
       final next = plan.isEmpty ? null : plan.first.fireAt;
       messenger.showSnackBar(

@@ -308,6 +308,16 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> _write() async {
+    try {
+      await _writeAll();
+    } catch (e) {
+      // Browsers give a website little room. The account still gets the change.
+      if (!kIsWeb || _userId == null) rethrow;
+      debugPrint('Could not keep a copy in this browser: $e');
+    }
+  }
+
+  Future<void> _writeAll() async {
     final scope = _scope;
     final data = jsonEncode([for (final s in _items) s.toJson()]);
     final dirty = _dirty.toList();

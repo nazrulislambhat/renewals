@@ -6,6 +6,7 @@ import '../data/store.dart';
 import '../services/reminders.dart';
 import 'editor_page.dart';
 import 'fit_width.dart';
+import 'side_nav.dart';
 import 'theme.dart';
 
 Future<void> openEditor(
@@ -15,17 +16,32 @@ Future<void> openEditor(
   required DateTime today,
   Subscription? existing,
   DateTime? startDate,
-}) => Navigator.of(context).push<void>(
-  MaterialPageRoute(
-    builder: (_) => EditorPage(
-      store: store,
-      reminders: reminders,
-      today: today,
-      existing: existing,
-      startDate: startDate,
+}) {
+  final page = EditorPage(
+    store: store,
+    reminders: reminders,
+    today: today,
+    existing: existing,
+    startDate: startDate,
+  );
+  if (!isWide(context)) {
+    return Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => page));
+  }
+  return showDialog<void>(
+    context: context,
+    builder: (_) => Dialog(
+      clipBehavior: Clip.antiAlias,
+      insetPadding: const EdgeInsets.all(32),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 540, maxHeight: 780),
+        child: page,
+      ),
     ),
-  ),
-);
+  );
+}
 
 extension PriceOf on Currency {
   /// Empty when no price was given, rather than a misleading zero.

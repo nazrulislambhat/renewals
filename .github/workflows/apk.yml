@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # The website and pictures don't change the app.
-    paths-ignore: ["site/**", "site-src/**", "branding/**", "docs/**", "vercel.json", "**.md"]
+    paths-ignore: ["site/**", "site-src/**", "branding/**", "docs/**", "vercel.json", "web/**", "webapp/**", "**.md"]
   workflow_dispatch:
 
 permissions:

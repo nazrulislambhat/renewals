@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <title>TickPocket</title>
+  <meta name="description" content="Your subscriptions, bills and renewals on one calendar.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ECEEEF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121416" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TickPocket">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { height: 100%; margin: 0; background: #ECEEEF; }
+    #wait { position: fixed; inset: 0; display: grid; place-items: center; }
+    #wait img { width: 84px; height: 84px; border-radius: 22px; }
+    #wait p { position: absolute; bottom: 12%; margin: 0; padding: 0 24px; font: 16px/1.5 system-ui, sans-serif; color: #5B6167; }
+    @media (prefers-color-scheme: dark) { html, body { background: #121416; } #wait p { color: #A6ADB3; } }
+  </style>
+</head>
+<body>
+  <div id="wait" role="status">
+    <img src="icons/icon-192.png" alt="Opening TickPocket">
+    <noscript><p>TickPocket needs JavaScript. Turn it on and reload.</p></noscript>
+  </div>
+  <script>
+    addEventListener("flutter-first-frame", () => document.getElementById("wait")?.remove());
+    setTimeout(() => {
+      const w = document.getElementById("wait"); if (!w || w.querySelector("p")) return;
+      const p = document.createElement("p"); p.textContent = "Still opening. If nothing happens, reload the page."; w.append(p);
+    }, 15000);
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../core/config.dart';
@@ -57,12 +58,12 @@ class _SignInPageState extends State<SignInPage> {
         case _Mode.signUp:
           final confirm = await widget.session.signUp(email, _password.text);
           return confirm
-              ? 'Almost there. Open the link we sent to $email on this phone.'
+              ? 'Almost there. Open the link we sent to $email ${kIsWeb ? 'in' : 'on'} $thisDevice.'
               : null;
         case _Mode.reset:
           await widget.session.sendReset(email);
           return 'If $email has an account, a reset link is on its way. '
-              'Open it on this phone.';
+              'Open it ${kIsWeb ? 'in' : 'on'} $thisDevice.';
       }
     });
   }
@@ -173,19 +174,21 @@ class _SignInPageState extends State<SignInPage> {
                           onPressed: () => _switch(_Mode.signIn),
                           child: const Text('Back to sign in'),
                         ),
-                      const Divider(height: 32),
-                      TextButton(
-                        onPressed: _busy
-                            ? null
-                            : widget.session.continueAsGuest,
-                        child: const Text('Use without an account'),
-                      ),
-                      Text(
-                        'Everything stays on this phone. You can sign in later '
-                        'and bring it with you.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: c.muted),
-                      ),
+                      if (!kIsWeb) ...[
+                        const Divider(height: 32),
+                        TextButton(
+                          onPressed: _busy
+                              ? null
+                              : widget.session.continueAsGuest,
+                          child: const Text('Use without an account'),
+                        ),
+                        Text(
+                          'Everything stays on this phone. You can sign in later '
+                          'and bring it with you.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 13, color: c.muted),
+                        ),
+                      ],
                     ],
                   ),
                 ),

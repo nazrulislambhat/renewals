@@ -340,6 +340,8 @@ void main() {
     (Size(360, 640), 1.3),
     (Size(411, 891), 2.0),
     (Size(800, 1280), 1.0),
+    (Size(1024, 640), 1.3),
+    (Size(1440, 900), 1.0),
   ]) {
     testWidgets('fits ${size.width.round()} wide at ${text}x text', (t) async {
       await open(

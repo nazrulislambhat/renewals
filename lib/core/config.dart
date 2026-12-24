@@ -1,3 +1,8 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+/// How the app refers to where it is running.
+const thisDevice = kIsWeb ? 'this browser' : 'this phone';
+
 /// Public client values, safe to ship and commit: the database is protected by
 /// row-level security, not by hiding them. Override with --dart-define.
 class Config {
@@ -30,5 +35,6 @@ class Config {
 
   /// Must match the intent filter in tool/setup_android.py and the redirect
   /// URL allowed in Supabase.
-  static const authRedirect = 'com.stacknothing.tickpocket://login-callback';
+  static String get authRedirect =>
+      kIsWeb ? Uri.base.origin : 'com.stacknothing.tickpocket://login-callback';
 }

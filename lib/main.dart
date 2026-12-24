@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -16,7 +17,9 @@ import 'ui/shell.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  // Flutter draws its own pixels, so screen readers need this from the start.
+  if (kIsWeb) binding.ensureSemantics();
   final prefs = await SharedPreferences.getInstance();
   final logos = Logos.instance;
   try {
@@ -80,16 +83,25 @@ class TickPocketApp extends StatefulWidget {
 class _TickPocketAppState extends State<TickPocketApp> {
   late DateTime _today = dateOnly(DateTime.now());
   late final AppLifecycleListener _lifecycle;
+  Timer? _often;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _onResume);
+    // A tab can stay open all day while the phone makes changes.
+    if (kIsWeb) {
+      _often = Timer.periodic(const Duration(minutes: 2), (_) {
+        final state = WidgetsBinding.instance.lifecycleState;
+        if (state == AppLifecycleState.resumed) unawaited(_onResume());
+      });
+    }
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _often?.cancel();
     super.dispose();
   }
 

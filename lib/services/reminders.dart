@@ -45,6 +45,7 @@ class Reminders extends ChangeNotifier {
       >();
 
   Future<void> init() async {
+    if (kIsWeb) return;
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_stat_renewal'),
@@ -56,6 +57,7 @@ class Reminders extends ChangeNotifier {
   }
 
   Future<void> refreshStatus() async {
+    if (kIsWeb) return;
     allowed = await _android?.areNotificationsEnabled() ?? true;
     exact = await _android?.canScheduleExactNotifications() ?? true;
     notifyListeners();
@@ -95,6 +97,7 @@ class Reminders extends ChangeNotifier {
 
   /// Leaves one entry in Android's settings: the sound in use.
   Future<void> _tidyChannels() async {
+    if (kIsWeb) return;
     try {
       final android = _android;
       if (android == null) return;
@@ -143,6 +146,7 @@ class Reminders extends ChangeNotifier {
   /// Replaces everything pending. Calls queue up so two can't interleave.
   Future<void> reschedule(List<Subscription> items, Currency currency) {
     _last = (items, currency);
+    if (kIsWeb) return _queue; // The phone sets off reminders.
     return _queue = _queue.then((_) => _reschedule(items, currency)).catchError(
       (Object e) {
         debugPrint('Could not schedule reminders: $e');
