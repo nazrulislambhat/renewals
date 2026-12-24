@@ -33,19 +33,11 @@ for (const [name, options] of Object.entries({
   const { page, shot } = await open(name, options);
   // A finger or a mouse on the tab itself, whatever the page's structure is.
   const go = async (label) => {
-    const box = await page.locator("flt-semantics").filter({ hasText: new RegExp(`^${label}`) }).last().boundingBox() ?? await page.getByText(label).last().boundingBox();
-    const at = [box.x + box.width / 2, box.y + box.height / 2]; console.log(name, label, at.map(Math.round).join());
+    const tab = options.hasTouch ? page.getByRole("tab", { name: label }) : page.locator("flt-semantics").filter({ hasText: new RegExp(`^${label}`) }).last(), box = await tab.boundingBox();
+    const at = [box.x + box.width / 2, box.y + box.height / 2];
     if (options.hasTouch) await page.touchscreen.tap(...at); else await page.mouse.click(...at);
-    await page.waitForTimeout(600); console.log(name, "now selected:", await page.locator('[aria-selected="true"],[aria-current="true"]').allInnerTexts());
+    await page.waitForTimeout(600); 
   };
-  if (name === "phone") {
-    console.log("DOM", await page.evaluate(() => [...document.querySelectorAll("flt-semantics")].filter((e) => { const b = e.getBoundingClientRect(); return b.top > 740; }).map((e) => { const b = e.getBoundingClientRect(); return `${e.getAttribute("role")}|${e.getAttribute("aria-label")}|${e.style.pointerEvents}|${e.hasAttribute("flt-tappable")}|${[b.x, b.y, b.width, b.height].map(Math.round)}|${e.innerText.slice(0, 20)}`; }).join(" ;; ")));
-    for (const [k, y] of [["touch", 800], ["touch-label", 826], ["mouse", 800]]) {
-      if (k === "mouse") await page.mouse.click(195, y); else await page.touchscreen.tap(195, y);
-      await page.waitForTimeout(1500); await shot(`0-${k}`);
-      await page.touchscreen.tap(65, y); await page.waitForTimeout(1200);
-    }
-  }
   try {
     await shot("1-calendar");
     await page.getByRole("button", { name: "Next month" }).first().click(); await page.waitForTimeout(350); await shot("2-turning"); await page.waitForTimeout(1500); await shot("3-next-month");
@@ -53,9 +45,9 @@ for (const [name, options] of Object.entries({
     await tap(page, "button", "Add a renewal"); await shot("4-add");
     await page.getByLabel("Name").first().click(); await page.keyboard.type("Netflix", { delay: 30 });
     await page.getByLabel(/Price/).first().click(); if (name === "desktop") await page.waitForTimeout(40); else await page.waitForTimeout(400); await page.keyboard.type("649", { delay: 30 }); await page.waitForTimeout(900); await shot("5-filled");
-    console.log(name, "price typed as", await page.getByLabel(/Price/).first().inputValue());
+    const typed = await page.getByLabel(/Price/).first().inputValue(); if (typed !== "649") problems.push(`${name}: the price became ${typed}`);
     await tap(page, "button", "Save"); await page.waitForTimeout(800); await shot("6-saved");
-    await go("Everything"); await page.waitForTimeout(1000); await shot("7-everything");
+    await go("Everything"); await page.waitForTimeout(1000); await page.getByText("Search 4 items").first().waitFor({ state: "attached", timeout: 5000 }).catch(() => page.getByLabel(/Search 4 items/).first().waitFor({ state: "attached", timeout: 5000 })); await shot("7-everything");
     await go("Settings"); await page.waitForTimeout(1000); await shot("8-settings");
     await page.reload(); await page.waitForSelector("#wait", { state: "detached", timeout: 60000 }); await page.waitForTimeout(2500); await shot("9-reloaded");
   } catch (e) { problems.push(`${name}: ${e.message.split("\n")[0]}`); await shot("failed"); }
