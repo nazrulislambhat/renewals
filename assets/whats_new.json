@@ -1,0 +1,24 @@
+[
+  {
+    "version": "0.8.0",
+    "added": [
+      "Updates arrive inside the app, with a short list of what changed",
+      "What's new in Settings, to read that list again"
+    ],
+    "improved": [],
+    "fixed": [],
+    "removed": []
+  },
+  {
+    "version": "0.7.0",
+    "added": [
+      "Six reminder sounds, or your phone's own",
+      "Logos on reminders, and Remind me tomorrow",
+      "Choose what shows on the lock screen, and hide prices",
+      "A usual time for new items"
+    ],
+    "improved": ["Calendar, Everything and Settings have a cleaner look"],
+    "fixed": [],
+    "removed": []
+  }
+]

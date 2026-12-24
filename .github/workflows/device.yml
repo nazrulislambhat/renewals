@@ -1,12 +1,14 @@
-name: Check reminders on Android
+name: Check on Android
 
-# Runs the app on an emulator when something about reminders changes, and
-# leaves pictures of the real notification on the device-check branch.
+# Runs the app on an emulator when reminders or updates change: a real update
+# from one build to the next, then a real reminder. What it saw is left on the
+# device-check branch.
 on:
   pull_request:
     paths:
       - "lib/services/reminder*"
       - "lib/services/phone.dart"
+      - "lib/services/updater.dart"
       - "android_overlay/**"
       - "tool/**"
       - ".github/workflows/device.yml"
@@ -38,12 +40,27 @@ jobs:
         run: |
           flutter create --platforms=android --org com.stacknothing --project-name tickpocket .
           rm -f test/widget_test.dart
-          python3 tool/setup_android.py
+          SELF_UPDATE=true python3 tool/setup_android.py
           flutter analyze --no-fatal-infos
           flutter test --exclude-tags screenshots --dart-define=SUPABASE_URL=
           flutter test --tags screenshots --dart-define=SUPABASE_URL= test/screenshots_test.dart
           mkdir -p device && cp -r build/screenshots device/screens
-          flutter build apk --release --target-platform android-x64 -t tool/device_demo.dart --dart-define=SUPABASE_URL=
+          for n in 2 1; do
+            flutter build apk --release --target-platform android-x64 -t tool/device_demo.dart --build-number $n \
+              --dart-define=SUPABASE_URL= --dart-define=SELF_UPDATE=true --dart-define=BUILD=$n \
+              --dart-define=UPDATE_FEED=http://10.0.2.2:8123/update.json
+            cp build/app/outputs/flutter-apk/app-release.apk build-$n.apk
+          done
+          python3 tool/release_notes.py 2 build-2.apk http://10.0.2.2:8123/build-2.apk feed
+          cp build-2.apk feed/
+      - name: Is the permanent signing key there?
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "KEY: missing"; exit 0; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/k.p12" || { echo "KEY: damaged"; exit 0; }
+          keytool -list -keystore "$RUNNER_TEMP/k.p12" -storepass "$KEYSTORE_PASSWORD" > /dev/null 2>&1 && echo "KEY: opens" || echo "KEY: does not open"
       - name: Allow the emulator to use the processor directly
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -56,7 +73,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash tool/device_check.sh build/app/outputs/flutter-apk/app-release.apk
+          script: bash tool/update_check.sh build-1.apk feed; bash tool/device_check.sh build-1.apk
       - name: Save what it saw
         if: always()
         run: |

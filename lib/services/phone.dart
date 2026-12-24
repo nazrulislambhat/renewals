@@ -21,6 +21,10 @@ abstract final class Phone {
   /// Where the app may keep its own files.
   static Future<String?> filesDir() => _ask<String>('filesDir');
 
+  /// Opens Android's installer. It asks before replacing the app.
+  static Future<bool> install(String path) async =>
+      await _ask<bool>('install', path) ?? false;
+
   /// Android's notification settings for this app.
   static Future<void> openSettings() => _ask<void>('openSettings');
 }

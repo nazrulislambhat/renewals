@@ -6,9 +6,14 @@ import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
+
+/** A class of its own, so it can't clash with a plugin's. */
+class UpdateFiles : FileProvider()
 
 class MainActivity : FlutterActivity() {
     private var player: MediaPlayer? = null
@@ -22,6 +27,7 @@ class MainActivity : FlutterActivity() {
                         "play" -> result.success(play(call.arguments as String?))
                         "stop" -> { stop(); result.success(null) }
                         "filesDir" -> result.success(filesDir.path)
+                        "install" -> { install(call.arguments as String); result.success(true) }
                         "openSettings" -> { openSettings(); result.success(null) }
                         else -> result.notImplemented()
                     }
@@ -58,6 +64,16 @@ class MainActivity : FlutterActivity() {
     private fun stop() {
         player?.release()
         player = null
+    }
+
+    /** Android's own installer checks the signature, asks, and replaces the app. */
+    private fun install(path: String) {
+        val apk = FileProvider.getUriForFile(this, "$packageName.updates", File(path))
+        startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(apk, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 
     private fun openSettings() {

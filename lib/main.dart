@@ -11,6 +11,7 @@ import 'core/config.dart';
 import 'data/store.dart';
 import 'services/logos.dart';
 import 'services/reminders.dart';
+import 'services/updater.dart';
 import 'ui/shell.dart';
 import 'ui/theme.dart';
 
@@ -45,7 +46,16 @@ Future<void> main() async {
     },
   );
   final session = AppSession(store);
-  runApp(TickPocketApp(store: store, session: session, reminders: reminders));
+  final updater = Config.selfUpdate ? Updater(prefs) : null;
+  runApp(
+    TickPocketApp(
+      store: store,
+      session: session,
+      reminders: reminders,
+      updater: updater,
+    ),
+  );
+  if (updater != null) unawaited(updater.start());
   await session.start();
 }
 
@@ -55,11 +65,13 @@ class TickPocketApp extends StatefulWidget {
     required this.store,
     required this.session,
     required this.reminders,
+    this.updater,
   });
 
   final AppStore store;
   final AppSession session;
   final Reminders reminders;
+  final Updater? updater;
 
   @override
   State<TickPocketApp> createState() => _TickPocketAppState();
@@ -85,6 +97,7 @@ class _TickPocketAppState extends State<TickPocketApp> {
   /// devices' edits.
   Future<void> _onResume() async {
     setState(() => _today = dateOnly(DateTime.now()));
+    unawaited(widget.updater?.check());
     if (widget.session.stage != Stage.ready) return;
     await widget.reminders.refreshStatus();
     await widget.reminders.reschedule(
@@ -117,6 +130,7 @@ class _TickPocketAppState extends State<TickPocketApp> {
           session: widget.session,
           reminders: widget.reminders,
           today: _today,
+          updater: widget.updater,
         ),
       },
     ),
