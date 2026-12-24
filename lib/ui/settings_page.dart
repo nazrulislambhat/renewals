@@ -6,10 +6,12 @@ import '../core/money.dart';
 import '../data/store.dart';
 import '../services/reminder_style.dart';
 import '../services/reminders.dart';
+import '../services/updater.dart';
 import 'items_page.dart';
 import 'setting_row.dart';
 import 'sound_page.dart';
 import 'theme.dart';
+import 'update_sheet.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({
@@ -18,12 +20,14 @@ class SettingsPage extends StatelessWidget {
     required this.session,
     required this.reminders,
     required this.today,
+    this.updater,
   });
 
   final AppStore store;
   final AppSession session;
   final Reminders reminders;
   final DateTime today;
+  final Updater? updater;
 
   static const _modes = {
     ThemeMode.system: 'Match phone',
@@ -91,6 +95,22 @@ class SettingsPage extends StatelessWidget {
     }
   }
 
+  Future<void> _update(BuildContext context, Updater u) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final answered = u.available != null || await u.check(now: true);
+    if (!context.mounted) return;
+    if (u.available != null) return showUpdate(context, u);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          answered
+              ? 'You have the latest version.'
+              : "Couldn't check. Try again when you're online.",
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
@@ -104,6 +124,7 @@ class SettingsPage extends StatelessWidget {
               session,
               reminders,
               store.appearance,
+              ?updater,
             ]),
             builder: (context, _) => _list(context),
           ),
@@ -226,6 +247,22 @@ class SettingsPage extends StatelessWidget {
             if (x != null) await store.setAppearance(x);
           },
         ),
+        if (updater case final u?)
+          SettingRow(
+            title: 'Updates',
+            value: u.available == null ? 'Check now' : null,
+            trailing: u.available == null
+                ? null
+                : Text(
+                    'Get ${u.available!.version}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+            onTap: () => _update(context, u),
+          ),
+        SettingRow(title: "What's new", onTap: () => showWhatsNew(context)),
         if (user != null) ...[
           const SectionTitle('Account'),
           SettingRow(

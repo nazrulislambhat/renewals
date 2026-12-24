@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:tickpocket/core/config.dart';
 import 'package:tickpocket/data/store.dart';
 import 'package:tickpocket/services/reminder_style.dart';
 import 'package:tickpocket/services/reminders.dart';
+import 'package:tickpocket/services/updater.dart';
 import 'package:tickpocket/ui/shell.dart';
 import 'package:tickpocket/ui/theme.dart';
 
@@ -44,6 +46,7 @@ void main() {
     double text = 1,
     bool allowed = false,
     bool broken = false,
+    Updater? updater,
   }) async {
     t.view
       ..devicePixelRatio = 1
@@ -70,6 +73,7 @@ void main() {
           session: AppSession(store),
           reminders: phone,
           today: today,
+          updater: updater,
         ),
       ),
     );
@@ -217,6 +221,106 @@ void main() {
       (false, Tone.clock, false, false, true),
     );
     expect(read.usualMinute, 1200);
+  });
+
+  group('updates', () {
+    String feed(int build, String version) => jsonEncode({
+      'build': build,
+      'version': version,
+      'size': 61700916,
+      'url': 'https://example.com/tickpocket.apk',
+      'notes': [
+        {
+          'version': version,
+          'added': ['A shiny thing'],
+          'removed': ['A dull thing'],
+        },
+        {
+          'version': Config.version,
+          'added': ['An old thing'],
+        },
+      ],
+    });
+    Future<Updater> updater(int build, String answer) async => Updater(
+      await SharedPreferences.getInstance(),
+      build: build,
+      feed: () async => answer,
+    );
+
+    test('order of versions', () {
+      expect(isLater('0.10.0', '0.9.1'), isTrue);
+      expect(isLater('1.0', '1.0.0'), isFalse);
+      expect(isLater('0.8.0', '0.8.1'), isFalse);
+    });
+
+    test('only newer builds are offered, and Not now is remembered', () async {
+      SharedPreferences.setMockInitialValues({});
+      final same = await updater(27, feed(27, '0.8.0'));
+      await same.check();
+      expect(same.available, isNull);
+
+      final old = await updater(26, feed(27, '9.0.0'));
+      await old.check();
+      expect(old.wantsBanner, isTrue);
+      expect(old.available!.since('0.8.0').map((n) => n.version), ['9.0.0']);
+      await old.dismiss();
+      expect(old.wantsBanner, isFalse);
+
+      final again = await updater(26, feed(27, '9.0.0'));
+      await again.check();
+      expect(again.wantsBanner, isFalse);
+      expect(again.available, isNotNull, reason: 'still in Settings');
+      final next = await updater(26, feed(28, '9.1.0'));
+      await next.check();
+      expect(next.wantsBanner, isTrue);
+    });
+
+    test('no answer, or a strange one, changes nothing', () async {
+      SharedPreferences.setMockInitialValues({});
+      final u = await updater(26, '<html>Not found</html>');
+      expect(await u.check(), isFalse);
+      expect(u.wantsBanner, isFalse);
+    });
+
+    test('the first run of a new build says so once', () async {
+      SharedPreferences.setMockInitialValues({'last_build': 26});
+      final u = await updater(27, feed(27, '0.8.0'));
+      await u.start();
+      expect(u.justUpdated, isTrue);
+      final later = await updater(27, feed(27, '0.8.0'));
+      await later.start();
+      expect(later.justUpdated, isFalse);
+    });
+
+    testWidgets('banner, list and button', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      final u = await updater(26, feed(27, '9.0.0'));
+      await t.runAsync(u.check);
+      for (final (size, text) in const [
+        (Size(411, 891), 1.0),
+        (Size(320, 568), 1.3),
+        (Size(411, 891), 2.0),
+      ]) {
+        await open(t, size: size, text: text, updater: u);
+        expect(find.text('Update available'), findsOneWidget);
+        await tapText(t, 'Update');
+        expect(find.text('A shiny thing'), findsOneWidget);
+        expect(find.textContaining('An old thing'), findsNothing);
+        expect(find.text('Update now, 62 MB'), findsOneWidget);
+        expect(t.takeException(), isNull);
+        await t.tapAt(const Offset(10, 10));
+        await t.pumpAndSettle();
+        await t.pumpWidget(const SizedBox());
+      }
+    });
+
+    test('the list matches the version', () {
+      final notes = WhatsNew.parse(
+        File('assets/whats_new.json').readAsStringSync(),
+      );
+      expect(notes.first.version, Config.version);
+      expect(notes.first.sections, isNotEmpty);
+    });
   });
 
   test('every sound and the version are where they should be', () {

@@ -6,6 +6,7 @@ Run from the project root, after:
 Safe to run more than once. Stops with an error if Flutter's template changes in
 a way it doesn't recognise, rather than producing a half-configured app.
 """
+import os
 import pathlib
 import shutil
 
@@ -77,6 +78,23 @@ m = insert(
 """,
     after=False,
 )
+# Only for copies from GitHub. Google Play rejects apps that update themselves.
+if os.environ.get("SELF_UPDATE") == "true":
+    m = insert(
+        m,
+        '<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
+        """
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>""",
+    )
+    m = insert(
+        m,
+        "    </application>",
+        """        <provider android:name=".UpdateFiles" android:authorities="${applicationId}.updates" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_files"/>
+        </provider>
+""",
+        after=False,
+    )
 m = swap(m, 'android:label="tickpocket"', 'android:label="TickPocket"')
 path.write_text(m)
 
@@ -109,7 +127,7 @@ g = swap(
 )
 dep = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
 if dep not in g:
-    g += f"\ndependencies {{\n    {dep}\n}}\n"
+    g += f'\ndependencies {{\n    {dep}\n    implementation("androidx.core:core:1.13.1")\n}}\n'
 path.write_text(g)
 
 # --- Kotlin ---------------------------------------------------------------
