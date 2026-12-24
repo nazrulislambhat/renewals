@@ -215,7 +215,7 @@ class SettingsPage extends StatelessWidget {
         const Center(child: BrandName(size: 22)),
         const SizedBox(height: 8),
         Text(
-          'A StackNothing product',
+          'A product by Nazrul Islam',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, color: c.muted),
         ),
