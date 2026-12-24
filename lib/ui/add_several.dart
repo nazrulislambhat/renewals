@@ -227,7 +227,8 @@ class _AddSeveralState extends State<AddSeveral> {
         content: Text(
           items.length == 1
               ? '${items.first.name} is on your calendar.'
-              : 'All ${items.length} are on your calendar.',
+              : '${items.length == 2 ? 'Both' : 'All ${items.length}'} are on '
+                    'your calendar.',
         ),
       ),
     );
