@@ -38,6 +38,14 @@ for (const [name, options] of Object.entries({
     if (options.hasTouch) await page.touchscreen.tap(...at); else await page.mouse.click(...at);
     await page.waitForTimeout(600); console.log(name, "now selected:", await page.locator('[aria-selected="true"],[aria-current="true"]').allInnerTexts());
   };
+  if (name === "phone") {
+    console.log("DOM", await page.evaluate(() => [...document.querySelectorAll("flt-semantics")].filter((e) => { const b = e.getBoundingClientRect(); return b.top > 740; }).map((e) => { const b = e.getBoundingClientRect(); return `${e.getAttribute("role")}|${e.getAttribute("aria-label")}|${e.style.pointerEvents}|${e.hasAttribute("flt-tappable")}|${[b.x, b.y, b.width, b.height].map(Math.round)}|${e.innerText.slice(0, 20)}`; }).join(" ;; ")));
+    for (const [k, y] of [["touch", 800], ["touch-label", 826], ["mouse", 800]]) {
+      if (k === "mouse") await page.mouse.click(195, y); else await page.touchscreen.tap(195, y);
+      await page.waitForTimeout(1500); await shot(`0-${k}`);
+      await page.touchscreen.tap(65, y); await page.waitForTimeout(1200);
+    }
+  }
   try {
     await shot("1-calendar");
     await page.getByRole("button", { name: "Next month" }).first().click(); await page.waitForTimeout(350); await shot("2-turning"); await page.waitForTimeout(1500); await shot("3-next-month");
