@@ -58,7 +58,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then echo "KEY: missing"; exit 0; fi
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then echo "KEY: missing (key ${#KEYSTORE_BASE64}, password ${#KEYSTORE_PASSWORD} characters)"; exit 0; fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/k.p12" || { echo "KEY: damaged"; exit 0; }
           keytool -list -keystore "$RUNNER_TEMP/k.p12" -storepass "$KEYSTORE_PASSWORD" > /dev/null 2>&1 && echo "KEY: opens" || echo "KEY: does not open"
       - name: Allow the emulator to use the processor directly

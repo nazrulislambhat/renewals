@@ -6,7 +6,12 @@ shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 # Presses the first thing on screen with this text.
 # Tries for a while, because an emulator can be slow.
 press() {
-  for _ in 1 2 3 4; do find_and_tap "$1" && return 0; sleep 4; done
+  for _ in 1 2 3 4; do
+    find_and_tap "$1" && return 0
+    # The emulator's own home screen sometimes freezes and covers the app.
+    grep -q "responding" "$OUT/ui.xml" && find_and_tap "Close app"
+    sleep 4
+  done
   return 1
 }
 find_and_tap() {
@@ -26,6 +31,3 @@ PY
   echo "press '$1' at: $(cat $OUT/at)"
   [ -s "$OUT/at" ] && adb shell input tap $(cat "$OUT/at")
 }
-# "Pixel Launcher isn't responding" would cover the app.
-adb shell settings put global hide_error_dialogs 1
-adb wait-for-device

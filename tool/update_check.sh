@@ -11,7 +11,9 @@ adb install -r "$1"
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 adb logcat -c
 adb shell am start -W -n $APP/.MainActivity
-sleep 20; shot update-1-banner
+sleep 20
+press TickPocket # Clears anything covering the app.
+sleep 2; shot update-1-banner
 echo "before: $(version)" > $OUT/update.txt
 press Update; sleep 3; shot update-2-sheet
 press "Update now"; sleep 15; shot update-3-first-question
