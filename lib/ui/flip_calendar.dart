@@ -522,7 +522,7 @@ class _MonthPage extends StatelessWidget {
                             TextSpan(
                               text: month.year == today.year && !wall
                                   ? ''
-                                  : ' ${month.year}',
+                                  : '${wall ? '  ' : ' '}${month.year}',
                               style: TextStyle(
                                 fontSize: wall ? 20 : null,
                                 letterSpacing: wall ? -0.4 : null,
@@ -654,7 +654,7 @@ class _MonthPage extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: c.line)),
       ),
-      padding: const EdgeInsets.fromLTRB(5, 6, 6, 4),
+      padding: const EdgeInsets.fromLTRB(5, 7, 14, 6),
       child: LayoutBuilder(
         builder: (context, box) {
           final line = MediaQuery.textScalerOf(context).scale(14) * 1.3;
