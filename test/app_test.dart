@@ -295,7 +295,7 @@ void main() {
     testWidgets('banner, list and button', (t) async {
       SharedPreferences.setMockInitialValues({});
       final u = await updater(26, feed(27, '9.0.0'));
-      await u.check();
+      await t.runAsync(u.check);
       for (final (size, text) in const [
         (Size(411, 891), 1.0),
         (Size(320, 568), 1.3),
