@@ -11,7 +11,7 @@ import '../services/updater.dart';
 import 'items_page.dart';
 import 'links.dart';
 import 'setting_row.dart';
-import 'side_nav.dart';
+import 'top_nav.dart';
 import 'sound_page.dart';
 import 'theme.dart';
 import 'update_sheet.dart';
@@ -180,7 +180,7 @@ class SettingsPage extends StatelessWidget {
     final c = context.colors;
     final user = session.user;
     return ListView(
-      padding: EdgeInsets.fromLTRB(20, isWide(context) ? 32 : 0, 20, 24),
+      padding: EdgeInsets.fromLTRB(20, isWide(context) ? 14 : 0, 20, 24),
       children: [
         const PageTitle('Settings'),
         const SizedBox(height: 6),

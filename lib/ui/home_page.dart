@@ -13,7 +13,7 @@ import 'items_page.dart' show PageTitle;
 import 'line_icon.dart';
 import 'renewal_row.dart';
 import 'rolling_text.dart';
-import 'side_nav.dart';
+import 'top_nav.dart';
 import 'theme.dart';
 
 class HomePage extends StatefulWidget {
@@ -145,18 +145,30 @@ class _HomePageState extends State<HomePage> {
     final n => 'due in $n days',
   };
 
+  /// "Saturday, in 2 days", with the date once it is further away.
+  String _whenLong(DateTime day) {
+    final n = day.difference(widget.today).inDays;
+    if (n == 0 || n == 1) return dayWord(day, widget.today);
+    final weekday = weekdayNames[day.weekday - 1];
+    return n > 0 && n < 14
+        ? '$weekday, in $n days'
+        : '$weekday ${day.day} ${monthName(day.month)}';
+  }
+
   void _openDay(DateTime day, List<Renewal> due) {
     if (due.isEmpty) {
       _edit(null, day);
       return;
     }
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheet) => SafeArea(
+    // On a computer, one thing on a day opens straight away.
+    if (isWide(context) && due.length == 1) {
+      _edit(due.first.sub);
+      return;
+    }
+    _showPanel(
+      (sheet, top) => SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          padding: EdgeInsets.fromLTRB(20, top, 20, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -206,6 +218,29 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// A sheet from the bottom on a phone, a window in the middle on a computer.
+  void _showPanel(Widget Function(BuildContext, double top) build) {
+    if (isWide(context)) {
+      showDialog<void>(
+        context: context,
+        builder: (d) => Dialog(
+          clipBehavior: Clip.antiAlias,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: build(d, 24),
+          ),
+        ),
+      );
+    } else {
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (d) => build(d, 0),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([widget.store, widget.reminders]),
@@ -238,11 +273,12 @@ class _HomePageState extends State<HomePage> {
               icon: const Icon(Icons.cloud_off_outlined),
               onPressed: store.sync,
             ),
-          AddButton(onPressed: _edit),
+          if (!isWide(context)) AddButton(onPressed: _edit),
         ],
       ),
     );
     final wide = isWide(context);
+    final roomy = isRoomy(context);
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -258,9 +294,9 @@ class _HomePageState extends State<HomePage> {
               RollingText(
                 store.currency.format(sumMinor(rows)),
                 style: TextStyle(
-                  fontSize: 58,
+                  fontSize: roomy ? 76 : 58,
                   height: 1.06,
-                  letterSpacing: -2.6,
+                  letterSpacing: roomy ? -3.4 : -2.6,
                   fontWeight: FontWeight.w600,
                   color: c.ink,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -284,37 +320,42 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
         ),
-        const SizedBox(height: 18),
-        FlipCalendar(
-          month: _month,
-          today: widget.today,
-          renewalsFor: (m) => renewalsIn(store.items, m),
-          bus: _bus,
-          onMonth: (m) => setState(() => _month = m),
-          onSettled: _settle,
-          onDay: _openDay,
-        ),
-        const SizedBox(height: 14),
+        if (!roomy) const SizedBox(height: 18),
+        if (!roomy)
+          FlipCalendar(
+            month: _month,
+            today: widget.today,
+            renewalsFor: (m) => renewalsIn(store.items, m),
+            bus: _bus,
+            onMonth: (m) => setState(() => _month = m),
+            onSettled: _settle,
+            onDay: _openDay,
+          ),
+        SizedBox(height: roomy ? 24 : 14),
         ...notices,
       ],
     );
 
     Widget row(int i) => RenewalRow(
-      leading: SizedBox(
-        width: 34 * scale,
-        child: Text(
-          '${rows[i].date.day}',
-          style: TextStyle(
-            fontSize: 24,
-            letterSpacing: -0.8,
-            fontWeight: FontWeight.w600,
-            color: c.ink,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ),
+      leading: roomy
+          ? LogoTile.of(rows[i].sub, size: 44)
+          : SizedBox(
+              width: 34 * scale,
+              child: Text(
+                '${rows[i].date.day}',
+                style: TextStyle(
+                  fontSize: 24,
+                  letterSpacing: -0.8,
+                  fontWeight: FontWeight.w600,
+                  color: c.ink,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
       title: rows[i].sub.name,
-      subtitle: dayWord(rows[i].date, widget.today),
+      subtitle: roomy
+          ? _whenLong(rows[i].date)
+          : dayWord(rows[i].date, widget.today),
       price: store.currency.priceOf(rows[i].sub),
       muted: rows[i].sub.reminders.isEmpty,
       onTap: () => _edit(rows[i].sub),
@@ -337,6 +378,78 @@ class _HomePageState extends State<HomePage> {
       ),
     );
 
+    if (roomy) {
+      final next = _settled.plus(1);
+      final nextSum = sumMinor(renewalsIn(store.items, next));
+      return Scaffold(
+        body: LayoutBuilder(
+          builder: (context, box) {
+            // As tall as the window, but never too short to read.
+            final height = (box.maxHeight - 48).clamp(560.0, 1100.0);
+            return SingleChildScrollView(
+              primary: false,
+              padding: const EdgeInsets.fromLTRB(40, 14, 40, 34),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: pageWidth - 80),
+                  child: SizedBox(
+                    height: height,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: FlipCalendar(
+                            height: height,
+                            price: store.currency.priceOf,
+                            month: _month,
+                            today: widget.today,
+                            renewalsFor: (m) => renewalsIn(store.items, m),
+                            bus: _bus,
+                            onMonth: (m) => setState(() => _month = m),
+                            onSettled: _settle,
+                            onDay: _openDay,
+                          ),
+                        ),
+                        const SizedBox(width: 44),
+                        SizedBox(
+                          width: 330,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              header,
+                              Expanded(
+                                child: rows.isEmpty
+                                    ? SingleChildScrollView(child: empty)
+                                    : list(),
+                              ),
+                              if (store.syncFailed)
+                                TextButton.icon(
+                                  icon: const Icon(Icons.cloud_off_outlined),
+                                  label: const Text('Not synced. Try again'),
+                                  onPressed: store.sync,
+                                ),
+                              if (nextSum > 0)
+                                _NextMonth(
+                                  name:
+                                      '${monthName(next.month)}'
+                                      '${next.year == widget.today.year ? '' : ' ${next.year}'}',
+                                  sum: store.currency.format(nextSum),
+                                  onTap: () => setState(() => _month = next),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    }
+
     // The calendar on one side and the list on the other.
     if (wide) {
       return Scaffold(
@@ -346,7 +459,7 @@ class _HomePageState extends State<HomePage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1080),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(36, 32, 36, 0),
+                padding: const EdgeInsets.fromLTRB(36, 14, 36, 0),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -514,6 +627,54 @@ class _Notice extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What the following month comes to. Turns the page when chosen.
+class _NextMonth extends StatelessWidget {
+  const _NextMonth({
+    required this.name,
+    required this.sum,
+    required this.onTap,
+  });
+  final String name;
+  final String sum;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.line)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  style: TextStyle(fontSize: 16, color: c.muted),
+                ),
+              ),
+              FitWidth(
+                child: Text(
+                  sum,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: c.ink,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -22,7 +22,12 @@ class FlipCalendar extends StatefulWidget {
     required this.onMonth,
     required this.onSettled,
     required this.onDay,
+    this.height,
+    this.price,
   });
+
+  /// Set on computers: a wall calendar this tall, with names and prices.
+  final double? height;
 
   final YearMonth month;
   final DateTime today;
@@ -35,6 +40,9 @@ class FlipCalendar extends StatefulWidget {
   /// The page has landed and no longer covers the total.
   final VoidCallback onSettled;
   final void Function(DateTime day, List<Renewal> renewals) onDay;
+
+  /// How the wall calendar writes a price. Empty when there is none.
+  final String Function(Subscription)? price;
 
   @override
   State<FlipCalendar> createState() => _FlipCalendarState();
@@ -188,6 +196,8 @@ class _FlipCalendarState extends State<FlipCalendar>
   void _step(int by) => widget.onMonth(widget.month.plus(by));
 
   Widget _page(YearMonth m, {required bool interactive}) => _MonthPage(
+    wall: widget.height != null,
+    price: widget.price,
     month: m,
     today: widget.today,
     renewals: widget.renewalsFor(m),
@@ -201,86 +211,89 @@ class _FlipCalendarState extends State<FlipCalendar>
   Widget build(BuildContext context) {
     final c = context.colors;
     final under = _under;
-    return GestureDetector(
-      onHorizontalDragEnd: (d) {
-        final v = d.primaryVelocity ?? 0;
-        if (v.abs() > 200) _step(v < 0 ? 1 : -1);
-      },
-      child: Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 10),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // Edges of the pages still to come.
-            for (final i in [2, 1])
+    return SizedBox(
+      height: widget.height,
+      child: GestureDetector(
+        onHorizontalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          if (v.abs() > 200) _step(v < 0 ? 1 : -1);
+        },
+        child: Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 10),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Edges of the pages still to come.
+              for (final i in [2, 1])
+                Positioned.fill(
+                  left: _rim + i * 5,
+                  right: _rim + i * 5,
+                  top: 20,
+                  bottom: _rim - i * 5,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: i == 1 ? c.stack : c.stackEnd,
+                      borderRadius: BorderRadius.circular(_cardRadius),
+                      boxShadow: [
+                        if (i == 2)
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: c.lift),
+                            blurRadius: 34,
+                            spreadRadius: -8,
+                            offset: const Offset(0, 18),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (under != null)
+                Positioned.fill(
+                  child: ExcludeSemantics(
+                    child: RepaintBoundary(
+                      key: _underKey,
+                      child: _page(under, interactive: false),
+                    ),
+                  ),
+                ),
+              RepaintBoundary(
+                key: _topKey,
+                child: _page(_top, interactive: true),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: -8,
+                height: 20,
+                child: IgnorePointer(
+                  child: CustomPaint(painter: _RingsPainter(c)),
+                ),
+              ),
               Positioned.fill(
-                left: _rim + i * 5,
-                right: _rim + i * 5,
-                top: 20,
-                bottom: _rim - i * 5,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: i == 1 ? c.stack : c.stackEnd,
-                    borderRadius: BorderRadius.circular(_cardRadius),
-                    boxShadow: [
-                      if (i == 2)
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: c.lift),
-                          blurRadius: 34,
-                          spreadRadius: -8,
-                          offset: const Offset(0, 18),
-                        ),
-                    ],
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _SheetPainter(
+                      _turn,
+                      () => _sheet,
+                      () => _blank,
+                      c.shadow,
+                    ),
                   ),
                 ),
               ),
-            if (under != null)
-              Positioned.fill(
-                child: ExcludeSemantics(
-                  child: RepaintBoundary(
-                    key: _underKey,
-                    child: _page(under, interactive: false),
+              // Once the sheet hangs behind the binding, the rings are in front.
+              Positioned(
+                left: 0,
+                right: 0,
+                top: -8,
+                height: 20,
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _RingsPainter(c, over: _turn, sheet: () => _sheet),
                   ),
                 ),
               ),
-            RepaintBoundary(
-              key: _topKey,
-              child: _page(_top, interactive: true),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              top: -8,
-              height: 20,
-              child: IgnorePointer(
-                child: CustomPaint(painter: _RingsPainter(c)),
-              ),
-            ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _SheetPainter(
-                    _turn,
-                    () => _sheet,
-                    () => _blank,
-                    c.shadow,
-                  ),
-                ),
-              ),
-            ),
-            // Once the sheet hangs behind the binding, the rings are in front.
-            Positioned(
-              left: 0,
-              right: 0,
-              top: -8,
-              height: 20,
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _RingsPainter(c, over: _turn, sheet: () => _sheet),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -381,7 +394,9 @@ class _RingsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final turn = over;
     if (turn != null && (sheet?.call() == null || turn.value < 0.76)) return;
-    const count = 11, inset = 36.0;
+    // More rings on a wider page, about as far apart.
+    const inset = 36.0;
+    final count = size.width < 600 ? 11 : 15;
     final gap = (size.width - inset * 2) / (count - 1);
     for (var i = 0; i < count; i++) {
       final x = inset + gap * i;
@@ -410,7 +425,13 @@ class _MonthPage extends StatelessWidget {
     required this.onStep,
     required this.onDay,
     required this.interactive,
+    required this.wall,
+    required this.price,
   });
+
+  /// Fills its box, with room for names and prices on the days.
+  final bool wall;
+  final String Function(Subscription)? price;
 
   final YearMonth month;
   final DateTime today;
@@ -440,6 +461,35 @@ class _MonthPage extends StatelessWidget {
       onPressed: interactive ? () => onStep(by) : null,
       icon: LineIcon(icon, size: 22, width: 2.2, color: c.ink),
       tooltip: interactive ? label : null,
+      style: wall
+          ? IconButton.styleFrom(
+              backgroundColor: c.background,
+              disabledBackgroundColor: c.background,
+              fixedSize: const Size.square(44),
+            )
+          : null,
+    );
+    final now = YearMonth.of(today);
+
+    final grid = Column(
+      children: [
+        for (var w = 0; w < weeks; w++)
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var d = 0; d < 7; d++)
+                  Expanded(
+                    child: (wall ? _wallCell : _cell)(
+                      context,
+                      start.add(Duration(days: w * 7 + d)),
+                      byDay,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
 
     return Padding(
@@ -451,27 +501,31 @@ class _MonthPage extends StatelessWidget {
           border: Border.all(color: c.pageBorder),
         ),
         // The page has a fixed height, so cap how far its text can grow. The
-        // list below has no cap and shows the same information.
+        // list beside it has no cap and shows the same information.
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.25,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 18, 10, 12),
+            padding: wall
+                ? const EdgeInsets.fromLTRB(20, 26, 20, 10)
+                : const EdgeInsets.fromLTRB(10, 18, 10, 12),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisSize: wall ? MainAxisSize.max : MainAxisSize.min,
               children: [
                 Row(
                   children: [
-                    const SizedBox(width: 11),
+                    SizedBox(width: wall ? 10 : 11),
                     Expanded(
                       child: Text.rich(
                         TextSpan(
                           text: monthName(month.month),
                           children: [
                             TextSpan(
-                              text: month.year == today.year
+                              text: month.year == today.year && !wall
                                   ? ''
                                   : ' ${month.year}',
                               style: TextStyle(
+                                fontSize: wall ? 20 : null,
+                                letterSpacing: wall ? -0.4 : null,
                                 color: c.muted,
                                 fontWeight: FontWeight.w400,
                               ),
@@ -480,60 +534,73 @@ class _MonthPage extends StatelessWidget {
                         ),
                         maxLines: 1,
                         style: TextStyle(
-                          fontSize: 20,
-                          letterSpacing: -0.4,
+                          fontSize: wall ? 42 : 20,
+                          height: wall ? 1.1 : null,
+                          letterSpacing: wall ? -2 : -0.4,
                           fontWeight: FontWeight.w600,
                           color: c.ink,
                         ),
                       ),
                     ),
+                    if (wall) ...[
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          backgroundColor: c.background,
+                          disabledBackgroundColor: c.background,
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                        ),
+                        onPressed: !interactive || month == now
+                            ? null
+                            : () => onStep(
+                                (now.year - month.year) * 12 +
+                                    now.month -
+                                    month.month,
+                              ),
+                        child: const Text('Today'),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
                     arrow(Line.back, 'Previous month', -1),
+                    if (wall) const SizedBox(width: 6),
                     arrow(Line.next, 'Next month', 1),
+                    if (wall) const SizedBox(width: 8),
                   ],
                 ),
+                if (wall) const SizedBox(height: 14),
                 ExcludeSemantics(
                   child: Row(
                     children: [
                       for (final (i, d) in weekdayNames.indexed)
                         Expanded(
-                          child: Text(
-                            d.substring(0, 1),
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: i == 6 ? c.red : c.muted,
+                          child: Padding(
+                            padding: EdgeInsets.only(left: wall ? 13 : 0),
+                            child: Text(
+                              wall ? d : d.substring(0, 1),
+                              textAlign: wall
+                                  ? TextAlign.start
+                                  : TextAlign.center,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.fade,
+                              style: TextStyle(
+                                fontSize: wall ? 14 : 12,
+                                fontWeight: wall
+                                    ? FontWeight.w500
+                                    : FontWeight.w600,
+                                color: i == 6 ? c.red : c.muted,
+                              ),
                             ),
                           ),
                         ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                SizedBox(
-                  height: _gridHeight,
-                  child: Column(
-                    children: [
-                      for (var w = 0; w < weeks; w++)
-                        Expanded(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (var d = 0; d < 7; d++)
-                                Expanded(
-                                  child: _cell(
-                                    context,
-                                    start.add(Duration(days: w * 7 + d)),
-                                    byDay,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                SizedBox(height: wall ? 8 : 4),
+                if (wall)
+                  Expanded(child: grid)
+                else
+                  SizedBox(height: _gridHeight, child: grid),
               ],
             ),
           ),
@@ -541,6 +608,165 @@ class _MonthPage extends StatelessWidget {
       ),
     );
   }
+
+  String _label(DateTime day, List<Renewal> due) => [
+    fullDate(day),
+    if (day == today) 'today',
+    for (final r in due) r.sub.name,
+    if (due.isEmpty) 'nothing due',
+  ].join(', ');
+
+  /// A day on the wall calendar: the date, the logo, and below them the name
+  /// and price for as long as there is room.
+  Widget _wallCell(
+    BuildContext context,
+    DateTime day,
+    Map<DateTime, List<Renewal>> byDay,
+  ) {
+    final c = context.colors;
+    final inMonth = day.month == month.month;
+    final due = inMonth ? byDay[day] ?? const <Renewal>[] : const <Renewal>[];
+    final isToday = day == today;
+    final past = day.isBefore(today);
+    final date = Container(
+      constraints: const BoxConstraints(minWidth: 32),
+      height: 32,
+      alignment: Alignment.center,
+      decoration: isToday && inMonth
+          ? BoxDecoration(color: c.accent, shape: BoxShape.circle)
+          : null,
+      child: Text(
+        '${day.day}',
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: !inMonth
+              ? c.faint
+              : isToday
+              ? c.onAccent
+              : day.weekday == DateTime.sunday
+              ? c.red
+              : c.ink,
+        ),
+      ),
+    );
+    final cell = Container(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      padding: const EdgeInsets.fromLTRB(5, 6, 6, 4),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final line = MediaQuery.textScalerOf(context).scale(14) * 1.3;
+          final tile = (box.maxHeight - line - 6).clamp(24.0, 40.0);
+          final below = box.maxHeight - (tile > 32 ? tile : 32) - 2;
+          final lines = (below / line).floor().clamp(0, 2);
+          final style = TextStyle(
+            fontSize: 14,
+            height: 1.3,
+            color: past ? c.muted : c.ink,
+          );
+          final one = due.length == 1;
+          final cost = one ? price?.call(due.first.sub) ?? '' : '';
+          final more = due.length - (lines == 1 ? 1 : 2);
+          final said = [
+            if (lines == 1 && due.length > 1)
+              '${due.length} due'
+            else if (due.isNotEmpty)
+              due.first.sub.name,
+            if (one) cost,
+            if (due.length == 2) due[1].sub.name,
+            if (due.length > 2) 'and ${more + 1} more',
+          ].where((s) => s.isNotEmpty).take(lines).toList();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  date,
+                  const SizedBox(width: 2),
+                  if (due.isNotEmpty)
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.topRight,
+                        child: Pulse(
+                          bus: bus,
+                          pulseKeys: {for (final r in due) r.key},
+                          child: Opacity(
+                            opacity: past ? 0.6 : 1,
+                            child: _tiles(context, due, tile),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const Spacer(),
+              for (final (i, s) in said.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Text(
+                    s,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: i == 0 || !one
+                        ? style.copyWith(fontWeight: FontWeight.w600)
+                        : style,
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+    if (!inMonth) return ExcludeSemantics(child: cell);
+    return Semantics(
+      button: true,
+      label: _label(day, due),
+      excludeSemantics: true,
+      onTap: interactive ? () => onDay(day, due) : null,
+      child: InkWell(
+        onTap: interactive ? () => onDay(day, due) : null,
+        child: cell,
+      ),
+    );
+  }
+
+  /// One logo, or two overlapping when the cell is wide enough.
+  Widget _tiles(BuildContext context, List<Renewal> due, double size) =>
+      LayoutBuilder(
+        builder: (context, box) {
+          final first = LogoTile.of(due.first.sub, size: size);
+          if (due.length == 1 || box.maxWidth < size * 1.5) return first;
+          return SizedBox(
+            width: size * 1.5,
+            height: size,
+            child: Stack(
+              children: [
+                Positioned(
+                  right: 0,
+                  child: LogoTile.of(due[1].sub, size: size),
+                ),
+                Positioned(
+                  left: 0,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(size * 0.26),
+                      border: Border.all(
+                        color: context.colors.paper,
+                        width: 2,
+                        strokeAlign: BorderSide.strokeAlignOutside,
+                      ),
+                    ),
+                    child: first,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
 
   Widget _cell(
     BuildContext context,
@@ -592,15 +818,9 @@ class _MonthPage extends StatelessWidget {
         bus: bus,
       );
     }
-    final label = [
-      fullDate(day),
-      if (isToday) 'today',
-      for (final r in due) r.sub.name,
-      if (due.isEmpty) 'nothing due',
-    ].join(', ');
     return Semantics(
       button: true,
-      label: label,
+      label: _label(day, due),
       excludeSemantics: true,
       onTap: interactive ? () => onDay(day, due) : null,
       child: InkResponse(

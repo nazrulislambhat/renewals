@@ -6,7 +6,7 @@ import '../data/store.dart';
 import '../services/reminders.dart';
 import 'editor_page.dart';
 import 'fit_width.dart';
-import 'side_nav.dart';
+import 'top_nav.dart';
 import 'theme.dart';
 
 Future<void> openEditor(

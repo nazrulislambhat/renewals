@@ -14,7 +14,7 @@ import 'services/logos.dart';
 import 'services/reminders.dart';
 import 'services/updater.dart';
 import 'ui/shell.dart';
-import 'ui/side_nav.dart' show isWide;
+import 'ui/top_nav.dart' show isWide;
 import 'ui/theme.dart';
 
 Future<void> main() async {

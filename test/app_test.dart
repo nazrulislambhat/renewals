@@ -137,7 +137,9 @@ void main() {
       (Size(411, 891), 1.0),
       (Size(320, 568), 1.3),
       (Size(411, 891), 2.0),
+      (Size(1000, 700), 1.0),
       (Size(1440, 900), 1.0),
+      (Size(1280, 640), 1.3),
     ]) {
       testWidgets('offered on opening, $size at $text', (t) async {
         final (store, phone) = await open(
@@ -149,10 +151,11 @@ void main() {
         expect(find.text('What do you pay for?'), findsOneWidget);
         expect(store.offeredSeveral, isTrue);
         await tapText(t, 'Netflix');
-        await t.enterText(find.byType(TextField), 'Newspaper');
+        await t.enterText(find.byType(TextField).first, 'Newspaper');
         await t.pumpAndSettle();
         await tapText(t, 'Newspaper');
-        await tapText(t, 'Continue with 2');
+        // A computer shows both steps at once.
+        if (size.width < 1100) await tapText(t, 'Continue with 2');
 
         // Nothing is saved until each has a date.
         await tapText(t, 'Add 2 to my calendar');
@@ -192,7 +195,7 @@ void main() {
       await tapText(t, 'Everything');
       await tapText(t, 'Add several at once');
       await tapText(t, 'Rent');
-      await tapText(t, 'Not now');
+      await tapText(t, 'Cancel');
       await tapText(t, 'Leave');
       expect(find.text('What do you pay for?'), findsNothing);
       expect(store.items, isEmpty);
@@ -251,6 +254,41 @@ void main() {
     await tapText(t, 'Match phone');
     await tapText(t, 'Dark');
     expect(store.appearance.value, ThemeMode.dark);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the table and details on a computer', (t) async {
+    Subscription item(String name, int price, int inDays, BillingCycle c) =>
+        Subscription(
+          id: AppStore.newId(),
+          name: name,
+          amountMinor: price,
+          cycle: c,
+          anchor: today.add(Duration(days: inDays)),
+          color: neutralTile,
+          note: 'About $name',
+        );
+    await open(
+      t,
+      size: const Size(1440, 900),
+      items: [
+        item('Domain', 109900, 200, BillingCycle.yearly),
+        item('Music', 11900, 3, BillingCycle.monthly),
+        item('Old bill', 5000, -40, BillingCycle.once),
+      ],
+    );
+    await tapText(t, 'Everything');
+    double y(String s) => t.getTopLeft(find.text(s).first).dy;
+    expect(find.text('About Music'), findsOneWidget);
+    expect(y('Finished'), lessThan(y('Old bill')));
+    await tapText(t, 'Price');
+    expect(y('Domain'), lessThan(y('Music')));
+    await t.tap(find.text('Domain').first);
+    await t.pumpAndSettle();
+    expect(find.text('About Domain'), findsOneWidget);
+    expect(find.text('₹1,099 every year'), findsOneWidget);
+    await tapText(t, 'Edit');
+    expect(find.text('Edit renewal'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
@@ -432,6 +470,9 @@ void main() {
     (Size(800, 1280), 1.0),
     (Size(1024, 640), 1.3),
     (Size(1440, 900), 1.0),
+    (Size(1120, 620), 1.3),
+    (Size(1280, 720), 2.0),
+    (Size(2560, 1300), 1.0),
   ]) {
     testWidgets('fits ${size.width.round()} wide at ${text}x text', (t) async {
       await open(

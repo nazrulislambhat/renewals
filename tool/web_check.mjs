@@ -28,6 +28,7 @@ const tap = async (page, role, text) => { await page.getByRole(role, { name: tex
 for (const [name, options] of Object.entries({
   desktop: { viewport: { width: 1440, height: 900 } },
   laptop: { viewport: { width: 1024, height: 700 }, colorScheme: "dark" },
+  small: { viewport: { width: 1280, height: 680 } },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
 })) {
   const { page, shot } = await open(name, options);
@@ -42,6 +43,15 @@ for (const [name, options] of Object.entries({
     await shot("1-calendar");
     await page.getByRole("button", { name: "Next month" }).first().click(); await page.waitForTimeout(350); await shot("2-turning"); await page.waitForTimeout(1500); await shot("3-next-month");
     await tap(page, "button", "Previous month"); await page.waitForTimeout(800);
+    if (options.viewport.width >= 1100) {
+      await tap(page, "button", "Add a renewal"); await shot("4-add");
+      await page.getByLabel("Search or type a name").first().click(); await page.keyboard.type("Netflix", { delay: 30 }); await page.waitForTimeout(500);
+      await tap(page, "button", "Netflix"); await tap(page, "button", "Clear search"); await tap(page, "button", "Rent"); await shot("5-filled");
+      for (const i of [0, 0]) { await page.getByRole("button", { name: /^Next payment$/ }).nth(i).click({ timeout: 15000 }); await page.waitForTimeout(700); await tap(page, "button", "OK"); }
+      await tap(page, "button", "Add 2 to my calendar"); await page.waitForTimeout(800); await shot("6-saved");
+      await go("Everything"); await page.waitForTimeout(1000); await shot("7-everything");
+      await go("Settings"); await page.waitForTimeout(1000); await shot("8-settings");
+    } else {
     await tap(page, "button", "Add a renewal"); await shot("4-add");
     await page.getByLabel("Name").first().click(); await page.keyboard.type("Netflix", { delay: 30 });
     await page.getByLabel(/Price/).first().click(); if (name === "desktop") await page.waitForTimeout(40); else await page.waitForTimeout(400); await page.keyboard.type("649", { delay: 30 }); await page.waitForTimeout(900); await shot("5-filled");
@@ -52,8 +62,9 @@ for (const [name, options] of Object.entries({
     await page.getByRole("checkbox", { name: "YouTube Premium" }).or(page.getByRole("button", { name: "YouTube Premium" })).first().click({ timeout: 15000 }); await page.waitForTimeout(400);
     await page.getByRole("checkbox", { name: "Rent" }).or(page.getByRole("button", { name: "Rent" })).first().click({ timeout: 15000 }); await page.waitForTimeout(600); await shot("11-chosen");
     await tap(page, "button", "Continue with 2"); await shot("12-dates");
-    await tap(page, "button", "Back"); await tap(page, "button", "Not now"); await tap(page, "button", "Leave");
+    await tap(page, "button", "Back"); await tap(page, "button", "Cancel"); await tap(page, "button", "Leave");
     await go("Settings"); await page.waitForTimeout(1000); await shot("8-settings");
+    }
     await page.reload(); await page.waitForSelector("#wait", { state: "detached", timeout: 60000 }); await page.waitForTimeout(2500); await shot("9-reloaded");
   } catch (e) { problems.push(`${name}: ${e.message.split("\n")[0]}`); await shot("failed"); }
   await page.close();
