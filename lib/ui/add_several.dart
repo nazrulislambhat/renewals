@@ -317,16 +317,19 @@ class _AddSeveralState extends State<AddSeveral> {
 
   Widget _chips(Iterable<_Pick> picks) => Wrap(
     spacing: 8,
-    runSpacing: 2,
+    runSpacing: 8,
     children: [
       for (final p in picks)
         FilterChip(
-          avatar: LogoTile(
-            name: p.name,
-            logo: p.logo,
-            color: neutralTile,
-            size: 26,
-          ),
+          avatar: Logos.instance.brandFor(p.logo, p.name) == null
+              ? null
+              : LogoTile(
+                  name: p.name,
+                  logo: p.logo,
+                  color: neutralTile,
+                  size: 26,
+                ),
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           label: Text(p.name),
           selected: _picked.contains(p.key),
           onSelected: (_) => _toggle(p),
