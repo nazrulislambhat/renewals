@@ -7,7 +7,7 @@ const thisDevice = kIsWeb ? 'this browser' : 'this phone';
 /// row-level security, not by hiding them. Override with --dart-define.
 class Config {
   /// Same as in pubspec.yaml; a test checks that.
-  static const version = '0.10.0';
+  static const version = '0.10.1';
 
   /// The number of the published build, or 0 when built by hand.
   static const build = int.fromEnvironment('BUILD');
@@ -26,8 +26,7 @@ class Config {
   static const selfUpdate = bool.fromEnvironment('SELF_UPDATE');
   static const updateFeed = String.fromEnvironment(
     'UPDATE_FEED',
-    defaultValue:
-        'https://github.com/nazrulislambhat/tickpocket/releases/latest/download/update.json',
+    defaultValue: 'https://github.com/nazrulislambhat/tickpocket/releases/latest/download/update.json',
   );
   static const googleSignIn = bool.fromEnvironment(
     'GOOGLE_SIGN_IN',

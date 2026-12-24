@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.10.1",
+    "added": [],
+    "improved": [
+      "A cleaner Continue with Google button"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  {
     "version": "0.10.0",
     "added": [
       "Continue with Google, on Android and in your browser",

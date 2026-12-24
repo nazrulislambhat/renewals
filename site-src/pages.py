@@ -5,7 +5,7 @@ import pathlib, re
 
 SITE = pathlib.Path(__file__).parent.parent / 'site'
 DATE = '24 December 2026'
-MAIL = 'nazrul@stacknothing.com'
+MAIL = 'nazrul@tickpocket.com'
 MARK = re.search(r'<symbol id="mark".*?</symbol>', (SITE / 'index.html').read_text(), re.S)[0]
 LINKS = [('/privacy', 'Privacy'), ('/terms', 'Terms'), ('/delete-account', 'Delete account'), ('/support', 'Support')]
 
@@ -22,7 +22,7 @@ PRIVACY = f'''
 </div>
 
 <h2 id="who">Who we are</h2>
-<p>TickPocket is a StackNothing product, made in India. In this policy, “we” means StackNothing, which decides how your information is used. “TickPocket” means the Android app, the web app at app.tickpocket.com and this website. For anything about privacy, write to {mail('TickPocket privacy')}.</p>
+<p>TickPocket is a StackNothing product, made in India. In this policy, “we” means StackNothing (Nazrul Islam), which decides how your information is used. “TickPocket” means the Android app, the web app at app.tickpocket.com and this website. For anything about privacy, write to {mail('TickPocket privacy')}.</p>
 
 <h2 id="collect">What we keep</h2>
 <h3>Without an account</h3>
@@ -36,7 +36,7 @@ PRIVACY = f'''
 <li><b>Sign-in records:</b> the times you signed in, your IP address, and the type of browser or device. These help keep accounts safe.</li>
 </ul>
 <h3>When you write to us</h3>
-<p>We keep your email address and what you wrote, so we can answer you.</p>
+<p>We keep your email address and what you wrote, so we can answer you. Your message passes through the email companies we use.</p>
 <h3>What we don’t collect</h3>
 <p>TickPocket never asks for your bank details, card numbers, contacts, location or messages. It doesn’t connect to your bank or read your email. Please don’t put passwords or card numbers in notes.</p>
 
@@ -104,7 +104,7 @@ TERMS = f'''
 </div>
 
 <h2 id="agree">Agreeing to these terms</h2>
-<p>These terms are between you and StackNothing, which makes TickPocket (“we”). They cover the Android app, the web app and this website. By using TickPocket, you agree to them. If you don’t agree, please don’t use it. Our <a href="/privacy">privacy policy</a> explains how we handle your information.</p>
+<p>These terms are between you and StackNothing (Nazrul Islam), which makes TickPocket (“we”). They cover the Android app, the web app and this website. By using TickPocket, you agree to them. If you don’t agree, please don’t use it. Our <a href="/privacy">privacy policy</a> explains how we handle your information.</p>
 
 <h2 id="age">Who can use it</h2>
 <p>You must be at least 13. If you’re under 18, or under the age of adulthood where you live, use TickPocket only with a parent’s or guardian’s permission.</p>

@@ -150,7 +150,12 @@ class _SignInPageState extends State<SignInPage> {
                       ),
                       if (Config.googleSignIn && _mode != _Mode.reset) ...[
                         const SizedBox(height: 10),
+                        // White in both themes, as Google's mark needs.
                         OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: const Color(0xFF1F1F1F),
+                          ),
                           onPressed: _busy
                               ? null
                               : () => _run(() async {
