@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://tickpocket.com">tickpocket.com</a><br>
   <a href="https://github.com/nazrulislambhat/tickpocket/releases">Download for Android</a>
 </p>
 
