@@ -154,6 +154,7 @@ class _TickPocketAppState extends State<TickPocketApp> {
           reminders: widget.reminders,
           today: _today,
           updater: widget.updater,
+          offerSeveral: true,
         ),
       },
     ),

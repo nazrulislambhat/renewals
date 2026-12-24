@@ -26,11 +26,13 @@ class ItemsPage extends StatefulWidget {
     required this.store,
     required this.reminders,
     required this.today,
+    required this.onAddSeveral,
   });
 
   final AppStore store;
   final Reminders reminders;
   final DateTime today;
+  final VoidCallback onAddSeveral;
 
   @override
   State<ItemsPage> createState() => _ItemsPageState();
@@ -92,6 +94,13 @@ class _ItemsPageState extends State<ItemsPage> {
         onTap: () => _edit(s),
       );
       final count = widget.store.items.length;
+      final several = Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: OutlinedButton(
+          onPressed: widget.onAddSeveral,
+          child: const Text('Add several at once'),
+        ),
+      );
 
       return Scaffold(
         body: SafeArea(
@@ -113,15 +122,16 @@ class _ItemsPageState extends State<ItemsPage> {
                       AddButton(onPressed: _edit),
                     ],
                   ),
-                  if (count == 0)
+                  if (count == 0) ...[
                     Padding(
                       padding: const EdgeInsets.only(top: 16),
                       child: Text(
                         'Everything you add shows here, soonest first.',
                         style: TextStyle(fontSize: 16, color: c.muted),
                       ),
-                    )
-                  else ...[
+                    ),
+                    several,
+                  ] else ...[
                     const SizedBox(height: 8),
                     TextField(
                       controller: _query,
@@ -178,6 +188,7 @@ class _ItemsPageState extends State<ItemsPage> {
                       const SectionTitle('Finished'),
                       for (final s in finished) row(s, s.anchor),
                     ],
+                    if (q.isEmpty) several,
                   ],
                 ],
               ),

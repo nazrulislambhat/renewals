@@ -22,11 +22,13 @@ class HomePage extends StatefulWidget {
     required this.store,
     required this.reminders,
     required this.today,
+    required this.onAddSeveral,
   });
 
   final AppStore store;
   final Reminders reminders;
   final DateTime today;
+  final VoidCallback onAddSeveral;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -322,6 +324,7 @@ class _HomePageState extends State<HomePage> {
       firstTime: store.items.isEmpty,
       month: month,
       onAdd: _edit,
+      onAddSeveral: widget.onAddSeveral,
     );
 
     Widget list() => _FadedEdges(
@@ -548,10 +551,12 @@ class _Empty extends StatelessWidget {
     required this.firstTime,
     required this.month,
     required this.onAdd,
+    required this.onAddSeveral,
   });
   final bool firstTime;
   final String month;
   final VoidCallback onAdd;
+  final VoidCallback onAddSeveral;
 
   @override
   Widget build(BuildContext context) {
@@ -580,6 +585,11 @@ class _Empty extends StatelessWidget {
           if (firstTime) ...[
             const SizedBox(height: 16),
             FilledButton(onPressed: onAdd, child: const Text('Add a renewal')),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: onAddSeveral,
+              child: const Text('Add several at once'),
+            ),
           ],
         ],
       ),

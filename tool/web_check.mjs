@@ -48,6 +48,11 @@ for (const [name, options] of Object.entries({
     const typed = await page.getByLabel(/Price/).first().inputValue(); if (typed !== "649") problems.push(`${name}: the price became ${typed}`);
     await tap(page, "button", "Save"); await page.waitForTimeout(800); await shot("6-saved");
     await go("Everything"); await page.waitForTimeout(1000); await page.getByText("Search 4 items").first().waitFor({ state: "attached", timeout: 5000 }).catch(() => page.getByLabel(/Search 4 items/).first().waitFor({ state: "attached", timeout: 5000 })); await shot("7-everything");
+    await tap(page, "button", "Add several at once"); await shot("10-several");
+    await page.getByRole("checkbox", { name: "Spotify" }).or(page.getByRole("button", { name: "Spotify" })).first().click({ timeout: 15000 }); await page.waitForTimeout(400);
+    await page.getByRole("checkbox", { name: "Rent" }).or(page.getByRole("button", { name: "Rent" })).first().click({ timeout: 15000 }); await page.waitForTimeout(600); await shot("11-chosen");
+    await tap(page, "button", "Continue with 2"); await shot("12-dates");
+    await tap(page, "button", "Back"); await tap(page, "button", "Not now"); await tap(page, "button", "Leave");
     await go("Settings"); await page.waitForTimeout(1000); await shot("8-settings");
     await page.reload(); await page.waitForSelector("#wait", { state: "detached", timeout: 60000 }); await page.waitForTimeout(2500); await shot("9-reloaded");
   } catch (e) { problems.push(`${name}: ${e.message.split("\n")[0]}`); await shot("failed"); }

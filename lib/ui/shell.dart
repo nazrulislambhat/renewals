@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../auth/session.dart';
 import '../data/store.dart';
 import '../services/reminders.dart';
 import '../services/updater.dart';
+import 'add_several.dart';
 import 'home_page.dart';
 import 'items_page.dart';
 import 'line_icon.dart';
@@ -21,6 +24,7 @@ class AppShell extends StatefulWidget {
     required this.reminders,
     required this.today,
     this.updater,
+    this.offerSeveral = false,
   });
 
   final AppStore store;
@@ -31,12 +35,52 @@ class AppShell extends StatefulWidget {
   /// Null when something else, like the Play Store, handles updates.
   final Updater? updater;
 
+  /// Whether to offer, once, to add everything someone pays for.
+  final bool offerSeveral;
+
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.offerSeveral && !widget.store.offeredSeveral) {
+      widget.store.addListener(_offer);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offer());
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.store.removeListener(_offer);
+    super.dispose();
+  }
+
+  /// Waits for the account's items, so someone who has a list isn't asked to
+  /// start one.
+  void _offer() {
+    final store = widget.store;
+    if (!mounted || !store.complete) return;
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    store.removeListener(_offer);
+    if (store.items.length >= 3) return;
+    unawaited(store.markOfferedSeveral());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_addSeveral());
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  Future<void> _addSeveral() => openAddSeveral(
+    context,
+    store: widget.store,
+    reminders: widget.reminders,
+    today: widget.today,
+  );
 
   void _show(int tab) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -67,11 +111,13 @@ class _AppShellState extends State<AppShell> {
             store: widget.store,
             reminders: widget.reminders,
             today: widget.today,
+            onAddSeveral: _addSeveral,
           ),
           ItemsPage(
             store: widget.store,
             reminders: widget.reminders,
             today: widget.today,
+            onAddSeveral: _addSeveral,
           ),
           SettingsPage(
             store: widget.store,
