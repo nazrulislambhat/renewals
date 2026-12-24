@@ -68,12 +68,9 @@ jobs:
           echo "TICKPOCKET_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Build
-        env:
-          GOOGLE_SIGN_IN: ${{ vars.GOOGLE_SIGN_IN || 'false' }}
         run: |
           flutter build apk --release \
             --build-number "$GITHUB_RUN_NUMBER" \
-            --dart-define="GOOGLE_SIGN_IN=$GOOGLE_SIGN_IN" \
             --dart-define="BUILD=$GITHUB_RUN_NUMBER" \
             --dart-define=SELF_UPDATE=true
           cp build/app/outputs/flutter-apk/app-release.apk tickpocket.apk

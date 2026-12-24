@@ -9,6 +9,7 @@ import '../services/reminder_style.dart';
 import '../services/reminders.dart';
 import '../services/updater.dart';
 import 'items_page.dart';
+import 'links.dart';
 import 'setting_row.dart';
 import 'side_nav.dart';
 import 'sound_page.dart';
@@ -320,6 +321,13 @@ class SettingsPage extends StatelessWidget {
             },
           ),
         ],
+        const SectionTitle('About'),
+        for (final (title, page) in const [
+          ('Help', supportPage),
+          ('Privacy policy', privacyPage),
+          ('Terms of use', termsPage),
+        ])
+          SettingRow(title: title, onTap: () => openPage(context, page)),
         const SizedBox(height: 28),
         Text(
           'TickPocket is a StackNothing product\n$_version',

@@ -167,8 +167,9 @@ starts keeping or sending anything new.
 - Before other people use it, set up your own SMTP server. Supabase's built-in
   email is heavily rate limited.
 
-Google sign-in is built but off. To use it, enable the Google provider in
-Supabase, then add the GitHub Actions variable `GOOGLE_SIGN_IN` = `true`.
+Google sign-in uses the Google provider in Supabase, with one "Web application"
+client for both Android and the web. Build with
+`--dart-define=GOOGLE_SIGN_IN=false` to leave the button out.
 
 ## Signing key
 

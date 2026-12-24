@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.10.0",
+    "added": [
+      "Continue with Google, on Android and in your browser",
+      "Help, privacy policy and terms in Settings"
+    ],
+    "improved": [],
+    "fixed": [],
+    "removed": []
+  },
+  {
     "version": "0.9.0",
     "added": [
       "TickPocket in your browser, at app.tickpocket.com. Sign in with the same account and everything is there",
