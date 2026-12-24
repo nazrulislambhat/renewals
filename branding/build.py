@@ -25,7 +25,7 @@ CX, CY = 46, 55
 NAME = "TickPocket"
 TAG = "Never miss a renewal."
 LINE = ["Subscriptions, bills, domains and", "recurring payments, all in one pocket."]
-BY = "A product by Nazrul Islam"
+BY = "A StackNothing product"
 
 
 def g(x, y, k, body, extra=""):

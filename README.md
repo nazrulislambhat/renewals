@@ -92,7 +92,8 @@ branch.
 - **Logos:** over 4,500 built in. For other services, the app can fetch one
   from a website, or you can upload a picture and it is trimmed and centred.
 - **Works without an account:** sign in only if you want a backup or a second
-  phone. Changes made offline sync later.
+  phone. Items and currency follow you, changes made offline sync later, and
+  the newest edit wins.
 - **Currencies:** rupee, US dollar, euro, pound and New Zealand dollar. One
   currency is used for the whole app.
 - **Accessible:** built with screen reader labels, larger text and Android's
@@ -153,7 +154,7 @@ is built but switched off.
 - The project URL and publishable key are in `lib/core/config.dart`. Both are
   public by design. Never commit the secret or service-role key.
 - The database lives in `supabase/migrations/`.
-- For email links to open the app, add `dev.nazrulislam.tickpocket://login-callback`
+- For email links to open the app, add `com.stacknothing.tickpocket://login-callback`
   in Supabase under Authentication > URL Configuration > Redirect URLs.
 - Before other people use it, set up your own SMTP server. Supabase's built-in
   email is heavily rate limited.
@@ -199,4 +200,4 @@ Open Font License.
 
 ---
 
-A product by [Nazrul Islam](https://nazrulislam.dev).
+A [StackNothing](https://stacknothing.com) product.

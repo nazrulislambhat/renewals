@@ -2,7 +2,7 @@
 """Prepares the android/ folder that `flutter create` generates.
 
 Run from the project root, after:
-  flutter create --platforms=android --org dev.nazrulislam --project-name tickpocket .
+  flutter create --platforms=android --org com.stacknothing --project-name tickpocket .
 Safe to run more than once. Stops with an error if Flutter's template changes in
 a way it doesn't recognise, rather than producing a half-configured app.
 """
@@ -50,7 +50,7 @@ m = insert(
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="dev.nazrulislam.tickpocket" android:host="login-callback"/>
+                <data android:scheme="com.stacknothing.tickpocket" android:host="login-callback"/>
             </intent-filter>""",
 )
 # supabase_flutter handles links itself; stop Flutter's router also opening them.

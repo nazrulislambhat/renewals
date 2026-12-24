@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tickpocket/core/billing.dart';
+import 'package:tickpocket/core/money.dart';
 import 'package:tickpocket/data/remote.dart';
 import 'package:tickpocket/data/store.dart';
 
@@ -20,6 +21,7 @@ class _FakeRemote implements Remote {
   final Set<String> refuses;
   bool offline;
   final rows = <String, Subscription>{};
+  String? currency;
   var tries = 0;
 
   @override
@@ -33,11 +35,23 @@ class _FakeRemote implements Remote {
     if (offline) throw Exception('offline');
     tries++;
     if (refuses.contains(s.name)) throw const ItemRefused('too long');
+    // As the database does: an older edit never replaces a newer one.
+    final had = rows[s.id]?.editedAt;
+    if (had != null && (s.editedAt?.isBefore(had) ?? false)) return;
     rows[s.id] = s;
   }
 
   @override
   Future<void> delete(String id) async => rows.remove(id);
+
+  @override
+  Future<String?> fetchCurrency() async => currency;
+
+  @override
+  Future<void> saveCurrency(String name) async {
+    if (offline) throw Exception('offline');
+    currency = name;
+  }
 }
 
 Future<(AppStore, SharedPreferences)> _store(Map<String, Object> saved) async {
@@ -121,6 +135,80 @@ void main() {
     await store.sync();
     expect(remote.rows.values.single.name, 'Rent');
     expect(prefs.getString('items_guest'), isNull);
+  });
+
+  test('everything is there after signing out and on another phone', () async {
+    final remote = _FakeRemote();
+    final (first, prefs) = await _store({});
+    await first.open('me', remote);
+    await first.save(_item('Rent'));
+    await first.setCurrency(Currency.usd);
+    await first.sync();
+    expect(first.hasUnsynced, isFalse);
+
+    // Sign out: nothing stays behind on this phone.
+    await first.open(null, null);
+    await first.forget('me');
+    expect(first.items, isEmpty);
+    expect(prefs.getString('items_me'), isNull);
+
+    // Another phone, never used before.
+    final (second, _) = await _store({});
+    expect(second.currency, Currency.inr);
+    await second.open('me', remote);
+    await second.sync();
+    expect(second.items.single.name, 'Rent');
+    expect(second.currency, Currency.usd);
+
+    // A change there reaches the first phone when it signs in again.
+    await second.save(
+      Subscription.fromJson({
+        ...second.items.single.toJson(),
+        'name': 'New flat',
+      }),
+    );
+    await second.sync();
+    await first.open('me', remote);
+    await first.sync();
+    expect(first.items.single.name, 'New flat');
+  });
+
+  test('a new account takes the currency already in use', () async {
+    final remote = _FakeRemote();
+    final (store, _) = await _store({'currency': 'gbp'});
+    await store.open('me', remote);
+    await store.sync();
+    expect(store.currency, Currency.gbp);
+    expect(remote.currency, 'gbp');
+  });
+
+  test('an old offline edit does not undo a newer one', () async {
+    final remote = _FakeRemote();
+    final (store, _) = await _store({});
+    await store.open('me', remote);
+    await store.save(_item('Gym'));
+    await store.sync();
+    remote.offline = true;
+    final mine = store.items.single;
+    await store.save(Subscription.fromJson({...mine.toJson(), 'name': 'Old'}));
+    await store.sync();
+
+    // Meanwhile, another phone changes it later.
+    remote.rows[mine.id] = Subscription.fromJson({
+      ...mine.toJson(),
+      'name': 'Newer',
+    }).editedOn(DateTime.now().add(const Duration(minutes: 1)));
+    remote.offline = false;
+    await store.sync();
+    expect(store.items.single.name, 'Newer');
+    expect(store.hasUnsynced, isFalse);
+
+    // Editing it here still works, even though this phone's clock is behind.
+    await store.save(
+      Subscription.fromJson({...store.items.single.toJson(), 'name': 'Mine'}),
+    );
+    await store.sync();
+    expect(remote.rows[mine.id]!.name, 'Mine');
   });
 
   test('which database errors are about the item itself', () {
