@@ -36,6 +36,16 @@ jobs:
           flutter-version: 3.50.4
           channel: stable
           cache: true
+      # Both test builds are signed the way real releases are.
+      - name: Load signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || exit 0
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "TICKPOCKET_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "TICKPOCKET_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
       - name: Build the app with sample items
         run: |
           flutter create --platforms=android --org com.stacknothing --project-name tickpocket .
@@ -50,17 +60,10 @@ jobs:
               --dart-define=SUPABASE_URL= --dart-define=SELF_UPDATE=true --dart-define=BUILD=$n \
               --dart-define=UPDATE_FEED=http://10.0.2.2:8123/update.json
             cp build/app/outputs/flutter-apk/app-release.apk build-$n.apk
+            "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs build-$n.apk | grep "SHA-256" | sed "s/^/build $n: /"
           done
           python3 tool/release_notes.py 2 build-2.apk http://10.0.2.2:8123/build-2.apk feed
           cp build-2.apk feed/
-      - name: Is the permanent signing key there?
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then echo "KEY: missing (key ${#KEYSTORE_BASE64}, password ${#KEYSTORE_PASSWORD} characters)"; exit 0; fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/k.p12" || { echo "KEY: damaged"; exit 0; }
-          keytool -list -keystore "$RUNNER_TEMP/k.p12" -storepass "$KEYSTORE_PASSWORD" > /dev/null 2>&1 && echo "KEY: opens" || echo "KEY: does not open"
       - name: Allow the emulator to use the processor directly
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

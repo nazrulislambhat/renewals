@@ -25,7 +25,7 @@ echo "after: $(version)" >> $OUT/update.txt
 press Open || adb shell am start -W -n $APP/.MainActivity
 sleep 15; shot update-7-reopened
 press "What's new"; sleep 3; shot update-8-whats-new
-adb logcat -d | grep -iE "flutter|AndroidRuntime|FileProvider" | tail -60 > $OUT/update-log.txt
+adb logcat -d | grep -iE "flutter|PackageInstaller|PackageManager|INSTALL_FAILED|FileProvider" | tail -120 > $OUT/update-log.txt
 kill $server
 cat $OUT/update.txt
 adb uninstall $APP
