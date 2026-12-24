@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:path_parsing/path_parsing.dart';
@@ -59,13 +63,13 @@ class LogoTile extends StatelessWidget {
         fit: BoxFit.cover,
         gaplessPlayback: true,
         filterQuality: FilterQuality.medium,
-        errorBuilder: (_, _, _) => _letter(),
+        errorBuilder: (_, _, _) => _letter(context),
       );
     } else {
       final brand = Logos.instance.brandFor(logo, name);
       face = brand != null && brand.kind == BrandKind.glyph
           ? CustomPaint(painter: _GlyphPainter(brand))
-          : _letter();
+          : _letter(context);
     }
     final radius = BorderRadius.circular(size * 0.26);
     return ExcludeSemantics(
@@ -81,21 +85,97 @@ class LogoTile extends StatelessWidget {
     );
   }
 
-  Widget _letter() => ColoredBox(
-    color: Color(color),
-    child: Center(
-      child: Text(
-        name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase(),
-        textScaler: TextScaler.noScaling,
+  Widget _letter(BuildContext context) {
+    final c = context.colors;
+    final plain = color == neutralTile;
+    return ColoredBox(
+      color: plain ? c.chip : Color(color),
+      child: Center(
+        child: Text(
+          _initial(name),
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            fontSize: size * 0.46,
+            height: 1,
+            fontWeight: FontWeight.w700,
+            color: plain ? c.ink : _on(color),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _initial(String name) =>
+    name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase();
+
+/// The same tile as a picture file, for notifications.
+Future<Uint8List> drawLogo(String name, String logo, int color) async {
+  const side = 192.0;
+  final tile = Offset.zero & const Size.square(side);
+  final image = switch (LogoTile.imageFor(logo, name)) {
+    final provider? => await _loaded(provider),
+    null => null,
+  };
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder)
+    ..clipRRect(
+      RRect.fromRectAndRadius(tile, const Radius.circular(side * 0.26)),
+    );
+  final brand = Logos.instance.brandFor(logo, name);
+  if (image != null) {
+    paintImage(
+      canvas: canvas,
+      rect: tile,
+      image: image.image,
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.medium,
+    );
+    image.dispose();
+  } else if (brand != null && brand.kind == BrandKind.glyph) {
+    _GlyphPainter(brand).paint(canvas, tile.size);
+  } else {
+    canvas.drawRect(tile, Paint()..color = Color(color));
+    final letter = TextPainter(
+      textDirection: TextDirection.ltr,
+      text: TextSpan(
+        text: _initial(name),
         style: TextStyle(
-          fontSize: size * 0.52,
+          fontFamily: 'Instrument Sans',
+          fontSize: side * 0.46,
           height: 1,
           fontWeight: FontWeight.w700,
           color: _on(color),
         ),
       ),
-    ),
+    )..layout();
+    letter
+      ..paint(canvas, tile.center - letter.size.center(Offset.zero))
+      ..dispose();
+  }
+  final picture = recorder.endRecording();
+  final result = await picture.toImage(side.round(), side.round());
+  picture.dispose();
+  final png = await result.toByteData(format: ui.ImageByteFormat.png);
+  result.dispose();
+  return png!.buffer.asUint8List();
+}
+
+Future<ImageInfo?> _loaded(ImageProvider provider) {
+  final done = Completer<ImageInfo?>();
+  final stream = provider.resolve(ImageConfiguration.empty);
+  late final ImageStreamListener listener;
+  void finish(ImageInfo? image) {
+    if (!done.isCompleted) done.complete(image);
+    stream.removeListener(listener);
+  }
+
+  listener = ImageStreamListener(
+    (image, _) => finish(image),
+    onError: (_, _) => finish(null),
   );
+  stream.addListener(listener);
+  return done.future.timeout(const Duration(seconds: 5), onTimeout: () => null);
 }
 
 Color _on(int background) =>

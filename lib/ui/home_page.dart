@@ -8,6 +8,7 @@ import 'badge.dart' show LogoTile, PulseBus;
 import 'brand_mark.dart';
 import 'fit_width.dart';
 import 'flip_calendar.dart';
+import 'line_icon.dart';
 import 'renewal_row.dart';
 import 'rolling_text.dart';
 import 'theme.dart';
@@ -131,6 +132,14 @@ class _HomePageState extends State<HomePage> {
     startDate: on,
   );
 
+  /// "renewed", "due today", "due in 4 days".
+  String _when(DateTime day) => switch (day.difference(widget.today).inDays) {
+    < 0 => 'renewed',
+    0 => 'due today',
+    1 => 'due tomorrow',
+    final n => 'due in $n days',
+  };
+
   void _openDay(DateTime day, List<Renewal> due) {
     if (due.isEmpty) {
       _edit(null, day);
@@ -160,7 +169,7 @@ class _HomePageState extends State<HomePage> {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     '${widget.store.currency.format(sumMinor(due))} '
-                    '${day.isBefore(widget.today) ? 'renewed' : 'due'}',
+                    '${_when(day)}',
                     style: TextStyle(fontSize: 16, color: context.colors.muted),
                   ),
                 ),
@@ -210,7 +219,7 @@ class _HomePageState extends State<HomePage> {
         ? 'left to pay in $month'
         : '${diff > 0 ? 'due' : 'renewed'} in $month';
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
-    _rowHeight = 63 * scale;
+    _rowHeight = 62 * scale;
 
     final notices = _notices();
     final header = Column(
@@ -220,18 +229,14 @@ class _HomePageState extends State<HomePage> {
           height: 52,
           child: Row(
             children: [
-              const Expanded(child: BrandName(size: 20)),
+              const Expanded(child: BrandName(size: 19)),
               if (store.syncFailed)
                 IconButton(
                   tooltip: "Changes haven't synced. Try again",
                   icon: const Icon(Icons.cloud_off_outlined),
                   onPressed: store.sync,
                 ),
-              IconButton.filled(
-                tooltip: 'Add a renewal',
-                icon: const Icon(Icons.add),
-                onPressed: _edit,
-              ),
+              AddButton(onPressed: _edit),
             ],
           ),
         ),
@@ -244,9 +249,9 @@ class _HomePageState extends State<HomePage> {
               RollingText(
                 store.currency.format(sumMinor(rows)),
                 style: TextStyle(
-                  fontSize: 56,
-                  height: 1.1,
-                  letterSpacing: -1.9,
+                  fontSize: 58,
+                  height: 1.06,
+                  letterSpacing: -2.6,
                   fontWeight: FontWeight.w600,
                   color: c.ink,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -270,7 +275,7 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         FlipCalendar(
           month: _month,
           today: widget.today,
@@ -280,7 +285,7 @@ class _HomePageState extends State<HomePage> {
           onSettled: _settle,
           onDay: _openDay,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 14),
         ...notices,
       ],
     );
@@ -321,7 +326,7 @@ class _HomePageState extends State<HomePage> {
               builder: (context, box) {
                 // On short screens or with very large text, scroll everything
                 // together so the list isn't squeezed to nothing.
-                if (box.maxHeight < 480 + (180 + 80 * notices.length) * scale) {
+                if (box.maxHeight < 500 + (180 + 80 * notices.length) * scale) {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                     children: [
@@ -368,7 +373,9 @@ class _HomePageState extends State<HomePage> {
     final refused = store.refused;
     final lost = store.unreadable;
     return [
-      if (!widget.reminders.allowed && wantsReminders)
+      if (!widget.reminders.allowed &&
+          widget.reminders.style.on &&
+          wantsReminders)
         _Notice(
           icon: Icons.notifications_off_outlined,
           text: 'Notifications are off, so reminders can’t reach you.',

@@ -65,6 +65,7 @@ m = insert(
     m,
     "    </application>",
     """        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
@@ -111,6 +112,12 @@ if dep not in g:
     g += f"\ndependencies {{\n    {dep}\n}}\n"
 path.write_text(g)
 
-# --- Icons ----------------------------------------------------------------
+# --- Kotlin ---------------------------------------------------------------
+main = APP / "src/main/kotlin/com/stacknothing/tickpocket/MainActivity.kt"
+if not main.exists():
+    raise SystemExit("MainActivity.kt isn't where it was; Flutter's template changed.")
+shutil.copy("android_overlay/kotlin/MainActivity.kt", main)
+
+# --- Icons and sounds ---------------------------------------------------
 shutil.copytree("android_overlay/res", APP / "src/main/res", dirs_exist_ok=True)
 print("Android project ready.")

@@ -5,6 +5,7 @@ import '../core/dates.dart';
 import '../data/store.dart';
 import '../services/reminders.dart';
 import 'badge.dart';
+import 'line_icon.dart';
 import 'renewal_row.dart';
 import 'theme.dart';
 
@@ -86,6 +87,7 @@ class _ItemsPageState extends State<ItemsPage> {
         subtitle: '${when(d)}, ${s.cycle.label.toLowerCase()}',
         price: widget.store.currency.priceOf(s),
         muted: s.reminders.isEmpty,
+        height: 68,
         onTap: () => _edit(s),
       );
       final count = widget.store.items.length;
@@ -102,11 +104,7 @@ class _ItemsPageState extends State<ItemsPage> {
                   Row(
                     children: [
                       const Expanded(child: PageTitle('Everything')),
-                      IconButton.filled(
-                        tooltip: 'Add a renewal',
-                        icon: const Icon(Icons.add),
-                        onPressed: _edit,
-                      ),
+                      AddButton(onPressed: _edit),
                     ],
                   ),
                   if (count == 0)
@@ -126,7 +124,19 @@ class _ItemsPageState extends State<ItemsPage> {
                       decoration: InputDecoration(
                         hintText:
                             'Search $count ${count == 1 ? 'item' : 'items'}',
-                        prefixIcon: const Icon(Icons.search),
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.only(left: 16, right: 11),
+                          child: LineIcon(Line.search, size: 22),
+                        ),
+                        prefixIconConstraints: const BoxConstraints(),
+                        hintStyle: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w500,
+                          color: c.muted,
+                        ),
+                        border: _pill(c.line),
+                        enabledBorder: _pill(c.line),
+                        focusedBorder: _pill(c.ink, 2),
                         suffixIcon: q.isEmpty
                             ? null
                             : IconButton(
@@ -136,7 +146,7 @@ class _ItemsPageState extends State<ItemsPage> {
                               ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
                       children: [
@@ -148,6 +158,7 @@ class _ItemsPageState extends State<ItemsPage> {
                           ),
                       ],
                     ),
+                    const SizedBox(height: 6),
                     for (final (s, next) in active) row(s, next),
                     if (active.isEmpty && finished.isEmpty)
                       Padding(
@@ -171,6 +182,11 @@ class _ItemsPageState extends State<ItemsPage> {
     },
   );
 }
+
+OutlineInputBorder _pill(Color color, [double width = 1]) => OutlineInputBorder(
+  borderRadius: BorderRadius.circular(28),
+  borderSide: BorderSide(color: color, width: width),
+);
 
 /// The large title at the top of a tab.
 class PageTitle extends StatelessWidget {

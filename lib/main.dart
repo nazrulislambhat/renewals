@@ -23,7 +23,7 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('Logos unavailable: $e');
   }
-  final reminders = Reminders();
+  final reminders = Reminders(prefs);
   try {
     await reminders.init();
   } catch (e) {

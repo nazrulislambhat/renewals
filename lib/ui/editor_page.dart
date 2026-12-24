@@ -16,6 +16,7 @@ import 'logo_picker.dart';
 import 'theme.dart';
 
 const _palette = <(int, String)>[
+  (neutralTile, 'Grey'),
   (0xFF111113, 'Black'),
   (0xFF2563EB, 'Blue'),
   (0xFF0F766E, 'Teal'),
@@ -25,7 +26,6 @@ const _palette = <(int, String)>[
   (0xFFDC2626, 'Red'),
   (0xFFDB2777, 'Pink'),
   (0xFF7C3AED, 'Violet'),
-  (0xFFE5E7EB, 'Light grey'),
 ];
 
 const _presets = [10080, 4320, 2880, 1440, 720, 180, 60, 0];
@@ -65,9 +65,8 @@ class _EditorPageState extends State<EditorPage> {
   late final _note = TextEditingController(text: _s?.note);
   late BillingCycle _cycle = _s?.cycle ?? BillingCycle.monthly;
   late DateTime _anchor = _s?.anchor ?? widget.startDate ?? widget.today;
-  late int _minute = _s?.minuteOfDay ?? 540;
-  late int _color =
-      _s?.color ?? _palette[widget.store.items.length % _palette.length].$1;
+  late int _minute = _s?.minuteOfDay ?? widget.reminders.style.usualMinute;
+  late int _color = _s?.color ?? neutralTile;
   late final Set<int> _reminders = {...?_s?.reminders, if (_s == null) 1440};
   bool _busy = false;
 
@@ -213,7 +212,9 @@ class _EditorPageState extends State<EditorPage> {
     if (s.reminders.isNotEmpty) {
       try {
         await widget.reminders.refreshStatus();
-        if (!widget.reminders.allowed) await widget.reminders.askPermission();
+        if (!widget.reminders.allowed && widget.reminders.style.on) {
+          await widget.reminders.askPermission();
+        }
       } catch (e) {
         // Never lose the item because the question couldn't be asked.
         debugPrint('Could not check notifications: $e');
@@ -228,13 +229,18 @@ class _EditorPageState extends State<EditorPage> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            next == null
+            !widget.reminders.style.on
+                ? 'Saved. Reminders are off in Settings, so none will arrive.'
+                : next == null
                 ? 'Saved. All its reminder times have already passed.'
                 : 'Saved. Next reminder ${next.day} ${shortMonth(next.month)}, '
                       '${_clock(next.hour, next.minute)}'
                       '${widget.reminders.exact ? '' : '. It may arrive late.'}',
           ),
-          action: next == null || widget.reminders.exact
+          action:
+              next == null ||
+                  widget.reminders.exact ||
+                  !widget.reminders.style.on
               ? null
               : SnackBarAction(
                   label: 'Make exact',

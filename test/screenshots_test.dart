@@ -38,13 +38,13 @@ Subscription _item(String name, int price, int day, int color, String logo) =>
 
 /// Everyday items with letter tiles, for pictures shown in public.
 final _everyday = [
-  _item('House rent', 1800000, 2, 0xFF2563EB, 'none'),
-  _item('Broadband', 99900, 6, 0xFF0F766E, 'none'),
-  _item('Gym', 150000, 18, 0xFFEA580C, 'none'),
-  _item('Electricity', 164000, 21, 0xFFF59E0B, 'none'),
-  _item('Domain name', 109900, 24, 0xFF7C3AED, 'none'),
-  _item('Car insurance', 89000, 28, 0xFFDC2626, 'none'),
-  _item('Newspaper', 32000, 28, 0xFF111113, 'none'),
+  _item('House rent', 1800000, 2, neutralTile, 'none'),
+  _item('Broadband', 99900, 6, neutralTile, 'none'),
+  _item('Gym', 150000, 18, neutralTile, 'none'),
+  _item('Electricity', 164000, 21, neutralTile, 'none'),
+  _item('Domain name', 109900, 24, neutralTile, 'none'),
+  _item('Car insurance', 89000, 28, neutralTile, 'none'),
+  _item('Newspaper', 32000, 28, neutralTile, 'none'),
 ];
 
 final _brands = [
@@ -205,6 +205,22 @@ void main() {
     await t.tap(find.text('Settings'));
     await t.pumpAndSettle();
     await _save(t, 'settings');
+    await t.tap(find.text('Sound and lock screen'));
+    await t.pumpAndSettle();
+    await _save(t, 'sound');
+    await t.drag(find.byType(ListView).last, const Offset(0, -900));
+    await t.pumpAndSettle();
+    await _save(t, 'sound_more');
+  });
+
+  testWidgets('settings, dark', (t) async {
+    await show(t, home(await store(t, _brands)), dark: true);
+    await t.tap(find.text('Settings'));
+    await t.pumpAndSettle();
+    await _save(t, 'settings_dark');
+    await t.tap(find.text('Sound and lock screen'));
+    await t.pumpAndSettle();
+    await _save(t, 'sound_dark');
   });
 
   testWidgets('everything', (t) async {

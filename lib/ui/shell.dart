@@ -5,6 +5,7 @@ import '../data/store.dart';
 import '../services/reminders.dart';
 import 'home_page.dart';
 import 'items_page.dart';
+import 'line_icon.dart';
 import 'settings_page.dart';
 import 'theme.dart';
 
@@ -60,6 +61,7 @@ class _AppShellState extends State<AppShell> {
             store: widget.store,
             session: widget.session,
             reminders: widget.reminders,
+            today: widget.today,
           ),
         ],
       ),
@@ -72,11 +74,17 @@ class _AppShellState extends State<AppShell> {
           onDestinationSelected: _show,
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.calendar_today_outlined),
+              icon: LineIcon(Line.calendar),
               label: 'Calendar',
             ),
-            NavigationDestination(icon: Icon(Icons.notes), label: 'Everything'),
-            NavigationDestination(icon: Icon(Icons.tune), label: 'Settings'),
+            NavigationDestination(
+              icon: LineIcon(Line.list),
+              label: 'Everything',
+            ),
+            NavigationDestination(
+              icon: LineIcon(Line.sliders),
+              label: 'Settings',
+            ),
           ],
         ),
       ),

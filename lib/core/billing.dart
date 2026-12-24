@@ -3,6 +3,11 @@
 // Calendar dates are DateTime.utc(y, m, d). Using UTC for date-only maths means
 // adding a day can never be thrown off by a daylight-saving change.
 
+import 'dates.dart';
+
+/// The plain tile for items without a logo. Follows light and dark mode.
+const neutralTile = 0xFFE5E7EB;
+
 DateTime dateOnly(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 
 int daysInMonth(int year, int month) => DateTime.utc(year, month + 1, 0).day;
@@ -229,6 +234,34 @@ String dueIn(int minutes) {
   if (minutes == 0) return 'now';
   if (minutes == 1440) return 'tomorrow';
   return 'in ${reminderLabel(minutes).replaceAll(' before', '')}';
+}
+
+/// "today", "on Monday" or "on 28 December", as read on the day [from].
+String dayPhrase(DateTime date, DateTime from) {
+  final days = dateOnly(date).difference(dateOnly(from)).inDays;
+  if (days == 0) return 'today';
+  return days > 0 && days < 7
+      ? 'on ${weekdayNames[date.weekday - 1]}'
+      : 'on ${date.day} ${monthName(date.month)}';
+}
+
+/// What a reminder says: a title and a line under it. [price] is empty when
+/// there is none, or when prices are hidden.
+(String, String) reminderText({
+  required String name,
+  required bool once,
+  required String due,
+  required DateTime date,
+  required DateTime shownOn,
+  required String price,
+}) {
+  final day = dayPhrase(date, shownOn);
+  return (
+    '$name ${once ? 'is due' : 'renews'} $due',
+    price.isEmpty
+        ? '${day[0].toUpperCase()}${day.substring(1)}'
+        : '$price $day',
+  );
 }
 
 class PlannedReminder {
