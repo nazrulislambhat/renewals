@@ -159,11 +159,15 @@ async function live() {
   measure(); document.fonts.ready.then(measure);
 
   const { build } = await import("./scene.js"); await Promise.all(["500", "600"].map((w) => document.fonts.load(`${w} 40px "Instrument Sans"`)));
-  const st = await build(canvas, tall, true); await st.warm(1 + TURNS);
+  const st = await build(canvas, tall, true), first = { ...base, ...(tall ? TALL : WIDE)[0] };
+  const give = (ms) => { root.dataset.ms = ms.toFixed(1); st.gl.dispose(); throw new Error(`3D takes ${ms.toFixed(0)} ms a frame here`); };
+  // A quick look before the real preparation, so a device with no graphics chip gets the still version soon.
+  st.size(W, H, ratio); const quick = st.time(first, 3); if (quick > 100 && !force) give(quick);
+  await st.warm(1 + TURNS);
   // Try it on this device first: trim the sharpness if it is slow, and use the still version if it is hopeless.
   st.size(64, 64, 1); for (const s of WIDE) { st.draw({ ...s, month: s.month + .5 }); st.draw(s); await new Promise((r) => setTimeout(r)); }
-  st.size(W, H, ratio); let ms = st.time({ ...base, ...(tall ? TALL : WIDE)[0] }); for (let i = 0; i < 3 && ms > 9; i++) { if (i) { ratio = Math.max(.75, ratio * .8); st.size(W, H, ratio); } await new Promise((r) => setTimeout(r, 30)); ms = Math.min(ms, st.time(base)); }
-  root.dataset.ms = ms.toFixed(1); if (ms > 40 && !force) { st.gl.dispose(); throw new Error(`3D takes ${ms.toFixed(0)} ms a frame here`); }
+  st.size(W, H, ratio); let ms = st.time(first); for (let i = 0; i < 3 && ms > 9; i++) { if (i) { ratio = Math.max(.75, ratio * .8); st.size(W, H, ratio); } await new Promise((r) => setTimeout(r, 30)); ms = Math.min(ms, st.time(base)); }
+  root.dataset.ms = ms.toFixed(1); if (ms > 40 && !force) give(ms);
   stage = st; const cap = ratio; measure(); if (cap < ratio) { ratio = cap; stage.size(W, H, ratio); }
   for (const s of [t, q]) { s.x = s.to; s.v = 0; } stage.draw(state(), 0); root.classList.add("ready");
   Object.defineProperty(stage, "dirty", { set() { wake(); } });

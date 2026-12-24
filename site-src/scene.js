@@ -215,7 +215,7 @@ export async function build(canvas, small, lite = false) {
     },
     // Everything a scroll could need is uploaded before the first one, so nothing arrives mid-motion.
     async warm(last) { for (let n = 0; n <= last; n++) { gl.initTexture(pageTexture(n)); await new Promise((r) => setTimeout(r)); } await loaded; await gl.compileAsync(scene, cam); },
-    time(s) { const c = gl.getContext(), px = new Uint8Array(4), t = []; for (let i = 0; i < 7; i++) { was = ""; const a = performance.now(); api.draw({ ...s, yaw: s.yaw + i * .01 }); c.readPixels(0, 0, 1, 1, c.RGBA, c.UNSIGNED_BYTE, px); t.push(performance.now() - a); } return t.sort((a, b) => a - b)[3]; },
+    time(s, n = 7) { const c = gl.getContext(), px = new Uint8Array(4), t = []; for (let i = 0; i < n; i++) { was = ""; const a = performance.now(); api.draw({ ...s, yaw: s.yaw + i * .01 }); c.readPixels(0, 0, 1, 1, c.RGBA, c.UNSIGNED_BYTE, px); t.push(performance.now() - a); } return t.sort((a, b) => a - b)[n >> 1]; },
     hop(k, h) { hops[k] = h; },
     // What is under the pointer: a tile, the calendar, or nothing.
     pick(x, y) {
