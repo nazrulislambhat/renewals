@@ -14,6 +14,7 @@ import 'services/logos.dart';
 import 'services/reminders.dart';
 import 'services/updater.dart';
 import 'ui/shell.dart';
+import 'ui/side_nav.dart' show isWide;
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -131,6 +132,16 @@ class _TickPocketAppState extends State<TickPocketApp> {
     debugShowCheckedModeBanner: false,
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
+    builder: (context, child) {
+      if (!isWide(context)) return child!;
+      final theme = Theme.of(context);
+      return Theme(
+        data: theme.copyWith(
+          snackBarTheme: theme.snackBarTheme.copyWith(width: 440),
+        ),
+        child: child!,
+      );
+    },
     home: ListenableBuilder(
       listenable: widget.session,
       builder: (context, _) => switch (widget.session.stage) {

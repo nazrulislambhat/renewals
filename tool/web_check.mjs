@@ -31,16 +31,24 @@ for (const [name, options] of Object.entries({
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
 })) {
   const { page, shot } = await open(name, options);
+  // A finger or a mouse on the tab itself, whatever the page's structure is.
+  const go = async (label) => {
+    const box = await page.locator("flt-semantics").filter({ hasText: new RegExp(`^${label}`) }).last().boundingBox() ?? await page.getByText(label).last().boundingBox();
+    const at = [box.x + box.width / 2, box.y + box.height / 2]; console.log(name, label, at.map(Math.round).join());
+    if (options.hasTouch) await page.touchscreen.tap(...at); else await page.mouse.click(...at);
+    await page.waitForTimeout(600); console.log(name, "now selected:", await page.locator('[aria-selected="true"],[aria-current="true"]').allInnerTexts());
+  };
   try {
     await shot("1-calendar");
     await page.getByRole("button", { name: "Next month" }).first().click(); await page.waitForTimeout(350); await shot("2-turning"); await page.waitForTimeout(1500); await shot("3-next-month");
     await tap(page, "button", "Previous month"); await page.waitForTimeout(800);
     await tap(page, "button", "Add a renewal"); await shot("4-add");
     await page.getByLabel("Name").first().click(); await page.keyboard.type("Netflix", { delay: 30 });
-    await page.getByLabel(/Price/).first().click(); await page.keyboard.type("649", { delay: 30 }); await page.waitForTimeout(900); await shot("5-filled");
+    await page.getByLabel(/Price/).first().click(); if (name === "desktop") await page.waitForTimeout(40); else await page.waitForTimeout(400); await page.keyboard.type("649", { delay: 30 }); await page.waitForTimeout(900); await shot("5-filled");
+    console.log(name, "price typed as", await page.getByLabel(/Price/).first().inputValue());
     await tap(page, "button", "Save"); await page.waitForTimeout(800); await shot("6-saved");
-    await page.getByText("Everything").first().click(); await page.waitForTimeout(1000); await shot("7-everything");
-    await page.getByText("Settings").first().click(); await page.waitForTimeout(1000); await shot("8-settings");
+    await go("Everything"); await page.waitForTimeout(1000); await shot("7-everything");
+    await go("Settings"); await page.waitForTimeout(1000); await shot("8-settings");
     await page.reload(); await page.waitForSelector("#wait", { state: "detached", timeout: 60000 }); await page.waitForTimeout(2500); await shot("9-reloaded");
   } catch (e) { problems.push(`${name}: ${e.message.split("\n")[0]}`); await shot("failed"); }
   await page.close();
