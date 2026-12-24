@@ -1,6 +1,6 @@
 // Opens the web build at several sizes, adds an item, turns a page and changes
 // a setting. Fails on any error in the page.
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 import { createServer } from "node:http";
 import { readFile, mkdir } from "node:fs/promises";
 import { extname, join } from "node:path";
@@ -13,7 +13,7 @@ createServer(async (q, r) => {
 }).listen(8124);
 
 await mkdir("web-check", { recursive: true });
-const browser = await chromium.launch(), problems = [];
+const browser = await chromium.launch({ channel: "chrome" }), problems = [];
 async function open(name, options) {
   const context = await browser.newContext({ locale: "en-IN", ...options }), page = await context.newPage();
   page.on("pageerror", (e) => problems.push(`${name}: ${e.message}`));
