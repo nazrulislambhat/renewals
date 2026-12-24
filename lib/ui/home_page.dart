@@ -381,6 +381,22 @@ class _HomePageState extends State<HomePage> {
     if (roomy) {
       final next = _settled.plus(1);
       final nextSum = sumMinor(renewalsIn(store.items, next));
+      final after = [
+        if (store.syncFailed)
+          TextButton.icon(
+            icon: const Icon(Icons.cloud_off_outlined),
+            label: const Text('Not synced. Try again'),
+            onPressed: store.sync,
+          ),
+        if (nextSum > 0)
+          _NextMonth(
+            name:
+                '${monthName(next.month)}'
+                '${next.year == widget.today.year ? '' : ' ${next.year}'}',
+            sum: store.currency.format(nextSum),
+            onTap: () => setState(() => _month = next),
+          ),
+      ];
       return Scaffold(
         body: LayoutBuilder(
           builder: (context, box) {
@@ -413,31 +429,31 @@ class _HomePageState extends State<HomePage> {
                         const SizedBox(width: 44),
                         SizedBox(
                           width: 330,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              header,
-                              Expanded(
-                                child: rows.isEmpty
-                                    ? SingleChildScrollView(child: empty)
-                                    : list(),
-                              ),
-                              if (store.syncFailed)
-                                TextButton.icon(
-                                  icon: const Icon(Icons.cloud_off_outlined),
-                                  label: const Text('Not synced. Try again'),
-                                  onPressed: store.sync,
+                          // With very large text everything scrolls together.
+                          child: scale > 1.35
+                              ? ListView(
+                                  primary: false,
+                                  children: [
+                                    header,
+                                    if (rows.isEmpty) empty,
+                                    for (var i = 0; i < rows.length; i++)
+                                      row(i),
+                                    ...after,
+                                  ],
+                                )
+                              : Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    header,
+                                    Expanded(
+                                      child: rows.isEmpty
+                                          ? SingleChildScrollView(child: empty)
+                                          : list(),
+                                    ),
+                                    ...after,
+                                  ],
                                 ),
-                              if (nextSum > 0)
-                                _NextMonth(
-                                  name:
-                                      '${monthName(next.month)}'
-                                      '${next.year == widget.today.year ? '' : ' ${next.year}'}',
-                                  sum: store.currency.format(nextSum),
-                                  onTap: () => setState(() => _month = next),
-                                ),
-                            ],
-                          ),
                         ),
                       ],
                     ),

@@ -48,16 +48,27 @@ class TopNav extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(32, 16, 40, 12),
               child: Row(
                 children: [
-                  const BrandMark(size: 40),
-                  const SizedBox(width: 4),
-                  const BrandName(size: 22),
-                  const SizedBox(width: 32),
-                  for (final (i, (_, label)) in tabs.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: _tab(context, i, label),
+                  // Shrinks a little rather than pushing Add off the edge.
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        children: [
+                          const BrandMark(size: 40),
+                          const SizedBox(width: 4),
+                          const BrandName(size: 22),
+                          const SizedBox(width: 32),
+                          for (final (i, (_, label)) in tabs.indexed)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: _tab(context, i, label),
+                            ),
+                        ],
+                      ),
                     ),
-                  const Spacer(),
+                  ),
+                  const SizedBox(width: 16),
                   Tooltip(
                     message: 'Add a renewal',
                     child: FilledButton(
