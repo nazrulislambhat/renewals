@@ -262,7 +262,7 @@ void main() {
       final old = await updater(26, feed(27, '9.0.0'));
       await old.check();
       expect(old.wantsBanner, isTrue);
-      expect(old.available!.since('0.8.0').map((n) => n.version), ['9.0.0']);
+      expect(old.available!.since(Config.version).map((n) => n.version), ['9.0.0']);
       await old.dismiss();
       expect(old.wantsBanner, isFalse);
 
