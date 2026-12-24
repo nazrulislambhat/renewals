@@ -196,8 +196,7 @@ Future<void> showUpdate(BuildContext context, Updater updater) => _sheet(
             Text(
               step == UpdateStep.failed
                   ? "That didn't work. Check your connection and free space."
-                  : 'Android will ask you to confirm. Your items stay as they '
-                        'are.',
+                  : 'Android asks you to confirm. Your items stay.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,

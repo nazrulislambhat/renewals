@@ -18,7 +18,7 @@ echo "before: $(version)" > $OUT/update.txt
 press Update; sleep 3; shot update-2-sheet
 press "Update now"; sleep 15; shot update-3-first-question
 # The first time, Android asks whether TickPocket may install apps.
-press Settings && { sleep 3; press "Allow from this source"; sleep 2; shot update-4-allowed; adb shell input keyevent 4; sleep 4; }
+press Settings && { sleep 3; press "Allow from this source"; sleep 2; shot update-4-allowed; }
 shot update-5-confirm
 press Update; sleep 20; shot update-6-installed
 echo "after: $(version)" >> $OUT/update.txt
