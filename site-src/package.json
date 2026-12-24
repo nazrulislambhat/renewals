@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "esbuild main.js --bundle --minify --format=esm --target=es2020 --legal-comments=none --outfile=../site/app.js",
-    "dev": "esbuild main.js --bundle --format=esm --outfile=../site/app.js --servedir=../site"
+    "dev": "esbuild main.js --bundle --format=esm --outfile=../site/app.js --servedir=../site",
+    "pictures": "python3 render.py && npm run build"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
