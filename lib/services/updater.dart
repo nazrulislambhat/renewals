@@ -125,7 +125,19 @@ class Updater extends ChangeNotifier {
       await _prefs.setInt('last_build', _build);
     }
     unawaited(_tidy());
-    await check();
+    // The phone may still be getting online.
+    for (final wait in const [0, 5, 30, 120]) {
+      await Future<void>.delayed(Duration(seconds: wait));
+      if (_gone || await check()) return;
+    }
+  }
+
+  bool _gone = false;
+
+  @override
+  void dispose() {
+    _gone = true;
+    super.dispose();
   }
 
   /// Asks GitHub, at most every few hours unless someone taps. Returns false
