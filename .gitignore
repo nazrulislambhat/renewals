@@ -11,3 +11,4 @@ env.json
 *.iml
 __pycache__/
 site-src/node_modules/
+webapp/dist/

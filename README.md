@@ -147,6 +147,8 @@ is built but switched off.
 - `supabase/migrations/`: database tables and rules
 - `android_overlay/`, `tool/`: Android setup and logo scripts
 - `branding/`: logos, icons, wallpapers and store pictures
+- `web/` and `webapp/`: the same app for browsers, built by Vercel for
+  app.tickpocket.com.
 - `site/`: the website, as Vercel serves it. `site-src/` holds its code and
   the 3D calendar its pictures are taken from. After a change there, run
   `npm install && npm run build` in it. Visitors get the live calendar; devices

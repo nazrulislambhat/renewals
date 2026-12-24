@@ -8,6 +8,7 @@ import 'home_page.dart';
 import 'items_page.dart';
 import 'line_icon.dart';
 import 'settings_page.dart';
+import 'side_nav.dart';
 import 'theme.dart';
 import 'update_sheet.dart';
 
@@ -49,8 +50,17 @@ class _AppShellState extends State<AppShell> {
     onPopInvokedWithResult: (popped, _) {
       if (!popped) _show(0);
     },
-    child: Scaffold(
-      body: IndexedStack(
+    child: _layout(context),
+  );
+
+  final _pages = GlobalKey();
+
+  Widget _layout(BuildContext context) {
+    final wide = isWide(context);
+    // The key keeps every page as it was when the window changes shape.
+    final pages = KeyedSubtree(
+      key: _pages,
+      child: IndexedStack(
         index: _tab,
         children: [
           HomePage(
@@ -72,10 +82,34 @@ class _AppShellState extends State<AppShell> {
           ),
         ],
       ),
+    );
+    final banner = switch (widget.updater) {
+      final u? => UpdateBanner(updater: u),
+      null => null,
+    };
+    if (wide) {
+      return Scaffold(
+        body: Row(
+          children: [
+            SideNav(selected: _tab, onSelected: _show),
+            Expanded(
+              child: Column(
+                children: [
+                  Expanded(child: pages),
+                  ?banner,
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Scaffold(
+      body: pages,
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.updater case final u?) UpdateBanner(updater: u),
+          ?banner,
           DecoratedBox(
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: context.colors.line)),
@@ -83,24 +117,14 @@ class _AppShellState extends State<AppShell> {
             child: NavigationBar(
               selectedIndex: _tab,
               onDestinationSelected: _show,
-              destinations: const [
-                NavigationDestination(
-                  icon: LineIcon(Line.calendar),
-                  label: 'Calendar',
-                ),
-                NavigationDestination(
-                  icon: LineIcon(Line.list),
-                  label: 'Everything',
-                ),
-                NavigationDestination(
-                  icon: LineIcon(Line.sliders),
-                  label: 'Settings',
-                ),
+              destinations: [
+                for (final (icon, label) in tabs)
+                  NavigationDestination(icon: LineIcon(icon), label: label),
               ],
             ),
           ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }

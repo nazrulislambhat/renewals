@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -13,10 +14,13 @@ import 'services/logos.dart';
 import 'services/reminders.dart';
 import 'services/updater.dart';
 import 'ui/shell.dart';
+import 'ui/side_nav.dart' show isWide;
 import 'ui/theme.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  // Flutter draws its own pixels, so screen readers need this from the start.
+  if (kIsWeb) binding.ensureSemantics();
   final prefs = await SharedPreferences.getInstance();
   final logos = Logos.instance;
   try {
@@ -80,16 +84,25 @@ class TickPocketApp extends StatefulWidget {
 class _TickPocketAppState extends State<TickPocketApp> {
   late DateTime _today = dateOnly(DateTime.now());
   late final AppLifecycleListener _lifecycle;
+  Timer? _often;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _onResume);
+    // A tab can stay open all day while the phone makes changes.
+    if (kIsWeb) {
+      _often = Timer.periodic(const Duration(minutes: 2), (_) {
+        final state = WidgetsBinding.instance.lifecycleState;
+        if (state == AppLifecycleState.resumed) unawaited(_onResume());
+      });
+    }
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _often?.cancel();
     super.dispose();
   }
 
@@ -119,6 +132,16 @@ class _TickPocketAppState extends State<TickPocketApp> {
     debugShowCheckedModeBanner: false,
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
+    builder: (context, child) {
+      if (!isWide(context)) return child!;
+      final theme = Theme.of(context);
+      return Theme(
+        data: theme.copyWith(
+          snackBarTheme: theme.snackBarTheme.copyWith(width: 440),
+        ),
+        child: child!,
+      );
+    },
     home: ListenableBuilder(
       listenable: widget.session,
       builder: (context, _) => switch (widget.session.stage) {

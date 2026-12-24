@@ -262,7 +262,7 @@ void main() {
       final old = await updater(26, feed(27, '9.0.0'));
       await old.check();
       expect(old.wantsBanner, isTrue);
-      expect(old.available!.since('0.8.0').map((n) => n.version), ['9.0.0']);
+      expect(old.available!.since(Config.version).map((n) => n.version), ['9.0.0']);
       await old.dismiss();
       expect(old.wantsBanner, isFalse);
 
@@ -340,6 +340,8 @@ void main() {
     (Size(360, 640), 1.3),
     (Size(411, 891), 2.0),
     (Size(800, 1280), 1.0),
+    (Size(1024, 640), 1.3),
+    (Size(1440, 900), 1.0),
   ]) {
     testWidgets('fits ${size.width.round()} wide at ${text}x text', (t) async {
       await open(

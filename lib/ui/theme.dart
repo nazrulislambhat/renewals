@@ -236,6 +236,7 @@ ThemeData buildTheme(Brightness brightness) {
       backgroundColor: c.background,
       surfaceTintColor: Colors.transparent,
       dragHandleColor: c.faint,
+      constraints: const BoxConstraints(maxWidth: 560),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.background,

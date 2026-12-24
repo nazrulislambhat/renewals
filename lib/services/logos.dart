@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 
 import '../core/billing.dart';
 import '../core/brands.dart';
@@ -151,6 +152,22 @@ class Logos {
   /// icon cache, and keeps the sharpest. Only the website name is sent. Null
   /// when nothing usable turns up.
   Future<String?> fromWebsite(String domain) async {
+    if (kIsWeb) {
+      // Browsers may not read other websites, so ours passes the icon on.
+      try {
+        final r = await http
+            .get(Uri.base.resolve('/logo/$domain'))
+            .timeout(const Duration(seconds: 8));
+        final picture = r.headers['content-type']?.startsWith('image/');
+        if (r.statusCode != 200 || picture != true) return null;
+        return await _shortSide(r.bodyBytes) < 32
+            ? null
+            : await fit(r.bodyBytes);
+      } catch (e) {
+        debugPrint('No logo for $domain: $e');
+        return null;
+      }
+    }
     Uint8List? best;
     var bestSize = 31; // Anything smaller is a blur at this size.
     for (final url in [

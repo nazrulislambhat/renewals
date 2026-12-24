@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../auth/session.dart';
@@ -9,6 +10,7 @@ import '../services/reminders.dart';
 import '../services/updater.dart';
 import 'items_page.dart';
 import 'setting_row.dart';
+import 'side_nav.dart';
 import 'sound_page.dart';
 import 'theme.dart';
 import 'update_sheet.dart';
@@ -30,10 +32,14 @@ class SettingsPage extends StatelessWidget {
   final Updater? updater;
 
   static const _modes = {
-    ThemeMode.system: 'Match phone',
+    ThemeMode.system: kIsWeb ? 'Match device' : 'Match phone',
     ThemeMode.light: 'Light',
     ThemeMode.dark: 'Dark',
   };
+
+  static const _stopping = kIsWeb
+      ? 'Your other devices stay signed in.'
+      : 'Reminders on this phone will stop.';
 
   static const _version = Config.build == 0
       ? 'Version ${Config.version}'
@@ -117,7 +123,7 @@ class SettingsPage extends StatelessWidget {
       bottom: false,
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
+          constraints: BoxConstraints(maxWidth: columnWidth(context)),
           child: ListenableBuilder(
             listenable: Listenable.merge([
               store,
@@ -133,11 +139,47 @@ class SettingsPage extends StatelessWidget {
     ),
   );
 
+  List<Widget> _phoneReminders(BuildContext context) => [
+    SwitchRow(
+      title: 'Notifications',
+      subtitle: reminders.active
+          ? null
+          : reminders.style.on
+          ? 'Blocked by your phone. Tap to allow them.'
+          : 'Off. No reminders will arrive.',
+      on: reminders.active,
+      onChanged: reminders.turn,
+    ),
+    // Only worth a line when it needs doing.
+    if (reminders.active && !reminders.exact)
+      SettingRow(
+        title: 'Reminders may arrive late',
+        subtitle: 'Let TickPocket use exact times',
+        trailing: const Text(
+          'Allow',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        onTap: reminders.askExact,
+      ),
+    SettingRow(
+      title: 'Sound and lock screen',
+      value: reminders.style.tone == Tone.phone
+          ? "Phone's own"
+          : reminders.style.tone.label,
+      onTap: () => Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) =>
+              SoundPage(store: store, reminders: reminders, today: today),
+        ),
+      ),
+    ),
+  ];
+
   Widget _list(BuildContext context) {
     final c = context.colors;
     final user = session.user;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      padding: EdgeInsets.fromLTRB(20, isWide(context) ? 32 : 0, 20, 24),
       children: [
         const PageTitle('Settings'),
         const SizedBox(height: 6),
@@ -147,7 +189,7 @@ class SettingsPage extends StatelessWidget {
             subtitle: store.syncing
                 ? 'Syncing…'
                 : store.syncFailed
-                ? "Couldn't sync. Your changes are safe on this phone."
+                ? "Couldn't sync. Your changes are safe on $thisDevice."
                 : store.refused.isNotEmpty
                 ? '${store.refused.length} couldn’t be saved to your account'
                 : 'Synced to your account',
@@ -173,51 +215,26 @@ class SettingsPage extends StatelessWidget {
             subtitle: "Accounts aren't connected in this build.",
           ),
         const SectionTitle('Reminders'),
-        SwitchRow(
-          title: 'Notifications',
-          subtitle: reminders.active
-              ? null
-              : reminders.style.on
-              ? 'Blocked by your phone. Tap to allow them.'
-              : 'Off. No reminders will arrive.',
-          on: reminders.active,
-          onChanged: reminders.turn,
-        ),
-        // Only worth a line when it needs doing.
-        if (reminders.active && !reminders.exact)
-          SettingRow(
-            title: 'Reminders may arrive late',
-            subtitle: 'Let TickPocket use exact times',
-            trailing: const Text(
-              'Allow',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-            onTap: reminders.askExact,
-          ),
-        SettingRow(
-          title: 'Sound and lock screen',
-          value: reminders.style.tone == Tone.phone
-              ? "Phone's own"
-              : reminders.style.tone.label,
-          onTap: () => Navigator.of(context).push<void>(
-            MaterialPageRoute(
-              builder: (_) =>
-                  SoundPage(store: store, reminders: reminders, today: today),
-            ),
-          ),
-        ),
+        if (kIsWeb)
+          const SettingRow(
+            title: 'Reminders come from the Android app',
+            subtitle: 'Sign in there with the same account to get them',
+          )
+        else
+          ..._phoneReminders(context),
         SettingRow(
           title: 'Usual time',
           value: _usual.format(context),
           onTap: () => _pickTime(context),
         ),
-        SwitchRow(
-          title: 'Hide prices',
-          subtitle: 'In notifications and on the lock screen',
-          on: reminders.style.hidePrices,
-          onChanged: (on) =>
-              reminders.setStyle(reminders.style.copyWith(hidePrices: on)),
-        ),
+        if (!kIsWeb)
+          SwitchRow(
+            title: 'Hide prices',
+            subtitle: 'In notifications and on the lock screen',
+            on: reminders.style.hidePrices,
+            onChanged: (on) =>
+                reminders.setStyle(reminders.style.copyWith(hidePrices: on)),
+          ),
         const SectionTitle('App'),
         SettingRow(
           title: 'Currency',
@@ -276,9 +293,8 @@ class SettingsPage extends StatelessWidget {
                 title: 'Sign out?',
                 body: store.hasUnsynced
                     ? "Some changes haven't synced yet and will be lost. "
-                          'Reminders on this phone will stop.'
-                    : 'Your renewals stay in your account. Reminders on this '
-                          'phone will stop.',
+                          '$_stopping'
+                    : 'Your renewals stay in your account. $_stopping',
                 action: 'Sign out',
               );
               if (ok && context.mounted) {

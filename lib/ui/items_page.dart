@@ -7,6 +7,7 @@ import '../services/reminders.dart';
 import 'badge.dart';
 import 'line_icon.dart';
 import 'renewal_row.dart';
+import 'side_nav.dart';
 import 'theme.dart';
 
 enum _Sort {
@@ -97,9 +98,14 @@ class _ItemsPageState extends State<ItemsPage> {
           bottom: false,
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
+              constraints: BoxConstraints(maxWidth: columnWidth(context)),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  isWide(context) ? 32 : 0,
+                  20,
+                  24,
+                ),
                 children: [
                   Row(
                     children: [

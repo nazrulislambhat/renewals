@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/billing.dart';
+import '../core/config.dart';
 import '../core/dates.dart';
 import '../data/store.dart';
 import '../services/reminders.dart';
@@ -8,9 +9,11 @@ import 'badge.dart' show LogoTile, PulseBus;
 import 'brand_mark.dart';
 import 'fit_width.dart';
 import 'flip_calendar.dart';
+import 'items_page.dart' show PageTitle;
 import 'line_icon.dart';
 import 'renewal_row.dart';
 import 'rolling_text.dart';
+import 'side_nav.dart';
 import 'theme.dart';
 
 class HomePage extends StatefulWidget {
@@ -222,25 +225,29 @@ class _HomePageState extends State<HomePage> {
     _rowHeight = 62 * scale;
 
     final notices = _notices();
+    Widget top(Widget start) => SizedBox(
+      height: 52,
+      child: Row(
+        children: [
+          Expanded(child: start),
+          if (store.syncFailed)
+            IconButton(
+              tooltip: "Changes haven't synced. Try again",
+              icon: const Icon(Icons.cloud_off_outlined),
+              onPressed: store.sync,
+            ),
+          AddButton(onPressed: _edit),
+        ],
+      ),
+    );
+    final wide = isWide(context);
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 52,
-          child: Row(
-            children: [
-              const Expanded(child: BrandName(size: 19)),
-              if (store.syncFailed)
-                IconButton(
-                  tooltip: "Changes haven't synced. Try again",
-                  icon: const Icon(Icons.cloud_off_outlined),
-                  onPressed: store.sync,
-                ),
-              AddButton(onPressed: _edit),
-            ],
-          ),
-        ),
-        const SizedBox(height: 4),
+        if (!wide) ...[
+          top(const BrandName(size: 19)),
+          const SizedBox(height: 4),
+        ],
         Semantics(
           liveRegion: true,
           child: Column(
@@ -317,6 +324,61 @@ class _HomePageState extends State<HomePage> {
       onAdd: _edit,
     );
 
+    Widget list() => _FadedEdges(
+      child: ListView.builder(
+        controller: _scroll,
+        padding: const EdgeInsets.only(bottom: 20),
+        itemExtent: _rowHeight,
+        itemCount: rows.length,
+        itemBuilder: (_, i) => row(i),
+      ),
+    );
+
+    // The calendar on one side and the list on the other.
+    if (wide) {
+      return Scaffold(
+        body: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1080),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(36, 32, 36, 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 6,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 40),
+                        child: header,
+                      ),
+                    ),
+                    const SizedBox(width: 48),
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          top(PageTitle(month)),
+                          const SizedBox(height: 14),
+                          Expanded(
+                            child: rows.isEmpty
+                                ? SingleChildScrollView(child: empty)
+                                : list(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -345,15 +407,7 @@ class _HomePageState extends State<HomePage> {
                       Expanded(
                         child: rows.isEmpty
                             ? SingleChildScrollView(child: empty)
-                            : _FadedEdges(
-                                child: ListView.builder(
-                                  controller: _scroll,
-                                  padding: const EdgeInsets.only(bottom: 20),
-                                  itemExtent: _rowHeight,
-                                  itemCount: rows.length,
-                                  itemBuilder: (_, i) => row(i),
-                                ),
-                              ),
+                            : list(),
                       ),
                     ],
                   ),
@@ -396,7 +450,7 @@ class _HomePageState extends State<HomePage> {
           icon: Icons.cloud_off_outlined,
           text:
               '${refused.first.name} couldn’t be saved to your account. It is '
-              'still on this phone.',
+              'still on $thisDevice.',
           action: 'Check it',
           onTap: () => _edit(refused.first),
         ),

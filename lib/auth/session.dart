@@ -55,6 +55,10 @@ class AppSession extends ChangeNotifier {
         await _store.open(id, SupabaseRemote(Supabase.instance.client));
       }
       _set(Stage.ready);
+    } else if (kIsWeb) {
+      // Browsers clear what a website saves, so the web needs an account.
+      _opened = null;
+      _set(Stage.signedOut);
     } else if (stage != Stage.signedOut) {
       // No account needed: the app opens straight to the calendar.
       await _openGuest();
