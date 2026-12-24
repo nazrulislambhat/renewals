@@ -38,6 +38,11 @@ class AppStore extends ChangeNotifier {
   Set<String> _dirty = {};
   Set<String> _deleted = {};
 
+  /// The currency was changed here and the account doesn't know yet.
+  bool _currencyDirty = false;
+  Timer? _retry;
+  var _failures = 0;
+
   /// Items the database turned down. Kept on the phone and skipped until they
   /// are edited, so they can't hold up everything else.
   final Set<String> _refused = {};
@@ -47,7 +52,8 @@ class AppStore extends ChangeNotifier {
   Future<void> _queue = Future.value();
 
   List<Subscription> get items => List.unmodifiable(_items);
-  bool get hasUnsynced => _dirty.isNotEmpty || _deleted.isNotEmpty;
+  bool get hasUnsynced =>
+      _dirty.isNotEmpty || _deleted.isNotEmpty || _currencyDirty;
 
   List<Subscription> get refused => [
     for (final s in _items)
@@ -60,6 +66,8 @@ class AppStore extends ChangeNotifier {
   /// Switches to an account, or to on-device storage when [userId] is null.
   /// Anything added before signing in moves into the account.
   Future<void> open(String? userId, Remote? remote) async {
+    _retry?.cancel();
+    _failures = 0;
     _userId = userId;
     _remote = remote;
     final damaged = _read(_scope);
@@ -84,7 +92,19 @@ class AppStore extends ChangeNotifier {
     unawaited(sync());
   }
 
-  Future<void> save(Subscription s) async {
+  Future<void> save(Subscription s) => _save(s.editedOn(_editTime(s.id)));
+
+  /// Now, but always later than the last edit, even if this phone's clock is
+  /// slow. Otherwise the change would look old and be ignored.
+  DateTime _editTime(String id) {
+    final now = DateTime.now().toUtc();
+    final last = _find(id)?.editedAt;
+    return last == null || now.isAfter(last)
+        ? now
+        : last.add(const Duration(milliseconds: 1));
+  }
+
+  Future<void> _save(Subscription s) async {
     _items = [
       for (final x in _items)
         if (x.id != s.id) x,
@@ -100,7 +120,8 @@ class AppStore extends ChangeNotifier {
   /// Fills in a logo found in the background, unless one was chosen meanwhile.
   Future<void> fillLogo(String id, String logo) async {
     final s = _find(id);
-    if (s != null && s.logo.isEmpty) await save(s.withLogo(logo));
+    // Not an edit by the person, so it keeps its time and can't beat one.
+    if (s != null && s.logo.isEmpty) await _save(s.withLogo(logo));
   }
 
   Future<void> delete(String id) async {
@@ -118,8 +139,11 @@ class AppStore extends ChangeNotifier {
 
   Future<void> setCurrency(Currency c) async {
     currency = c;
+    if (_userId != null) _currencyDirty = true;
     _changed(); // Reminder texts include the price.
     await _prefs.setString('currency', c.name);
+    await _write();
+    unawaited(sync());
   }
 
   Future<void> setAppearance(ThemeMode mode) async {
@@ -129,7 +153,14 @@ class AppStore extends ChangeNotifier {
 
   /// Removes this account's copy from the phone (sign out, account deletion).
   Future<void> forget(String userId) async {
-    for (final k in ['items_', 'dirty_', 'deleted_', 'damaged_', 'unread_']) {
+    for (final k in [
+      'items_',
+      'dirty_',
+      'deleted_',
+      'currency_dirty_',
+      'damaged_',
+      'unread_',
+    ]) {
       await _prefs.remove('$k$userId');
     }
   }
@@ -177,8 +208,15 @@ class AppStore extends ChangeNotifier {
         // Edited again while sending: keep it queued.
         if (identical(_find(id), sent)) _dirty.remove(id);
       }
+      final newCurrency = await _syncCurrency(remote, switched);
+      if (switched()) return;
       final pulled = await remote.fetch();
       if (switched()) return;
+      if (newCurrency != null && !_currencyDirty) {
+        currency = newCurrency;
+        await _prefs.setString('currency', newCurrency.name);
+        if (switched()) return;
+      }
       _items = [
         for (final s in pulled)
           if (!_dirty.contains(s.id) && !_deleted.contains(s.id)) s,
@@ -186,17 +224,50 @@ class AppStore extends ChangeNotifier {
           if (_dirty.contains(s.id)) s,
       ];
       syncFailed = false;
+      _failures = 0;
       await _write();
       _changed();
     } catch (e) {
       if (switched()) return;
       debugPrint('Sync failed: $e');
       syncFailed = true;
+      _tryLater();
       await _write();
     } finally {
       syncing = false;
       notifyListeners();
     }
+  }
+
+  /// Sends a change made here, or returns the account's currency if it differs.
+  /// A new account takes the one already in use on this phone.
+  Future<Currency?> _syncCurrency(
+    Remote remote,
+    bool Function() switched,
+  ) async {
+    final saved = _currencyDirty ? null : await remote.fetchCurrency();
+    if (switched()) return null;
+    if (saved == null) {
+      final sent = currency;
+      await remote.saveCurrency(sent.name);
+      if (!switched() && currency == sent) _currencyDirty = false;
+      return null;
+    }
+    final theirs = Currency.parse(saved);
+    return theirs == currency ? null : theirs;
+  }
+
+  /// Tries again by itself: after 15 seconds, then less and less often.
+  void _tryLater() {
+    _retry?.cancel();
+    final wait = Duration(seconds: 15 << min(_failures++, 5));
+    _retry = Timer(wait, () => unawaited(sync()));
+  }
+
+  @override
+  void dispose() {
+    _retry?.cancel();
+    super.dispose();
   }
 
   Subscription? _find(String id) {
@@ -219,6 +290,7 @@ class AppStore extends ChangeNotifier {
     unreadable = _prefs.getInt('unread_$scope') ?? 0;
     _dirty = {...?_prefs.getStringList('dirty_$scope')};
     _deleted = {...?_prefs.getStringList('deleted_$scope')};
+    _currencyDirty = _prefs.getBool('currency_dirty_$scope') ?? false;
     syncFailed = false;
     return damaged;
   }
@@ -240,9 +312,11 @@ class AppStore extends ChangeNotifier {
     final data = jsonEncode([for (final s in _items) s.toJson()]);
     final dirty = _dirty.toList();
     final deleted = _deleted.toList();
+    final currencyDirty = _currencyDirty;
     await _prefs.setString('items_$scope', data);
     await _prefs.setStringList('dirty_$scope', dirty);
     await _prefs.setStringList('deleted_$scope', deleted);
+    await _prefs.setBool('currency_dirty_$scope', currencyDirty);
   }
 
   /// Reads items one at a time, so a damaged one can't take the rest with it.

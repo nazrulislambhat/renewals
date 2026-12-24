@@ -32,7 +32,7 @@ jobs:
 
       - name: Generate the Android project
         run: |
-          flutter create --platforms=android --org dev.nazrulislam --project-name tickpocket .
+          flutter create --platforms=android --org com.stacknothing --project-name tickpocket .
           rm -f test/widget_test.dart
           python3 tool/setup_android.py
 

@@ -15,5 +15,5 @@ class Config {
 
   /// Must match the intent filter in tool/setup_android.py and the redirect
   /// URL allowed in Supabase.
-  static const authRedirect = 'dev.nazrulislam.tickpocket://login-callback';
+  static const authRedirect = 'com.stacknothing.tickpocket://login-callback';
 }

@@ -17,6 +17,10 @@ abstract interface class Remote {
   Future<List<Subscription>> fetch();
   Future<void> upsert(Subscription s);
   Future<void> delete(String id);
+
+  /// The currency saved in the account, or null if there is none yet.
+  Future<String?> fetchCurrency();
+  Future<void> saveCurrency(String name);
 }
 
 /// Row-level security limits every call to the signed-in user's rows, and the
@@ -66,4 +70,20 @@ class SupabaseRemote implements Remote {
   Future<void> delete(String id) async {
     await _client.from(_table).delete().eq('id', id).timeout(_timeout);
   }
+
+  @override
+  Future<String?> fetchCurrency() async {
+    final row = await _client
+        .from('settings')
+        .select('currency')
+        .maybeSingle()
+        .timeout(_timeout);
+    return row?['currency'] as String?;
+  }
+
+  @override
+  Future<void> saveCurrency(String name) => _client
+      .from('settings')
+      .upsert({'user_id': _client.auth.currentUser!.id, 'currency': name})
+      .timeout(_timeout);
 }

@@ -98,7 +98,7 @@ class SettingsPage extends StatelessWidget {
                 ? "Couldn't sync. Your changes are safe on this phone."
                 : store.refused.isNotEmpty
                 ? '${store.refused.length} couldn’t be saved to your account'
-                : 'Synced',
+                : 'Synced. Sign in on another phone to see the same items.',
             trailing: IconButton(
               tooltip: 'Sync now',
               icon: const Icon(Icons.sync),
@@ -108,7 +108,9 @@ class SettingsPage extends StatelessWidget {
         else if (Config.hasBackend)
           _Row(
             title: 'Not signed in',
-            subtitle: 'Items are only on this phone',
+            subtitle:
+                'Items are only on this phone. Sign in to keep them safe '
+                'and see them on other phones.',
             trailing: const Text(
               'Sign in',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
@@ -176,6 +178,9 @@ class SettingsPage extends StatelessWidget {
           _Row(
             title: 'Sign out',
             onTap: () async {
+              // Give anything still waiting one more chance to get out.
+              if (store.hasUnsynced) await store.sync();
+              if (!context.mounted) return;
               final ok = await _confirm(
                 context,
                 title: 'Sign out?',
@@ -215,7 +220,7 @@ class SettingsPage extends StatelessWidget {
         const Center(child: BrandName(size: 22)),
         const SizedBox(height: 8),
         Text(
-          'A product by Nazrul Islam',
+          'A StackNothing product',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, color: c.muted),
         ),

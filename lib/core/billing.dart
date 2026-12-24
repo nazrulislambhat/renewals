@@ -65,6 +65,7 @@ class Subscription {
     this.minuteOfDay = 9 * 60,
     this.note = '',
     this.logo = '',
+    this.editedAt,
   });
 
   final String id;
@@ -87,6 +88,9 @@ class Subscription {
 
   /// See LogoRef in services/logos.dart. Empty means automatic.
   final String logo;
+
+  /// When the person last changed it, on any phone. The newest edit wins.
+  final DateTime? editedAt;
 
   int get _stepMonths => switch (cycle) {
     BillingCycle.monthly => 1,
@@ -148,6 +152,11 @@ class Subscription {
   Subscription withLogo(String newLogo) =>
       Subscription.fromJson({...toJson(), 'logo': newLogo});
 
+  Subscription editedOn(DateTime when) => Subscription.fromJson({
+    ...toJson(),
+    'edited_at': when.toUtc().toIso8601String(),
+  });
+
   /// The same shape is used for the on-device cache and the database row.
   Map<String, Object?> toJson() => {
     'id': id,
@@ -160,6 +169,7 @@ class Subscription {
     'minute_of_day': minuteOfDay,
     'note': note,
     'logo': logo,
+    if (editedAt case final at?) 'edited_at': at.toIso8601String(),
   };
 
   factory Subscription.fromJson(Map<String, dynamic> j) => Subscription(
@@ -175,6 +185,7 @@ class Subscription {
     minuteOfDay: (j['minute_of_day'] as num? ?? 540).toInt(),
     note: j['note'] as String? ?? '',
     logo: j['logo'] as String? ?? '',
+    editedAt: DateTime.tryParse(j['edited_at'] as String? ?? '')?.toUtc(),
   );
 }
 
