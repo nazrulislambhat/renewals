@@ -33,6 +33,11 @@ enum BillingCycle {
   );
 }
 
+/// What a new item reminds you with, unless you choose otherwise. A yearly
+/// charge is easy to forget and costs more, so it gets a week's notice too.
+List<int> usualReminders(BillingCycle c) =>
+    c == BillingCycle.yearly ? const [10080, 1440] : const [1440];
+
 class YearMonth {
   const YearMonth(this.year, this.month);
   factory YearMonth.of(DateTime d) => YearMonth(d.year, d.month);

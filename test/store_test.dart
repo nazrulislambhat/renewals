@@ -95,6 +95,25 @@ void main() {
     expect(store.items, hasLength(1));
   });
 
+  test('the list is complete only once the account has answered', () async {
+    final (store, _) = await _store({});
+    expect(store.complete, isFalse);
+    await store.open(null, null);
+    expect(store.complete, isTrue);
+
+    final remote = _FakeRemote(offline: true);
+    await store.open('me', remote);
+    await store.sync();
+    expect(store.complete, isFalse);
+    remote.offline = false;
+    await store.sync();
+    expect(store.complete, isTrue);
+
+    await store.saveAll([_item('One'), _item('Two')]);
+    await store.sync();
+    expect(remote.rows, hasLength(2));
+  });
+
   test('a refused item does not stop the rest from syncing', () async {
     final (store, _) = await _store({});
     final remote = _FakeRemote(refuses: {'Bad'}, offline: true);

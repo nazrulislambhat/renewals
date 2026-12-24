@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.11.0",
+    "added": [
+      "Add everything you pay for at once: choose from a list, then set prices and dates"
+    ],
+    "improved": [],
+    "fixed": [],
+    "removed": []
+  },
+  {
     "version": "0.10.1",
     "added": [],
     "improved": [

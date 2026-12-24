@@ -47,6 +47,15 @@ class AppStore extends ChangeNotifier {
   /// are edited, so they can't hold up everything else.
   final Set<String> _refused = {};
 
+  /// The list is complete: there is no account, or its items have arrived.
+  bool get complete => _ready && (_remote == null || _pulled);
+  bool _ready = false;
+  bool _pulled = false;
+
+  /// Whether this phone or browser has offered to add several things at once.
+  bool get offeredSeveral => _prefs.getBool('offered_several') ?? false;
+  Future<void> markOfferedSeveral() => _prefs.setBool('offered_several', true);
+
   /// How many saved items couldn't be read, until the person has been told.
   int unreadable = 0;
   Future<void> _queue = Future.value();
@@ -68,6 +77,7 @@ class AppStore extends ChangeNotifier {
   Future<void> open(String? userId, Remote? remote) async {
     _retry?.cancel();
     _failures = 0;
+    _ready = _pulled = false;
     _userId = userId;
     _remote = remote;
     final damaged = _read(_scope);
@@ -87,6 +97,7 @@ class AppStore extends ChangeNotifier {
         await _prefs.remove('items_$_guest');
       }
     }
+    _ready = true;
     _changed();
     // Saved items show at once; the network catches up behind them.
     unawaited(sync());
@@ -112,6 +123,16 @@ class AppStore extends ChangeNotifier {
     ];
     if (_userId != null) _dirty.add(s.id);
     _refused.remove(s.id);
+    await _write();
+    _changed();
+    unawaited(sync());
+  }
+
+  /// Adds new items together, so they are written and sent once.
+  Future<void> saveAll(List<Subscription> added) async {
+    final now = DateTime.now().toUtc();
+    _items = [..._items, for (final s in added) s.editedOn(now)];
+    if (_userId != null) _dirty.addAll(added.map((s) => s.id));
     await _write();
     _changed();
     unawaited(sync());
@@ -223,6 +244,7 @@ class AppStore extends ChangeNotifier {
         for (final s in _items)
           if (_dirty.contains(s.id)) s,
       ];
+      _pulled = true;
       syncFailed = false;
       _failures = 0;
       await _write();

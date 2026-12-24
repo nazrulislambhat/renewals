@@ -47,6 +47,7 @@ void main() {
     bool allowed = false,
     bool broken = false,
     Updater? updater,
+    bool offer = false,
   }) async {
     t.view
       ..devicePixelRatio = 1
@@ -74,6 +75,7 @@ void main() {
           reminders: phone,
           today: today,
           updater: updater,
+          offerSeveral: offer,
         ),
       ),
     );
@@ -119,6 +121,92 @@ void main() {
     expect(find.textContaining('Next reminder'), findsOneWidget);
     expect(find.text('Rent'), findsWidgets);
     expect(t.takeException(), isNull);
+  });
+
+  group('adding several at once', () {
+    Subscription item(String name) => Subscription(
+      id: AppStore.newId(),
+      name: name,
+      amountMinor: 100,
+      cycle: BillingCycle.monthly,
+      anchor: today,
+      color: neutralTile,
+    );
+
+    for (final (size, text) in const [
+      (Size(411, 891), 1.0),
+      (Size(320, 568), 1.3),
+      (Size(411, 891), 2.0),
+      (Size(1440, 900), 1.0),
+    ]) {
+      testWidgets('offered on opening, $size at $text', (t) async {
+        final (store, phone) = await open(
+          t,
+          offer: true,
+          size: size,
+          text: text,
+        );
+        expect(find.text('What do you pay for?'), findsOneWidget);
+        expect(store.offeredSeveral, isTrue);
+        await tapText(t, 'Netflix');
+        await t.enterText(find.byType(TextField), 'Newspaper');
+        await t.pumpAndSettle();
+        await tapText(t, 'Newspaper');
+        await tapText(t, 'Continue with 2');
+
+        // Nothing is saved until each has a date.
+        await tapText(t, 'Add 2 to my calendar');
+        expect(store.items, isEmpty);
+        expect(find.text('Choose a date'), findsNWidgets(2));
+        for (var i = 0; i < 2; i++) {
+          final date = find.text('Next payment').at(i);
+          await t.ensureVisible(date);
+          await t.pumpAndSettle();
+          await t.tap(date);
+          await t.pumpAndSettle();
+          await tapText(t, 'OK');
+        }
+        await t.enterText(find.byType(TextFormField).first, '649');
+        await tapText(t, 'Monthly');
+        await tapText(t, 'Yearly');
+        await tapText(t, 'Add 2 to my calendar');
+
+        expect(store.items.map((s) => s.name).toSet(), {
+          'Netflix',
+          'Newspaper',
+        });
+        final yearly = store.items.singleWhere(
+          (s) => s.cycle == BillingCycle.yearly,
+        );
+        expect(yearly.reminders, [10080, 1440]);
+        expect(phone.asked, 1);
+        expect(find.text('What do you pay for?'), findsNothing);
+        expect(t.takeException(), isNull);
+      });
+    }
+
+    testWidgets('not now closes it, and it can be opened again', (t) async {
+      final (store, _) = await open(t, offer: true);
+      await tapText(t, 'Not now');
+      expect(find.text('What do you pay for?'), findsNothing);
+      await tapText(t, 'Everything');
+      await tapText(t, 'Add several at once');
+      await tapText(t, 'Rent');
+      await tapText(t, 'Not now');
+      await tapText(t, 'Leave');
+      expect(find.text('What do you pay for?'), findsNothing);
+      expect(store.items, isEmpty);
+    });
+
+    testWidgets('someone with a list is left alone', (t) async {
+      final (store, _) = await open(
+        t,
+        offer: true,
+        items: [item('One'), item('Two'), item('Three')],
+      );
+      expect(find.text('What do you pay for?'), findsNothing);
+      expect(store.offeredSeveral, isFalse);
+    });
   });
 
   testWidgets('an item is saved even if Android gives no answer', (t) async {
@@ -262,7 +350,9 @@ void main() {
       final old = await updater(26, feed(27, '9.0.0'));
       await old.check();
       expect(old.wantsBanner, isTrue);
-      expect(old.available!.since(Config.version).map((n) => n.version), ['9.0.0']);
+      expect(old.available!.since(Config.version).map((n) => n.version), [
+        '9.0.0',
+      ]);
       await old.dismiss();
       expect(old.wantsBanner, isFalse);
 
