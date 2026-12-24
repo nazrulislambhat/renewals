@@ -153,7 +153,7 @@ is built but switched off.
 - The project URL and publishable key are in `lib/core/config.dart`. Both are
   public by design. Never commit the secret or service-role key.
 - The database lives in `supabase/migrations/`.
-- For email links to open the app, add `com.stacknothing.tickpocket://login-callback`
+- For email links to open the app, add `dev.nazrulislam.tickpocket://login-callback`
   in Supabase under Authentication > URL Configuration > Redirect URLs.
 - Before other people use it, set up your own SMTP server. Supabase's built-in
   email is heavily rate limited.
@@ -199,4 +199,4 @@ Open Font License.
 
 ---
 
-A [StackNothing](https://stacknothing.com) product.
+A product by [Nazrul Islam](https://nazrulislam.dev).

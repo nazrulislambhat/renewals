@@ -1,7 +1,7 @@
 name: tickpocket
 description: Never miss a renewal. Subscriptions, bills, domains and recurring payments, all in one pocket.
 publish_to: none
-version: 0.5.0+5
+version: 0.5.1+6
 
 environment:
   sdk: ^3.12.0

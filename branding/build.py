@@ -19,11 +19,13 @@ from mark import d, inner, mark, pocket, tail, text
 PORCELAIN, PAPER, GRAPHITE, RED, QUIET = "#ECEEEF", "#FFFFFF", "#16181A", "#C81E25", "#5B6167"
 NIGHT, NIGHT_PAPER, SNOW, NIGHT_RED, NIGHT_QUIET = "#121416", "#1E2124", "#F1F3F4", "#E5484D", "#A6ADB3"
 B, S, M = 700, 600, 500
-CX, CY = 49.88, 50.39  # Optical centre of the mark.
+# Where the mark looks centred. The pocket is much heavier than the tick, so this
+# is close to the middle of the pocket, not the middle of the outline (49.9, 50.4).
+CX, CY = 46, 55
 NAME = "TickPocket"
 TAG = "Never miss a renewal."
 LINE = ["Subscriptions, bills, domains and", "recurring payments, all in one pocket."]
-BY = "A StackNothing product"
+BY = "A product by Nazrul Islam"
 
 
 def g(x, y, k, body, extra=""):
@@ -138,12 +140,29 @@ if __name__ == "__main__":
     save("app-icons/icon-dark", icon(0, .70, GRAPHITE, SNOW, NIGHT_RED), (1024,), True, opaque=True)
     save("app-icons/icon-red", icon(0, .70, RED, PAPER, PAPER), (1024,), True, opaque=True)
     save("app-icons/play-store-512", icon(), (512,), opaque=True)
-    save("app-icons/android-foreground-432", icon(0, .57, None), (432,))
-    save("app-icons/android-monochrome-432", icon(0, .57, None, PAPER, PAPER), (432,))
+    save("app-icons/android-foreground-432", icon(0, .53, None), (432,))
+    save("app-icons/android-monochrome-432", icon(0, .53, None, PAPER, PAPER), (432,))
     # Before Android 8 there is no adaptive icon, only these.
     for name, size in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
         raster(icon(23), size).save(HERE.parent / f"android_overlay/res/mipmap-{name}/ic_launcher.png", optimize=True)
-    fav = icon(20, .86)
+
+    def vector(path, size, view, k, *parts):
+        """The same artwork as an Android vector drawable."""
+        x, y = view / 2 - CX * k, view / 2 - CY * k
+        (HERE.parent / "android_overlay/res" / path).write_text(
+            f'''<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="{size}dp" android:height="{size}dp"
+    android:viewportWidth="{view}" android:viewportHeight="{view}">
+''' + "".join(f'    <path android:fillColor="{c}" android:pathData="{d(p, k, x, y)}"/>\n' for p, c in parts) + "</vector>\n")
+
+    vector("drawable/ic_launcher_foreground.xml", 108, 108, .53, (pocket, GRAPHITE), (inner, PAPER), (tail, RED))
+    vector("drawable/ic_launcher_monochrome.xml", 108, 108, .53, (mark, PAPER))
+    for folder, p, bg, t in [("drawable", GRAPHITE, PORCELAIN, RED), ("drawable-night", SNOW, NIGHT, NIGHT_RED)]:
+        vector(f"{folder}/splash_icon.xml", 108, 108, .53, (pocket, p), (inner, bg), (tail, t))
+        vector(f"{folder}/splash_mark.xml", 132, 100, 1, (pocket, p), (inner, bg), (tail, t))
+
+    fav = icon(20, .84)
     save("favicon/favicon", fav, (16, 32, 48), True)
     save("favicon/apple-touch-icon", icon(), (180,), opaque=True)
     save("favicon/maskable", icon(0, .58), (192, 512), opaque=True)
@@ -160,6 +179,8 @@ if __name__ == "__main__":
 
     save("social/profile-1024", icon(0, .60), (1024,), opaque=True)
     save("social/profile-dark-1024", icon(0, .60, GRAPHITE, SNOW, NIGHT_RED), (1024,), opaque=True)
+    save("social/profile-red-1024", icon(0, .60, RED, PAPER, PAPER), (1024,), opaque=True)
+    save("social/profile-red-black-1024", icon(0, .60, RED, GRAPHITE, PAPER), (1024,), opaque=True)
     save("social/x-header-1500x500", header(1500, 500, 390, 235, 112, (1300, 280), 310), opaque=True)
     save("social/linkedin-company-1128x191", header(1128, 191, 300, 92, 64, (1000, 122), 168, by=False), opaque=True)
     save("social/linkedin-personal-1584x396", header(1584, 396, 520, 180, 100, (1400, 225), 250), opaque=True)

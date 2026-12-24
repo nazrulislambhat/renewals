@@ -52,6 +52,7 @@ class _MarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas
       ..scale(size.width / 100)
+      ..translate(4, -5) // The heavy pocket in the middle, not the outline.
       ..drawPath(_pocketPath, Paint()..color = pocket)
       ..drawPath(_tickPath, Paint()..color = tick);
   }
