@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Writes the plain pages of the website: privacy, terms, delete-account, support.
-Run `python3 site-src/pages.py` after changing the words here."""
-import pathlib, re
+Run `python3 site-src/pages.py` after changing the words here, or style.css.
+It also stamps the homepage's files, so browsers fetch them again when they change."""
+import hashlib, pathlib, re
 
 SITE = pathlib.Path(__file__).parent.parent / 'site'
 DATE = '24 December 2026'
 MAIL = 'nazrul@tickpocket.com'
 MARK = re.search(r'<symbol id="mark".*?</symbol>', (SITE / 'index.html').read_text(), re.S)[0]
+def stamped(name):
+    return f'/{name}?v={hashlib.sha256((SITE / name).read_bytes()).hexdigest()[:10]}'
+
+
 LINKS = [('/privacy', 'Privacy'), ('/terms', 'Terms'), ('/delete-account', 'Delete account'), ('/support', 'Support')]
 
 
@@ -246,7 +251,7 @@ def page(slug, title, about, body, dated=True):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/instrument-sans-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="{stamped('style.css')}">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">{MARK}</svg>
@@ -276,3 +281,6 @@ page('privacy', 'Privacy policy', 'What TickPocket keeps, why, who helps run it,
 page('terms', 'Terms of use', 'The terms for using TickPocket on Android and the web.', TERMS)
 page('delete-account', 'Delete your account', 'How to delete your TickPocket account and everything in it.', DELETE, dated=False)
 page('support', 'Support', 'Help with TickPocket reminders, syncing and accounts.', SUPPORT, dated=False)
+
+home = SITE / 'index.html'
+home.write_text(re.sub(r'/(style\.css|app\.js)(\?v=\w+)?(?=")', lambda m: stamped(m[1]), home.read_text()))
