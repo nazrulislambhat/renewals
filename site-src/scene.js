@@ -1,9 +1,9 @@
-// The porcelain calendar: a solid glazed stand, steel rings, paper that bends, lacquered tiles.
+// The porcelain calendar in its red room: a glazed stand, steel rings, paper that bends, lacquered tiles.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
-import { ITEMS, MONTHS, isDue, month, today } from "./data.js";
+import { ITEMS, MONTHS, isDue, month } from "./data.js";
 
 const LEAN = 0.31, PW = 4.4, PH = 4.3, TOP = 4.72, R = 0.2, RING = 0.225;
 const GRID = { pad: 0.055, top: 0.30, bottom: 0.045 };
@@ -57,29 +57,29 @@ function slab(w, h, r, depth, bevel, seg = 10) {
 }
 
 // `lite` is what visitors get: same look, a fraction of the work per frame. Without it, studio quality.
-export async function build(canvas, small, lite = false) {
-  const gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: !lite, powerPreference: "high-performance" });
+export async function build(canvas, lite = false) {
+  const gl = new THREE.WebGLRenderer({ canvas, alpha: !lite, antialias: true, preserveDrawingBuffer: !lite, powerPreference: "high-performance" });
   gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0;
-  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.VSMShadowMap;
+  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy()), PAGE = lite ? 1024 : 1536;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 90);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .3, 200);
   const pm = new THREE.PMREMGenerator(gl); const room = pm.fromScene(new RoomEnvironment(), .035).texture; if (!lite) scene.environment = room;
   // Paper and porcelain are plain matte surfaces for visitors; only small shiny parts reflect the room.
-  const sky = new THREE.HemisphereLight("#ffffff", "#d9dcdf", 0), matte = (o) => { delete o.roughness; delete o.envMapIntensity; return new THREE.MeshLambertMaterial(o); };
+  // The hemisphere stands in for the light a red room throws back.
+  const sky = new THREE.HemisphereLight("#ffffff", "#f1e9e7", 1), matte = (o) => { delete o.roughness; delete o.envMapIntensity; return new THREE.MeshLambertMaterial(o); };
+  const key = new THREE.DirectionalLight("#fff1ea", 3); key.castShadow = true; if (lite) gl.shadowMap.autoUpdate = false;
+  key.shadow.mapSize.setScalar(lite ? 2048 : 4096); key.shadow.radius = lite ? 2 : 3; key.shadow.bias = -.0005; key.shadow.normalBias = .03;
+  Object.assign(key.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 60 });
+  scene.add(key); if (lite) scene.add(sky);
 
-  const key = new THREE.DirectionalLight(lite ? "#fffdfb" : "#fff8f0", 2.1); key.position.set(-6, 11, 9); key.castShadow = true;
-  key.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048); key.shadow.radius = lite ? 4 : 7; key.shadow.blurSamples = lite ? 8 : 18; if (lite) gl.shadowMap.autoUpdate = false; key.shadow.bias = -.0006; key.shadow.normalBias = .02;
-  Object.assign(key.shadow.camera, { left: -7.5, right: 7.5, top: 8, bottom: -6, near: 2, far: 32 });
-  const rim = new THREE.DirectionalLight("#dfe8ff", 0); rim.position.set(7, 6, -7);
-  scene.add(key, rim, sky);
-
-  // Floor: only its shadow is drawn, so the page colour runs straight through.
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(lite ? 22 : 60, lite ? 14 : 60), new THREE.ShadowMaterial({ opacity: .17 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const blob = canvasTexture(256, (x) => { const g = x.createRadialGradient(128, 128, 10, 128, 128, 128); g.addColorStop(0, "rgba(18,22,28,.62)"); g.addColorStop(.45, "rgba(18,22,28,.3)"); g.addColorStop(1, "rgba(18,22,28,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }, 1);
-  const contact = (w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = .004; return m; };
+  // The room: a floor that curves up into the wall without a corner.
+  const RED = "#C5161D"; scene.background = new THREE.Color(RED);
+  let walls;
+  { const Z = -9, bow = 5, pts = [[60, 0]]; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI / 2; pts.push([Z + bow - bow * Math.sin(a), bow - bow * Math.cos(a)]); } pts.push([Z, 60]);
+    const g = new THREE.PlaneGeometry(160, 1, 1, pts.length - 1), p = g.attributes.position; pts.forEach(([z, y], i) => { p.setXYZ(i * 2, -80, y, z); p.setXYZ(i * 2 + 1, 80, y, z); }); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, lite ? matte({ color: "#CB2329", side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: RED, roughness: .95, envMapIntensity: .9, side: THREE.DoubleSide })); m.receiveShadow = true; scene.add(m); walls = m; }
 
   const cal = new THREE.Group(); scene.add(cal);
-  const calShade = contact(7.4, 5.2); cal.add(calShade);
   const glaze = lite ? new THREE.MeshPhongMaterial({ color: "#f1f2f3", specular: "#2a2a2a", shininess: 60 }) : new THREE.MeshPhysicalMaterial({ color: "#eef0f1", roughness: .32, clearcoat: 1, clearcoatRoughness: .08 });
 
   // Stand: a rounded wedge, one solid piece.
@@ -109,7 +109,7 @@ export async function build(canvas, small, lite = false) {
     for (const p of svg.paths) for (const s of SVGLoader.createShapes(p)) { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false, curveSegments: 8 }), new THREE.MeshPhysicalMaterial({ color: p.color, roughness: .5, envMapIntensity: .4 })); g.add(m); }
     g.scale.set(.0032, -.0032, .0032); g.position.set(-.16, -PH - .10, -.1); face.add(g); mark = g; }
 
-  const steel = new THREE.MeshStandardMaterial({ color: "#8d9296", metalness: 1, roughness: .22 }); if (lite) steel.envMap = room;
+  const steel = new THREE.MeshStandardMaterial({ color: lite ? "#6c7175" : "#8d9296", metalness: 1, roughness: .22 }); if (lite) steel.envMap = room;
   { const g = new THREE.TorusGeometry(RING, .024, 12, 40), im = new THREE.InstancedMesh(g, steel, 24), o = new THREE.Object3D(); o.rotation.y = Math.PI / 2;
     for (let i = 0; i < 24; i++) { o.position.set(PW * ((i >> 1) + .5) / 12 - PW / 2 + (i % 2 ? .036 : -.036), TOP, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
     im.castShadow = true; cal.add(im); rings = im; }
@@ -151,43 +151,21 @@ export async function build(canvas, small, lite = false) {
   const TILE = .5, tileGeo = slab(TILE, TILE, .135, .11, .028, 24), decalGeo = new THREE.PlaneGeometry(TILE, TILE), iconPaths = ITEMS.map((i) => new Path2D(i.icon));
   const badgeGeo = new THREE.CylinderGeometry(.105, .105, .05, 96).rotateX(Math.PI / 2);
   const tiles = ITEMS.map((item, k) => {
-    const g = new THREE.Group(), body = new THREE.Mesh(tileGeo, new (lite ? THREE.MeshStandardMaterial : THREE.MeshPhysicalMaterial)({ color: lite ? new THREE.Color(item.colour).multiplyScalar(.74) : item.colour, roughness: lite ? .5 : .42, envMapIntensity: .3, ...(lite ? {} : { clearcoat: .45, clearcoatRoughness: .4 }) })); body.castShadow = true;
+    const g = new THREE.Group(), body = new THREE.Mesh(tileGeo, new (lite ? THREE.MeshStandardMaterial : THREE.MeshPhysicalMaterial)({ color: lite ? new THREE.Color(item.colour).multiplyScalar(.64) : item.colour, roughness: lite ? .5 : .42, envMapIntensity: .3, ...(lite ? {} : { clearcoat: .45, clearcoatRoughness: .4 }) })); body.castShadow = true;
     const icon = canvasTexture(256, (x) => { x.translate(58, 58); x.scale(140 / 24, 140 / 24); x.strokeStyle = "#fff"; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(iconPaths[k]); }, aniso);
     const d = new THREE.Mesh(decalGeo, new THREE.MeshBasicMaterial({ map: icon, transparent: true, toneMapped: false })); d.position.z = .1125;
     const bd = new THREE.Mesh(badgeGeo, new THREE.MeshPhysicalMaterial({ color: "#16181A", roughness: .55, envMapIntensity: .4 })); bd.position.set(.225, -.225, .115); bd.castShadow = true;
     const num = new THREE.Mesh(new THREE.PlaneGeometry(.2, .2), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: canvasTexture(128, (x) => { x.fillStyle = "#fff"; x.font = `600 74px ${FONT}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(item.day, 64, 68); }, aniso) })); num.position.set(.225, -.225, .1425);
     g.add(body, d, bd, num); face.add(g); return { item, g, k };
   });
-  // Today: a red lacquer coin.
-  const coin = new THREE.Group();
-  { const pts = [[0, 0], [.235, 0], [.255, .012], [.26, .03], [.255, .05], [.235, .062], [0, .062]].map(([a, b]) => new THREE.Vector2(a, b));
-    const m = new THREE.Mesh(toCreasedNormals(new THREE.LatheGeometry(pts, 48).rotateX(Math.PI / 2), .8), new THREE.MeshPhysicalMaterial({ color: "#C81E25", roughness: .4, clearcoat: .5, clearcoatRoughness: .3, envMapIntensity: .55 })); m.castShadow = true;
-    const n = new THREE.Mesh(new THREE.PlaneGeometry(.5, .5), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: canvasTexture(256, (x) => { x.fillStyle = "#fff"; x.font = `600 112px ${FONT}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(today.d, 128, 135); }, aniso) })); n.position.z = .066;
-    coin.add(m, n); face.add(coin); }
-
-  // Phones, with the real app on them.
-  const load = (u) => new Promise((ok) => new THREE.TextureLoader().load(u, ok, undefined, () => ok(null)));
-  const phones = new THREE.Group(); phones.visible = false; scene.add(phones);
-  const PHW = 2.16, PHH = 4.6, bodyGeo = slab(PHW, PHH, .34, .26, .06, 16);
-  const screenGeo = new THREE.ShapeGeometry(roundedRect(PHW - .17, PHH - .17, .27), 16);
-  { const p = screenGeo.attributes.position, uv = screenGeo.attributes.uv, w = PHW - .17, h = PHH - .17; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + .5, p.getY(i) / h + .5); }
-  const shown = [];
-  for (const [x, z, ry] of [[-1.25, .55, .2], [1.3, -.55, .2]]) {
-    const g = new THREE.Group(), b = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: "#1b1d1f", metalness: .75, roughness: .28, ...(lite ? { envMap: room, envMapIntensity: .7 } : {}) })); b.castShadow = true;
-    const s = new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ color: "#ECEEEF", toneMapped: false })); s.position.z = .262;
-    b.position.y = s.position.y = PHH / 2; g.add(b, s); const c = contact(3.4, 1.7); g.add(c); g.position.set(x, 0, z); g.rotation.y = ry; phones.add(g); shown.push(s);
-  }
-  const loaded = Promise.all(["/img/home.webp", "/img/reminders.webp"].map(load)).then((ts) => { ts.forEach((t, i) => { if (!t) return; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; shown[i].material.map = t; shown[i].material.color.set("#fff"); shown[i].material.needsUpdate = true; }); api.dirty = true; });
-
   // Lacquer gets its own, quieter reflections so colours stay deep.
-  const lacquer = []; face.traverse((o) => { if (o.material?.envMapIntensity < 1) { o.material.envMap = room; lacquer.push([o.material, o.material.envMapIntensity]); } });
+  face.traverse((o) => { if (o.material?.envMapIntensity < 1) o.material.envMap = room; });
   const ray = new THREE.Raycaster(), spot = new THREE.Vector2(), hops = tiles.map(() => 0); let was = "";
   const v = new THREE.Vector3(), aim = new THREE.Vector3();
   const api = {
-    dirty: true, gl, cam, lacquer, cal, face, floor, tiles, coin, under, steel, phones, key, rim, calShade, scene, cell,
-    parts: { stand, stack, mark, rings }, page: { w: PW, h: PH, face },
+    gl, cam, face, tiles, walls, under, steel, key, scene, parts: { stand, stack, mark, rings }, page: { w: PW, h: PH },
     size(w, h, ratio) { gl.setPixelRatio(ratio); gl.setSize(w, h, false); cam.aspect = w / h; api.w = w; api.h = h; },
-    draw(s, hop = 0) {
+    draw(s) {
       // Paper.
       const n = Math.floor(s.month + 1e-4), t = clamp(s.month - n), moving = t > .001;
       dress(under, moving ? n + 1 : n); bend(under, 0, 0);
@@ -196,32 +174,30 @@ export async function build(canvas, small, lite = false) {
       const near = Math.round(s.month), away = Math.abs(s.month - near);
       for (const { item, g, k } of tiles) {
         const on = isDue(item, near) ? ease(clamp((1 - away * 7) * 1.9 - k * .11)) * s.tiles : 0; g.visible = on > .004; if (!g.visible) continue;
-        const c = cell(near, item.day), up = item.name === "Domain name" ? s.lift : 0;
-        g.position.set((c.x - .5) * PW + up * -.55, -c.y * PH + up * .55, .004 + (1 - on) * 1.5 + up * (1.55 + hop * .22)); g.scale.setScalar((.6 + .4 * on) * (1 + up * .85));
-        g.rotation.set((1 - on) * .7 + up * .12, up * -.2 + hop * .3, (1 - on) * .5 - up * .1);
+        const c = cell(near, item.day);
+        g.position.set((c.x - .5) * PW, -c.y * PH, .004 + (1 - on) * 1.5); g.scale.setScalar(.6 + .4 * on);
+        g.rotation.set((1 - on) * .7, 0, (1 - on) * .5);
         if (hops[k]) { g.position.z += hops[k] * .55; g.rotation.x -= hops[k] * .25; }
       }
-      const c = cell(0, today.d), here = near === 0 ? ease((1 - away * 7) * 1.4) : 0; coin.visible = here > .004; coin.position.set((c.x - .5) * PW, -c.y * PH, .003 + (1 - here) * 1.2); coin.scale.setScalar(.6 + .4 * here);
-      const clash = ITEMS.find((i) => i.day === today.d && isDue(i, 0)); if (clash) coin.visible = false;
-      cal.position.x = s.cal; cal.visible = Math.abs(s.cal) < 13; phones.position.x = s.phone; phones.visible = Math.abs(s.phone) < 13;
-      // Light.
-      const d = s.night; key.intensity = lerp(2.1, .62, d); scene.environmentIntensity = lerp(.62, .07, d); if (lite) { sky.intensity = lerp(1.95, .1, d); steel.envMapIntensity = lerp(.62, .12, d); } rim.intensity = lerp(0, 1.7, d); for (const [m, e] of lacquer) m.envMapIntensity = e * (1 - d * .8); floor.material.opacity = lerp(.17, 0, d); calShade.material.opacity = lerp(.8, 0, d);
-      // Camera.
-      aim.set(s.x, s.y, 0); v.set(Math.sin(s.yaw) * Math.cos(s.tilt), Math.sin(s.tilt), Math.cos(s.yaw) * Math.cos(s.tilt)).multiplyScalar(s.far); cam.position.copy(aim).add(v); cam.lookAt(aim);
-      cam.setViewOffset(api.w, api.h, -s.sx * api.w, -s.sy * api.h, api.w, api.h); cam.updateProjectionMatrix();
+      cal.rotation.y = -(s.spin || 0); // Turned by hand, on the spot.
+      key.position.set(s.lx, s.ly, s.lz); key.intensity = s.light * (lite ? .62 : 1); sky.intensity = s.fill; scene.environmentIntensity = .42;
+      // Camera. A frame of the approved shape always fits; anything outside it is more room.
+      const a = api.w / api.h, k = Math.max(1, s.shape / a) * (s.pad || 1); cam.fov = Math.atan(Math.tan(s.fov * Math.PI / 360) * k) * 360 / Math.PI;
+      aim.set(s.ax, s.ay, s.az); v.set(Math.sin(s.yaw) * Math.cos(s.tilt), Math.sin(s.tilt), Math.cos(s.yaw) * Math.cos(s.tilt)).multiplyScalar(s.far); cam.position.copy(aim).add(v); cam.up.set(Math.sin(s.roll), Math.cos(s.roll), 0); cam.lookAt(aim);
+      cam.setViewOffset(api.w, api.h, 0, -s.sy * api.h / k, api.w, api.h); cam.updateProjectionMatrix();
       // Shadows are redrawn only while something in the scene itself moves, never for the camera.
-      if (lite) { const sig = [s.month, s.tiles, s.lift, s.cal, s.phone, hop, ...hops].map((x) => x.toFixed(3)).join(); if (sig !== was) { was = sig; gl.shadowMap.needsUpdate = true; } }
+      if (lite) { const sig = [s.month, s.tiles, s.spin || 0, s.lx, s.ly, s.lz, ...hops].map((x) => x.toFixed(3)).join(); if (sig !== was) { was = sig; gl.shadowMap.needsUpdate = true; } }
       gl.render(scene, cam);
     },
     // Everything a scroll could need is uploaded before the first one, so nothing arrives mid-motion.
-    async warm(last) { for (let n = 0; n <= last; n++) { gl.initTexture(pageTexture(n)); await new Promise((r) => setTimeout(r)); } await loaded; await gl.compileAsync(scene, cam); },
+    async warm(last) { for (let n = 0; n <= last; n++) { gl.initTexture(pageTexture(n)); await new Promise((r) => setTimeout(r)); } await gl.compileAsync(scene, cam); },
     time(s, n = 7) { const c = gl.getContext(), px = new Uint8Array(4), t = []; for (let i = 0; i < n; i++) { was = ""; const a = performance.now(); api.draw({ ...s, yaw: s.yaw + i * .01 }); c.readPixels(0, 0, 1, 1, c.RGBA, c.UNSIGNED_BYTE, px); t.push(performance.now() - a); } return t.sort((a, b) => a - b)[n >> 1]; },
     hop(k, h) { hops[k] = h; },
     // What is under the pointer: a tile, the calendar, or nothing.
     pick(x, y) {
       ray.setFromCamera(spot.set(x * 2 - 1, 1 - y * 2), cam);
       const t = tiles.filter((t) => t.g.visible).map((t) => [ray.intersectObject(t.g.children[0], false)[0], t.k]).filter(([h]) => h).sort((a, b) => a[0].distance - b[0].distance)[0];
-      return t ? { tile: t[1] } : cal.visible && ray.intersectObject(stand, false).length ? { body: true } : null;
+      return t ? { tile: t[1] } : ray.intersectObject(stand, false).length ? { body: true } : null;
     },
     where(k) { const p = tiles[k].g.getWorldPosition(new THREE.Vector3()); p.y += .42; p.project(cam); return tiles[k].g.visible ? [(p.x + 1) / 2, (1 - p.y) / 2] : null; },
   };
