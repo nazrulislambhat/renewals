@@ -369,52 +369,55 @@ class _AddSeveralState extends State<AddSeveral> {
       ];
     }
 
-    return ListView(
+    return SingleChildScrollView(
       controller: _scroll,
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      children: [
-        _title(
-          context,
-          'What do you pay for?',
-          'Choose everything you have. Prices and dates come next.',
-        ),
-        TextField(
-          controller: _query,
-          textInputAction: TextInputAction.search,
-          textCapitalization: TextCapitalization.words,
-          inputFormatters: [LengthLimitingTextInputFormatter(60)],
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            hintText: 'Search or type a name',
-            prefixIcon: const Padding(
-              padding: EdgeInsets.only(left: 16, right: 11),
-              child: LineIcon(Line.search, size: 22),
-            ),
-            prefixIconConstraints: const BoxConstraints(),
-            suffixIcon: typed.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Clear search',
-                    icon: const Icon(Icons.close),
-                    onPressed: () => setState(_query.clear),
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _title(
+            context,
+            'What do you pay for?',
+            'Choose everything you have. Prices and dates come next.',
           ),
-        ),
-        if (typed.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          ...found,
-        ] else ...[
-          if (extra.isNotEmpty) ...[
-            _heading(context, 'You added'),
-            _chips(extra),
+          TextField(
+            controller: _query,
+            textInputAction: TextInputAction.search,
+            textCapitalization: TextCapitalization.words,
+            inputFormatters: [LengthLimitingTextInputFormatter(60)],
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: 'Search or type a name',
+              prefixIcon: const Padding(
+                padding: EdgeInsets.only(left: 16, right: 11),
+                child: LineIcon(Line.search, size: 22),
+              ),
+              prefixIconConstraints: const BoxConstraints(),
+              suffixIcon: typed.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(_query.clear),
+                    ),
+            ),
+          ),
+          if (typed.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            ...found,
+          ] else ...[
+            if (extra.isNotEmpty) ...[
+              _heading(context, 'You added'),
+              _chips(extra),
+            ],
+            _heading(context, 'Subscriptions'),
+            _chips(services),
+            _heading(context, 'Home and bills'),
+            _chips(bills),
           ],
-          _heading(context, 'Subscriptions'),
-          _chips(services),
-          _heading(context, 'Home and bills'),
-          _chips(bills),
         ],
-      ],
+      ),
     );
   }
 
