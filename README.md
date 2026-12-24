@@ -145,28 +145,10 @@ is built but switched off.
 - `supabase/migrations/`: database tables and rules
 - `android_overlay/`, `tool/`: Android setup and logo scripts
 - `branding/`: logos, icons, wallpapers and store pictures
-- `site/`: the website, as Vercel serves it. `site-src/` holds the code for its 3D
-  calendar; after a change there, run `npm install && npm run build` in it.
-  `vercel.json` tells Vercel to publish that folder.
-
-## Run locally
-
-    flutter create --platforms=android --org com.stacknothing --project-name tickpocket .
-    rm -f test/widget_test.dart
-    python3 tool/setup_android.py
-    flutter run
-
-`android/` is generated, so change `tool/setup_android.py` or `android_overlay/`.
-
-Run the tests with `flutter test --exclude-tags screenshots --dart-define=SUPABASE_URL=`.
-
-## Releasing an APK
-
-Every merge to `main` runs the tests, builds `tickpocket.apk` and adds it to a
-new release. To build another branch, run **Build APK** by hand under Actions.
-
-## Setting up accounts
-
+- `site/`: the website, as Vercel serves it. `site-src/` holds its code and
+  the 3D calendar its pictures are taken from. After a change there, run
+  `npm install && npm run build` in it. `npm run pictures` takes the pictures
+  again (needs Playwright); do that before December 2027, the last month they cover.
 - The project URL and publishable key are in `lib/core/config.dart`. Both are
   public by design. Never commit the secret or service-role key.
 - The database lives in `supabase/migrations/`.

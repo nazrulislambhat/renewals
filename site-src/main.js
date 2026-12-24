@@ -1,96 +1,71 @@
-import { MONTHS, month, money, total } from "./data.js";
-const $ = (s) => document.querySelector(s), root = document.documentElement;
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
-const ease = (t) => { t = clamp(t); return t * t * t * (t * (6 * t - 15) + 10); };
+import { MONTHS, money } from "./data.js";
+import { ITEMS } from "./data.js";
+import pictures from "./pictures.json";
+const $ = (s) => document.querySelector(s), today = new Date(), calm = matchMedia("(prefers-reduced-motion: reduce)");
+const month = (n) => { const d = new Date(today.getFullYear(), today.getMonth() + n, 1); return { m: d.getMonth(), key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` }; };
 
-// --- Reminders: the sentence is the control --------------------------------------
-const next = month(1), renews = new Date(next.y, next.m, 14, 9), says = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
-const clock = (d) => d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
-let hop = 0;
-function tell() {
-  const on = [...document.querySelectorAll(".early button[aria-pressed=true]")];
-  $("#when").replaceChildren(...(on.length ? on : [null]).map((b) => {
-    const li = document.createElement("li"); if (!b) { li.textContent = "No reminder. It would slip by."; return li; }
-    const d = new Date(renews - b.dataset.h * 36e5); li.innerHTML = "<span></span><span></span>"; li.children[0].textContent = says.format(d); li.children[1].textContent = clock(d); return li;
-  }));
-}
-document.querySelectorAll(".early button").forEach((b) => b.addEventListener("click", () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); tell(); hop = 1; wake(); }));
-tell();
+// --- First screen: this month's calendar, with today's coin on it ---------------------------
+{ const { key } = month(0), days = pictures.hero.days[key];
+  if (days) {
+    const img = $("#now"); if (!img.src.includes(`hero-${key}`)) { img.srcset = `/img/cal/hero-${key}-s.webp 900w, /img/cal/hero-${key}.webp 1700w`; img.src = `/img/cal/hero-${key}.webp`; }
+    const d = today.getDate(), busy = ITEMS.some((i) => i.day === d && (i.month === undefined || i.month === today.getMonth()));
+    if (!busy) { const c = $("#today"), [x, y] = days[d - 1]; c.src = `/img/cal/day-${d}.webp`; c.style.cssText = `left:${x}%;top:${y}%;width:${pictures.hero.coin}%`; c.hidden = false; }
+  } }
 
-// --- Shots: one per section. far/sx/sy change on tall screens ----------------------
-const base = { yaw: 0, tilt: .12, far: 16, x: 0, y: 2.1, sx: 0, sy: 0, cal: 0, phone: 14, night: 0, lift: 0, tiles: 1, month: 0 };
-const WIDE = [
-  { yaw: -.5, tilt: .15, far: 18.5, sx: .2, sy: .01 },
-  { yaw: .42, tilt: .3, far: 18, sx: -.2, sy: .01, month: 1 },
-  { yaw: -.3, tilt: .1, far: 16.8, sx: .21, y: 2.3, month: 1, lift: 1 },
-  { yaw: 0, tilt: .1, far: 21, sy: .19, month: 1 },
-  { yaw: -.12, tilt: .06, far: 18, sx: .2, y: 2.3, cal: -14, phone: 0, month: 6 },
-  { yaw: .62, tilt: .05, far: 18, sx: -.2, y: 2.3, month: 6, night: 1 },
-  { yaw: -.34, tilt: .12, far: 23, sy: .22, month: 6 },
-].map((s) => ({ ...base, ...s }));
-const TALL = [
-  { far: 36, sy: .19, yaw: -.42 }, { far: 36, sy: .19, yaw: .36 }, { far: 34, sy: .25, yaw: -.26, y: 2.3 }, { far: 36, sy: .19 }, { far: 33, sy: .2, yaw: -.1 }, { far: 36, sy: .2, yaw: .5 }, { far: 37, sy: .22 },
-].map((s, i) => ({ ...WIDE[i], sx: 0, ...s }));
+// --- Reminders: the sentence is the control -------------------------------------------------
+{ const renews = new Date(today.getFullYear(), 0, 14, 9); if (renews - 14 * 864e5 < today) renews.setFullYear(renews.getFullYear() + 1);
+  const long = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }), clock = (d) => d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
+  const tell = () => {
+    const on = [...document.querySelectorAll(".early button[aria-pressed=true]")];
+    $("#when").replaceChildren(...(on.length ? on : [null]).map((b) => {
+      const li = document.createElement("li"); if (!b) { li.textContent = "No reminder. It would slip by."; return li; }
+      const d = new Date(renews - b.dataset.h * 36e5); for (const t of [long.format(d), clock(d)]) li.append(Object.assign(document.createElement("span"), { textContent: t })); return li;
+    }));
+  };
+  const hop = () => calm.matches || $("#tile").animate([{ transform: "none" }, { transform: "translateY(-22px) rotate(-3deg)", offset: .35, easing: "cubic-bezier(.4,0,.6,1)" }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,.7,.3,1)" });
+  document.querySelectorAll(".early button").forEach((b) => b.addEventListener("click", () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); tell(); hop(); }));
+  tell(); }
 
-const parts = [...document.querySelectorAll("[data-shot]")], YEAR = 3, TURNS = 5;
-let edges = [], tall = false, W = 0, H = 0, stage = null, raf = 0, last = 0, ratio = 1, slow = 0;
-const now = { t: 0, q: 0, px: 0, py: 0 }, want = { t: 0, q: 0, px: 0, py: 0 };
-
-function measure() {
-  W = innerWidth; H = $("#stage").clientHeight || innerHeight; tall = W / H < .95;
-  edges = parts.map((p) => p.getBoundingClientRect().top + scrollY);
-  ratio = Math.min(devicePixelRatio || 1, tall ? 2 : 1.75); stage?.size(W, H, ratio); aimAt(); wake();
-}
-function aimAt() {
-  let t = 0; for (let i = 1; i < edges.length; i++) t += ease((scrollY - (edges[i] - H * .92)) / (H * .84));
-  const a = edges[YEAR], b = (edges[YEAR + 1] ?? a + H) - H; want.q = clamp((scrollY - a) / Math.max(1, b - a)); want.t = t;
-  fade();
-  if (calm.matches) { want.t = Math.round(want.t); want.q = Math.round(want.q * TURNS) / TURNS; }
-}
-function state() {
-  const set = tall ? TALL : WIDE, i = Math.min(set.length - 2, Math.floor(now.t)), f = now.t - i, a = set[i], b = set[i + 1], s = {};
-  for (const k in a) s[k] = lerp(a[k], b[k], f);
-  // Pages rest between turns, so each month can be read.
-  const turns = now.q * TURNS, whole = Math.floor(turns), run = 1 + whole + ease((turns - whole - .3) / .7);
-  if (now.t > YEAR - .02 && now.t < YEAR + 1.02) { s.month = Math.min(1 + TURNS, run); }
-  s.yaw += now.px * .09; s.tilt = Math.max(.02, s.tilt + now.py * .05); return s;
-}
-function words(s) {
-  const n = clamp(Math.round(s.month), 1, 1 + TURNS), at = clamp(s.month, 1, 1 + TURNS), k = Math.floor(at), sum = lerp(total(k), total(Math.min(k + 1, 1 + TURNS)), ease(at - k));
-  $("#sum").textContent = money(sum); $("#cap").textContent = `due in ${MONTHS[month(n).m]}`;
-  root.style.setProperty("--night", s.night.toFixed(3)); root.classList.toggle("dark", s.night > .5);
-}
-function frame(ts) {
-  raf = 0; const dt = Math.min(.05, (ts - last) / 1000 || .016), fresh = ts - last < 100; last = ts; let live = false;
-  for (const k in now) { const d = want[k] - now[k]; if (Math.abs(d) > .0004) { now[k] += calm.matches ? d : d * (1 - Math.exp(-dt * (k === "t" || k === "q" ? 9 : 5))); live = true; } else now[k] = want[k]; }
-  if (hop > .002) { hop *= Math.exp(-dt * 5); live = true; } else hop = 0;
-  const s = state(); if (root.classList.contains("flat")) { s.month = 3; s.night = 0; } words(s); // the still picture shows the fourth page
-  if (stage) {
-    stage.draw(s, calm.matches ? 0 : Math.sin(hop * 9) * hop);
-    // Step the sharpness down on slower devices instead of dropping frames.
-    if (fresh && live) { slow = slow * .92 + (dt > .026 ? .08 : 0); if (slow > .6 && ratio > 1) { ratio = Math.max(1, ratio - .35); slow = 0; stage.size(W, H, ratio); } }
+// --- The page flip ---------------------------------------------------------------------------
+// A page is a chain of strips, each hinged to the one above. Only their angles are animated, so
+// the browser can run the whole turn on its own thread and nothing is painted while it moves.
+{ const box = $("#flip"), LAST = 5, STRIPS = 14, TIME = 1050, under = $("#under"), [x, y, w, h] = pictures.flat.page;
+  const spot = `left:${x}%;top:${y}%;width:${w}%;height:${h}%`, src = (n) => `/img/cal/page-${month(n).key}.webp`;
+  const total = (n) => ITEMS.filter((i) => i.month === undefined || i.month === month(n).m).reduce((a, i) => a + i.price, 0);
+  under.style.cssText = spot;
+  const sheet = document.createElement("div"); sheet.className = "sheet"; sheet.style.cssText = spot; sheet.hidden = true;
+  const strips = []; let into = sheet;
+  for (let i = 0; i < STRIPS; i++) {
+    const s = document.createElement("div"); s.className = "strip"; s.style.cssText = i ? "top:100%;height:100%" : `top:0;height:${100 / STRIPS}%`;
+    const f = document.createElement("i"), b = document.createElement("b"); f.append(document.createElement("u")); b.append(document.createElement("u"));
+    if (i === STRIPS - 1) b.className = "end"; s.append(f, b); into.append(s); into = s; strips.push([s, f, b]);
   }
-  if (live) wake();
-}
-// Words fade as their section arrives and leaves, so they never cross the calendar.
-function fade() {
-  parts.forEach((p, i) => { const top = edges[i] - scrollY, end = (edges[i + 1] ?? 1e9) - scrollY;
-    const o = Math.min(i ? clamp(((tall ? .11 : .3) - top / H) / (tall ? .09 : .22)) : 1, clamp((end / H - .74) / .2)); p.firstElementChild.style.opacity = root.classList.contains("flat") ? "" : o.toFixed(3); });
-}
-function wake() { if (!raf) raf = requestAnimationFrame(frame); }
-
-addEventListener("scroll", () => { aimAt(); wake(); }, { passive: true });
-addEventListener("resize", measure); addEventListener("load", measure); document.fonts?.ready.then(measure);
-if (matchMedia("(hover: hover) and (pointer: fine)").matches) addEventListener("pointermove", (e) => { if (calm.matches) return; want.px = e.clientX / W - .5; want.py = e.clientY / H - .5; wake(); }, { passive: true });
-measure(); now.t = want.t; now.q = want.q;
-
-(async () => {
-  try {
-    const { build } = await import("./scene.js");
-    await Promise.all(["400", "500", "600"].map((w) => document.fonts.load(`${w} 40px "Instrument Sans"`)));
-    stage = await build($("#stage"), W < 800); measure(); now.t = want.t; now.q = want.q;
-    stage.draw(state()); root.classList.add("ready"); Object.defineProperty(stage, "dirty", { set() { wake(); } });
-    $("#stage").addEventListener("webglcontextlost", () => { root.classList.replace("ready", "flat"); fade(); });
-  } catch (e) { root.classList.add("flat"); fade(); wake(); console.warn("3D is off:", e.message); }
-})();
+  under.after(sheet);
+  const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, END = 292, LAG = .34, STEPS = 40;
+  // The foot of the page leads and the top follows, which is what bends the paper.
+  const angle = (t, v) => END * smooth(t * (1 + LAG) - LAG * (1 - v));
+  const turnOf = strips.map((_, i) => Array.from({ length: STEPS + 1 }, (_, k) => { const t = k / STEPS, a = angle(t, i / (STRIPS - 1)) - (i ? angle(t, (i - 1) / (STRIPS - 1)) : 0); return { transform: `rotateX(${a.toFixed(3)}deg)` }; }));
+  // Paper turned away from the light gets a little darker.
+  const shadeOf = strips.map((_, i) => Array.from({ length: STEPS + 1 }, (_, k) => ({ opacity: (.15 * Math.abs(Math.sin(angle(k / STEPS, i / (STRIPS - 1)) * Math.PI / 180)) ** 1.5).toFixed(3) })));
+  let at = 0, busy = false, touched = false;
+  const words = () => { $("#sum").textContent = money(total(at)); $("#cap").textContent = `due in ${MONTHS[month(at).m]}`; $("#prev").disabled = at === 0; $("#next").disabled = at === LAST; };
+  const ready = (n) => { const i = new Image(); i.src = src(n); return i.decode().catch(() => { }); };
+  async function go(step) {
+    const to = at + step; if (busy || to < 0 || to > LAST) return; busy = true;
+    const top = step > 0 ? at : to; await Promise.all([ready(at), ready(to)]);
+    if (calm.matches) { under.src = src(to); at = to; words(); busy = false; return; }
+    sheet.style.visibility = "hidden"; sheet.hidden = false;
+    const { clientWidth: pw, clientHeight: ph } = sheet; strips.forEach(([, f], i) => { f.style.background = `url(${src(top)}) 0 ${-i * ph / STRIPS}px / ${pw}px ${ph}px no-repeat`; });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const how = { duration: TIME, direction: step > 0 ? "normal" : "reverse", fill: "both", easing: "linear" };
+    const runs = strips.flatMap(([s, f, b], i) => [s.animate(turnOf[i], how), f.firstChild.animate(shadeOf[i], how), b.firstChild.animate(shadeOf[i], how)]);
+    if (step > 0) under.src = src(to); sheet.style.visibility = "";
+    at = to; setTimeout(words, TIME * .4); await Promise.all(runs.map((r) => r.finished));
+    if (step < 0) { under.src = src(to); await under.decode().catch(() => { }); }
+    sheet.hidden = true; runs.forEach((r) => r.cancel()); busy = false; words(); ready(Math.min(LAST, at + 1));
+  }
+  under.src = src(0); words();
+  $("#next").addEventListener("click", () => { touched = true; go(1); }); $("#prev").addEventListener("click", () => { touched = true; go(-1); });
+  // It turns once by itself, the first time it is properly in view.
+  const seen = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; seen.disconnect(); setTimeout(() => { if (!touched && !calm.matches) go(1); }, 500); }, { threshold: .7 }); seen.observe(box);
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); ready(1); } }, { rootMargin: "100% 0px" }); near.observe(box); }

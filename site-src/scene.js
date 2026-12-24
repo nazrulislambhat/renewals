@@ -52,12 +52,12 @@ function roundedRect(w, h, r) {
   return s;
 }
 function slab(w, h, r, depth, bevel, seg = 10) {
-  const g = new THREE.ExtrudeGeometry(roundedRect(w, h, r), { depth: depth - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 5, curveSegments: seg });
+  const g = new THREE.ExtrudeGeometry(roundedRect(w, h, r), { depth: depth - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 8, curveSegments: seg });
   g.translate(0, 0, bevel); return toCreasedNormals(g, .7);
 }
 
 export async function build(canvas, small) {
-  const gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+  const gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
   gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.VSMShadowMap;
   const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy()), PAGE = small ? 1024 : 1536;
@@ -80,6 +80,7 @@ export async function build(canvas, small) {
   const glaze = new THREE.MeshPhysicalMaterial({ color: "#eef0f1", roughness: .32, clearcoat: 1, clearcoatRoughness: .08 });
 
   // Stand: a rounded wedge, one solid piece.
+  let stand, stack, mark, rings;
   { const s = Math.sin(LEAN), c = Math.cos(LEAN), o = R - .1, len = 4.86;
     const at = (d) => [c * o + d * s, TOP + s * o - d * c];
     const pts = [at(.02), at(len), [-at(len)[0], at(len)[1]], [-at(.02)[0], at(.02)[1]]], rad = [.07, .17, .17, .07], sh = new THREE.Shape();
@@ -88,7 +89,7 @@ export async function build(canvas, small) {
       const [ax, ay] = to(a), [bx, by] = to(b); i ? sh.lineTo(ax, ay) : sh.moveTo(ax, ay); sh.quadraticCurveTo(p[0], p[1], bx, by); });
     const w = PW + .5, g = new THREE.ExtrudeGeometry(sh, { depth: w - .24, bevelEnabled: true, bevelThickness: .12, bevelSize: .12, bevelOffset: -.12, bevelSegments: 8, curveSegments: 10 });
     g.rotateY(Math.PI / 2); g.translate(-(w - .24) / 2, 0, 0);
-    const m = new THREE.Mesh(toCreasedNormals(g, .7), glaze); m.castShadow = m.receiveShadow = true; cal.add(m); }
+    const m = new THREE.Mesh(toCreasedNormals(g, .7), glaze); m.castShadow = m.receiveShadow = true; cal.add(m); stand = m; }
 
   // Everything on the front face lives in this group: x across, y up the page, z off the paper.
   const face = new THREE.Group(); face.position.set(0, TOP + Math.sin(LEAN) * R, Math.cos(LEAN) * R); face.rotation.x = -LEAN; cal.add(face);
@@ -97,18 +98,18 @@ export async function build(canvas, small) {
     stripes.wrapS = stripes.wrapT = THREE.RepeatWrapping; stripes.repeat.set(1, 6);
     const g = new THREE.ExtrudeGeometry(roundedRect(PW - .03, PH - .03, .17), { depth: .085, bevelEnabled: false, curveSegments: 8 });
     const m = new THREE.Mesh(g, [new THREE.MeshStandardMaterial({ color: "#f6f6f5", roughness: .9 }), new THREE.MeshStandardMaterial({ map: stripes, roughness: .9 })]);
-    m.position.set(0, -PH / 2, -.097); m.castShadow = m.receiveShadow = true; face.add(m); }
+    m.position.set(0, -PH / 2, -.097); m.castShadow = m.receiveShadow = true; face.add(m); stack = m; }
 
   // Mark on the lip of the stand.
   { const svg = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path fill="#16181A" d="M12.00,37.00C12.00,34.24 14.24,32.00 17.00,32.00L61.05,32.00L39.81,61.18L31.57,52.93Q29.88,51.25 27.50,51.25Q25.12,51.25 23.43,52.93Q21.75,54.62 21.75,57.00Q21.75,59.38 23.43,61.07L36.43,74.07Q38.12,75.75 40.50,75.75Q42.88,75.75 44.57,74.07Q44.88,73.75 45.15,73.38L74.34,33.28C75.36,34.20 76.00,35.52 76.00,37.00L76.00,70.88C76.00,74.05 74.33,76.99 71.59,78.62L48.59,92.27C45.76,93.95 42.24,93.95 39.41,92.27L16.41,78.62C13.67,76.99 12.00,74.05 12.00,70.88Z"/><path fill="#C81E25" d="M75.28,32.00L61.05,32.00L77.35,9.62Q78.75,7.69 81.11,7.32Q83.46,6.95 85.38,8.35Q87.31,9.75 87.68,12.11Q88.05,14.46 86.65,16.38L75.28,32.00Z"/></svg>`);
     const g = new THREE.Group();
     for (const p of svg.paths) for (const s of SVGLoader.createShapes(p)) { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false, curveSegments: 8 }), new THREE.MeshPhysicalMaterial({ color: p.color, roughness: .5, envMapIntensity: .4 })); g.add(m); }
-    g.scale.set(.0032, -.0032, .0032); g.position.set(-.16, -PH - .10, -.1); face.add(g); }
+    g.scale.set(.0032, -.0032, .0032); g.position.set(-.16, -PH - .10, -.1); face.add(g); mark = g; }
 
   const steel = new THREE.MeshStandardMaterial({ color: "#8d9296", metalness: 1, roughness: .22 });
   { const g = new THREE.TorusGeometry(RING, .024, 12, 40), im = new THREE.InstancedMesh(g, steel, 24), o = new THREE.Object3D(); o.rotation.y = Math.PI / 2;
     for (let i = 0; i < 24; i++) { o.position.set(PW * ((i >> 1) + .5) / 12 - PW / 2 + (i % 2 ? .036 : -.036), TOP, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
-    im.castShadow = true; cal.add(im); }
+    im.castShadow = true; cal.add(im); rings = im; }
 
   // Paper. Two sheets: the one turning and the one waiting underneath.
   const pages = new Map();
@@ -144,8 +145,8 @@ export async function build(canvas, small) {
   turning.b.material.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "diffuseColor.a *= texture2D(map, vMapUv).a;"); };
 
   // Tiles.
-  const TILE = .5, tileGeo = slab(TILE, TILE, .135, .11, .028), decalGeo = new THREE.PlaneGeometry(TILE, TILE), iconPaths = ITEMS.map((i) => new Path2D(i.icon));
-  const badgeGeo = new THREE.CylinderGeometry(.105, .105, .05, 32).rotateX(Math.PI / 2);
+  const TILE = .5, tileGeo = slab(TILE, TILE, .135, .11, .028, 24), decalGeo = new THREE.PlaneGeometry(TILE, TILE), iconPaths = ITEMS.map((i) => new Path2D(i.icon));
+  const badgeGeo = new THREE.CylinderGeometry(.105, .105, .05, 96).rotateX(Math.PI / 2);
   const tiles = ITEMS.map((item, k) => {
     const g = new THREE.Group(), body = new THREE.Mesh(tileGeo, new THREE.MeshPhysicalMaterial({ color: item.colour, roughness: .42, clearcoat: .45, clearcoatRoughness: .4, envMapIntensity: .3 })); body.castShadow = true;
     const icon = canvasTexture(256, (x) => { x.translate(58, 58); x.scale(140 / 24, 140 / 24); x.strokeStyle = "#fff"; x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.stroke(iconPaths[k]); }, aniso);
@@ -179,7 +180,8 @@ export async function build(canvas, small) {
   const lacquer = []; face.traverse((o) => { if (o.material?.envMapIntensity < 1) { o.material.envMap = scene.environment; lacquer.push([o.material, o.material.envMapIntensity]); } });
   const v = new THREE.Vector3(), aim = new THREE.Vector3();
   const api = {
-    dirty: true, gl,
+    dirty: true, gl, cam, lacquer, cal, face, floor, tiles, coin, under, steel, phones, key, rim, calShade, scene, cell,
+    parts: { stand, stack, mark, rings }, page: { w: PW, h: PH, face },
     size(w, h, ratio) { gl.setPixelRatio(ratio); gl.setSize(w, h, false); cam.aspect = w / h; api.w = w; api.h = h; },
     draw(s, hop = 0) {
       // Paper.
@@ -190,7 +192,7 @@ export async function build(canvas, small) {
       const near = Math.round(s.month), away = Math.abs(s.month - near);
       for (const { item, g, k } of tiles) {
         const on = isDue(item, near) ? ease(clamp((1 - away * 7) * 1.9 - k * .11)) * s.tiles : 0; g.visible = on > .004; if (!g.visible) continue;
-        const c = cell(near, item.day), up = item.at === 1 ? s.lift : 0;
+        const c = cell(near, item.day), up = item.name === "Domain name" ? s.lift : 0;
         g.position.set((c.x - .5) * PW + up * -.55, -c.y * PH + up * .55, .004 + (1 - on) * 1.5 + up * (1.55 + hop * .22)); g.scale.setScalar((.6 + .4 * on) * (1 + up * .85));
         g.rotation.set((1 - on) * .7 + up * .12, up * -.2 + hop * .3, (1 - on) * .5 - up * .1);
       }

@@ -18,62 +18,71 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/instrument-sans-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
-<noscript><style>.poster{display:block!important;max-width:44vw;height:auto}#stage{display:none}</style></noscript>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="8 4 84 92"><path class="pocket" d="M12.00,37.00C12.00,34.24 14.24,32.00 17.00,32.00L61.05,32.00L39.81,61.18L31.57,52.93Q29.88,51.25 27.50,51.25Q25.12,51.25 23.43,52.93Q21.75,54.62 21.75,57.00Q21.75,59.38 23.43,61.07L36.43,74.07Q38.12,75.75 40.50,75.75Q42.88,75.75 44.57,74.07Q44.88,73.75 45.15,73.38L74.34,33.28C75.36,34.20 76.00,35.52 76.00,37.00L76.00,70.88C76.00,74.05 74.33,76.99 71.59,78.62L48.59,92.27C45.76,93.95 42.24,93.95 39.41,92.27L16.41,78.62C13.67,76.99 12.00,74.05 12.00,70.88Z"/><path class="tick" d="M75.28,32.00L61.05,32.00L77.35,9.62Q78.75,7.69 81.11,7.32Q83.46,6.95 85.38,8.35Q87.31,9.75 87.68,12.11Q88.05,14.46 86.65,16.38L75.28,32.00Z"/></symbol></svg>
 <a class="skip" href="#main">Skip to the page</a>
-<div class="ground" aria-hidden="true"></div>
-<canvas id="stage" aria-hidden="true"></canvas>
 <header class="top">
   <a class="brand" href="/" aria-label="TickPocket home"><svg aria-hidden="true"><use href="#mark"/></svg>TickPocket</a>
   <a class="soon" href="#soon">Coming soon</a>
 </header>
 
 <main id="main">
-<section class="shot left" data-shot><div class="hold">
-  <h1>Never miss a&nbsp;renewal.</h1>
-  <p>One calendar for everything that renews. One reminder before it does.</p>
-  <img class="poster" src="/img/poster.webp" width="1054" height="887" alt="A white porcelain desk calendar with coloured tiles on the days something renews">
-</div></section>
+<section class="row first">
+  <div class="words">
+    <h1>Never miss a&nbsp;renewal.</h1>
+    <p>One calendar for everything that renews. One reminder before it does.</p>
+  </div>
+  <div class="pic"><div class="stand"><img id="now" fetchpriority="high" src="/img/cal/hero-2026-12.webp" srcset="/img/cal/hero-2026-12-s.webp 900w, /img/cal/hero-2026-12.webp 1700w" sizes="(max-aspect-ratio:1500/1181) 92vw, 50vw" width="1700" height="1459" alt="A white porcelain desk calendar with coloured tiles on the days something renews"><img id="today" alt="" hidden></div></div>
+</section>
 
-<section class="shot right" data-shot><div class="hold">
-  <h2>Put it on its&nbsp;day.</h2>
-  <p>Rent, broadband, the gym, a passport. Add it once and it takes its place, every month or every year.</p>
-  <img class="poster" src="/img/still-day.webp" width="1389" height="973" loading="lazy" alt="January on the calendar, with a tile on each day something is due">
-</div></section>
+<section class="row flip bleed">
+  <div class="words">
+    <h2>Put it on its&nbsp;day.</h2>
+    <p>Rent, broadband, the gym, a passport. Add it once and it takes its place, every month or every year.</p>
+  </div>
+  <div class="pic"><img loading="lazy" decoding="async" src="/img/cal/close.webp" srcset="/img/cal/close-s.webp 900w, /img/cal/close.webp 1700w" sizes="(max-aspect-ratio:1500/1181) 100vw, 50vw" width="1700" height="1391" alt="Coloured tiles sitting on the days of a calendar page"></div>
+</section>
 
-<section class="shot left" data-shot><div class="hold">
-  <h2>Hear about it first.</h2>
-  <div class="early" role="group" aria-label="When to remind you about the domain name"><span>Tell me</span> <button type="button" aria-pressed="true" data-h="336">2 weeks</button> <button type="button" aria-pressed="true" data-h="48">2 days</button> <button type="button" aria-pressed="false" data-h="3">3 hours</button> <span>before.</span></div>
-  <ol id="when" aria-live="polite" aria-label="You would hear from TickPocket on"></ol>
-  <img class="poster" src="/img/still-first.webp" width="1149" height="963" loading="lazy" alt="The domain name tile lifting off the page">
-</div></section>
+<section class="row">
+  <div class="words">
+    <h2>Hear about it first.</h2>
+    <div class="early" role="group" aria-label="When to remind you about the domain name"><span>Tell me</span> <button type="button" aria-pressed="true" data-h="336">2 weeks</button> <button type="button" aria-pressed="true" data-h="48">2 days</button> <button type="button" aria-pressed="false" data-h="3">3 hours</button> <span>before.</span></div>
+    <ol id="when" aria-live="polite" aria-label="You would hear from TickPocket on"></ol>
+  </div>
+  <div class="pic"><img id="tile" class="small" src="/img/cal/tile.webp" width="860" height="776" loading="lazy" decoding="async" alt="A glossy tile for the domain name, marked 14"></div>
+</section>
 
-<section class="shot mid year" data-shot><div class="hold">
-  <h2>See what’s coming.</h2>
-  <p class="sum" aria-hidden="true"><span id="sum">₹0</span><span id="cap">&nbsp;</span></p>
-  <p class="hush">Each page shows what that month will cost you.</p>
-  <img class="poster" src="/img/still-coming.webp" width="1064" height="744" loading="lazy" alt="March on the calendar, seen from the front">
-</div></section>
+<section class="row flip">
+  <div class="words">
+    <h2>See what’s coming.</h2>
+    <p class="sum" aria-live="polite"><span id="sum"></span> <span id="cap"></span></p>
+    <div class="turn"><button type="button" id="prev" aria-label="Previous month"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="next" aria-label="Next month"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+  <div class="pic"><div id="flip" style="aspect-ratio:1500/1181"><img class="base" src="/img/cal/base.webp" srcset="/img/cal/base-s.webp 900w, /img/cal/base.webp 1500w" sizes="(max-aspect-ratio:1500/1181) 92vw, 50vw" loading="lazy" decoding="async" alt=""><img id="under" alt="The month’s calendar page, with a tile on each day something is due"><img class="rings" src="/img/cal/rings.webp" loading="lazy" decoding="async" alt=""></div></div>
+</section>
 
-<section class="shot left" data-shot><div class="hold">
-  <h2>Then it gets out of the way.</h2>
-  <p>No budgets, no charts, no feed. TickPocket reminds you, and that’s all it does.</p>
-  <img class="poster" src="/img/still-app.webp" width="999" height="786" loading="lazy" alt="Two phones showing TickPocket: the home screen, and choosing when to be reminded">
-</div></section>
+<section class="row">
+  <div class="words">
+    <h2>Then it gets out of the way.</h2>
+    <p>No budgets, no charts, no feed. TickPocket reminds you, and that’s all it does.</p>
+  </div>
+  <div class="pic"><img loading="lazy" decoding="async" src="/img/cal/phones.webp" srcset="/img/cal/phones-s.webp 900w, /img/cal/phones.webp 1700w" sizes="(max-aspect-ratio:1500/1181) 92vw, 50vw" width="1700" height="1393" alt="Two phones showing TickPocket: the home screen, and choosing when to be reminded"></div>
+</section>
 
-<section class="shot right" data-shot><div class="hold">
-  <h2>Nobody else needs to&nbsp;know.</h2>
-  <p>Your dates stay on your phone unless you choose to back them up. It never connects to your bank, and there are no ads.</p>
-  <img class="poster" src="/img/still-night.webp" width="887" height="859" loading="lazy" alt="The calendar in a dark room">
-</div></section>
+<section class="row flip night">
+  <div class="words">
+    <h2>Nobody else needs to&nbsp;know.</h2>
+    <p>Your dates stay on your phone unless you choose to back them up. It never connects to your bank, and there are no ads.</p>
+  </div>
+  <div class="pic"><img loading="lazy" decoding="async" src="/img/cal/back.webp" srcset="/img/cal/back-s.webp 900w, /img/cal/back.webp 1321w" sizes="(max-aspect-ratio:1500/1181) 92vw, 50vw" width="1321" height="1307" alt="The calendar turned away, in a dark room"></div>
+</section>
 
-<section class="shot mid" id="soon" data-shot><div class="hold">
+<section class="last" id="soon">
   <h2>Coming soon.</h2>
   <p>To Google Play and the App Store. We’re building it now.</p>
   <p>Free, or a couple of dollars once. Never one more subscription.</p>
-</div></section>
+</section>
 </main>
 
 <footer class="foot">
