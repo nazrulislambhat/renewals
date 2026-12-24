@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 /// Shrinks what sits at the end of a row rather than squeezing out the name,
@@ -9,7 +11,8 @@ class FitWidth extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: BoxConstraints(
-      maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+      // A row is never the whole screen on a computer.
+      maxWidth: min(MediaQuery.sizeOf(context).width * 0.4, 160),
     ),
     child: FittedBox(fit: BoxFit.scaleDown, child: child),
   );
