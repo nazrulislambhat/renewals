@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../core/config.dart';
 import '../ui/brand_mark.dart';
+import '../ui/links.dart';
 import '../ui/theme.dart';
 import 'session.dart';
 
@@ -156,7 +157,21 @@ class _SignInPageState extends State<SignInPage> {
                                   await widget.session.signInWithGoogle();
                                   return null;
                                 }),
-                          child: const Text('Continue with Google'),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset(
+                                'assets/logos/color/google.png',
+                                width: 28,
+                                height: 28,
+                                excludeFromSemantics: true,
+                              ),
+                              const SizedBox(width: 8),
+                              const Flexible(
+                                child: Text('Continue with Google'),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                       const SizedBox(height: 12),
@@ -187,6 +202,28 @@ class _SignInPageState extends State<SignInPage> {
                           'and bring it with you.',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 13, color: c.muted),
+                        ),
+                      ],
+                      if (_mode != _Mode.reset) ...[
+                        const SizedBox(height: 20),
+                        Text(
+                          'By continuing, you agree to the terms and the '
+                          'privacy policy.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 13, color: c.muted),
+                        ),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          children: [
+                            TextButton(
+                              onPressed: () => openPage(context, termsPage),
+                              child: const Text('Terms'),
+                            ),
+                            TextButton(
+                              onPressed: () => openPage(context, privacyPage),
+                              child: const Text('Privacy policy'),
+                            ),
+                          ],
                         ),
                       ],
                     ],
