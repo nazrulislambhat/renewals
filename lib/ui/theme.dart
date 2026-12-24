@@ -20,6 +20,10 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.red,
     required this.paid,
     required this.shadow,
+    required this.stack,
+    required this.stackEnd,
+    required this.pageBorder,
+    required this.lift,
   });
 
   final Color background, paper, paperBack, paperEdge;
@@ -36,6 +40,15 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// How dark the shadow under a turning page is.
   final double shadow;
+
+  /// The pages waiting under the calendar, nearest first.
+  final Color stack, stackEnd;
+
+  /// Barely there; keeps the page's edge visible while it turns.
+  final Color pageBorder;
+
+  /// How dark the shadow under the whole calendar is.
+  final double lift;
 
   static const light = AppColors(
     background: Color(0xFFECEEEF),
@@ -55,6 +68,10 @@ class AppColors extends ThemeExtension<AppColors> {
     red: Color(0xFFC81E25),
     paid: Color(0xFF1B6B43),
     shadow: 0.2,
+    stack: Color(0xFFE4E6E7),
+    stackEnd: Color(0xFFD8DBDD),
+    pageBorder: Color(0xFFF3F4F5),
+    lift: 0.24,
   );
 
   static const dark = AppColors(
@@ -75,6 +92,10 @@ class AppColors extends ThemeExtension<AppColors> {
     red: Color(0xFFFF8A84),
     paid: Color(0xFF6FD3A0),
     shadow: 0.5,
+    stack: Color(0xFF191B1E),
+    stackEnd: Color(0xFF16181A),
+    pageBorder: Color(0xFF24282B),
+    lift: 0.6,
   );
 
   @override
@@ -147,7 +168,7 @@ ThemeData buildTheme(Brightness brightness) {
       elevation: 0,
       indicatorColor: c.button,
       iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(size: 23, color: picked(s, c.onButton, c.muted)),
+        (s) => IconThemeData(size: 22, color: picked(s, c.onButton, c.muted)),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => text(12, FontWeight.w600, picked(s, c.ink, c.muted)),
@@ -181,7 +202,7 @@ ThemeData buildTheme(Brightness brightness) {
       showCheckmark: false,
       side: BorderSide.none,
       shape: const StadiumBorder(),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
       labelStyle: text(
         15,
         FontWeight.w600,
@@ -227,6 +248,27 @@ ThemeData buildTheme(Brightness brightness) {
     popupMenuTheme: PopupMenuThemeData(
       color: c.paper,
       surfaceTintColor: Colors.transparent,
+    ),
+    switchTheme: SwitchThemeData(
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => picked(s, c.button, Colors.transparent),
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (s) => picked(s, c.button, c.muted),
+      ),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => picked(s, c.onButton, c.muted),
+      ),
+      thumbIcon: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? Icon(Icons.check_rounded, color: c.button)
+            : null,
+      ),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (s) => picked(s, c.ink, c.ring),
+      ),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );

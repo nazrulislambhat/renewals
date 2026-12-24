@@ -75,7 +75,8 @@ jobs:
         run: |
           flutter build apk --release \
             --build-number "$GITHUB_RUN_NUMBER" \
-            --dart-define="GOOGLE_SIGN_IN=$GOOGLE_SIGN_IN"
+            --dart-define="GOOGLE_SIGN_IN=$GOOGLE_SIGN_IN" \
+            --dart-define="BUILD=$GITHUB_RUN_NUMBER"
           cp build/app/outputs/flutter-apk/app-release.apk tickpocket.apk
 
       - name: Publish for download

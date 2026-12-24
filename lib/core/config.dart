@@ -1,6 +1,12 @@
 /// Public client values, safe to ship and commit: the database is protected by
 /// row-level security, not by hiding them. Override with --dart-define.
 class Config {
+  /// Same as in pubspec.yaml; a test checks that.
+  static const version = '0.7.0';
+
+  /// The number of the published build, or 0 when built by hand.
+  static const build = int.fromEnvironment('BUILD');
+
   static const supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
     defaultValue: 'https://zubloqneuqllntpllfod.supabase.co',

@@ -43,6 +43,7 @@ class RenewalRow extends StatelessWidget {
     required this.price,
     required this.muted,
     required this.onTap,
+    this.height = 62,
   });
 
   final Widget leading;
@@ -53,6 +54,7 @@ class RenewalRow extends StatelessWidget {
   /// No reminders are set for it.
   final bool muted;
   final VoidCallback onTap;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +63,8 @@ class RenewalRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 9),
+          constraints: BoxConstraints(minHeight: height),
+          padding: const EdgeInsets.symmetric(vertical: 7),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.line)),
           ),

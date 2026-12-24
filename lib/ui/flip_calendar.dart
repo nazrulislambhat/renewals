@@ -8,6 +8,7 @@ import '../core/billing.dart';
 import '../core/curl.dart';
 import '../core/dates.dart';
 import 'badge.dart';
+import 'line_icon.dart';
 import 'theme.dart';
 
 /// Desk calendar whose pages curl over the binding.
@@ -206,28 +207,28 @@ class _FlipCalendarState extends State<FlipCalendar>
         if (v.abs() > 200) _step(v < 0 ? 1 : -1);
       },
       child: Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 8),
+        padding: const EdgeInsets.only(top: 8, bottom: 10),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             // Edges of the pages still to come.
             for (final i in [2, 1])
               Positioned.fill(
-                left: _rim + i * 3,
-                right: _rim + i * 3,
+                left: _rim + i * 5,
+                right: _rim + i * 5,
                 top: 20,
-                bottom: _rim - i * 3,
+                bottom: _rim - i * 5,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: c.paper,
+                    color: i == 1 ? c.stack : c.stackEnd,
                     borderRadius: BorderRadius.circular(_cardRadius),
-                    border: Border.all(color: c.paperEdge),
                     boxShadow: [
                       if (i == 2)
-                        const BoxShadow(
-                          color: Color(0x2416181A),
-                          blurRadius: 26,
-                          offset: Offset(0, 14),
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: c.lift),
+                          blurRadius: 34,
+                          spreadRadius: -8,
+                          offset: const Offset(0, 18),
                         ),
                     ],
                   ),
@@ -435,9 +436,9 @@ class _MonthPage extends StatelessWidget {
     final weeks = ((lead + month.last.day) / 7).ceil();
     final start = month.first.subtract(Duration(days: lead));
 
-    Widget arrow(IconData icon, String label, int by) => IconButton(
+    Widget arrow(Line icon, String label, int by) => IconButton(
       onPressed: interactive ? () => onStep(by) : null,
-      icon: Icon(icon, color: c.ink),
+      icon: LineIcon(icon, size: 22, width: 2.2, color: c.ink),
       tooltip: interactive ? label : null,
     );
 
@@ -447,20 +448,20 @@ class _MonthPage extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.paper,
           borderRadius: BorderRadius.circular(_cardRadius),
-          border: Border.all(color: c.paperEdge),
+          border: Border.all(color: c.pageBorder),
         ),
         // The page has a fixed height, so cap how far its text can grow. The
         // list below has no cap and shows the same information.
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.25,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+            padding: const EdgeInsets.fromLTRB(10, 18, 10, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
                   children: [
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 11),
                     Expanded(
                       child: Text.rich(
                         TextSpan(
@@ -486,8 +487,8 @@ class _MonthPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    arrow(Icons.chevron_left, 'Previous month', -1),
-                    arrow(Icons.chevron_right, 'Next month', 1),
+                    arrow(Line.back, 'Previous month', -1),
+                    arrow(Line.next, 'Next month', 1),
                   ],
                 ),
                 ExcludeSemantics(
@@ -654,7 +655,7 @@ class _DayBadge extends StatelessWidget {
                       ),
                     Positioned(
                       left: renewals.length > 1 ? 1 : 4,
-                      top: renewals.length > 1 ? 5 : 2,
+                      top: renewals.length > 1 ? 5 : 1,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(9),
@@ -673,7 +674,10 @@ class _DayBadge extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: LogoTile.of(first, size: 34),
+                        child: LogoTile.of(
+                          first,
+                          size: renewals.length > 1 ? 34 : 36,
+                        ),
                       ),
                     ),
                   ],

@@ -114,6 +114,35 @@ void main() {
     expect(dueIn(0), 'now');
   });
 
+  test('what a reminder says', () {
+    (String, String) say(
+      int before,
+      DateTime date,
+      DateTime on,
+      String price,
+    ) => reminderText(
+      name: 'Figma',
+      once: false,
+      due: dueIn(before),
+      date: date,
+      shownOn: on,
+      price: price,
+    );
+    final monday = d(2026, 12, 21);
+    expect(say(2880, monday, DateTime.utc(2026, 12, 19, 9), '₹1,250'), (
+      'Figma renews in 2 days',
+      '₹1,250 on Monday',
+    ));
+    expect(say(180, monday, DateTime.utc(2026, 12, 21, 6), ''), (
+      'Figma renews in 3 hours',
+      'Today',
+    ));
+    expect(say(10080, monday, DateTime.utc(2026, 12, 14, 9), '₹1,250'), (
+      'Figma renews in 1 week',
+      '₹1,250 on 21 December',
+    ));
+  });
+
   test('json round trip', () {
     final s = sub(anchor: d(2027, 1, 31), amount: 49900, reminders: [60, 0]);
     expect(Subscription.fromJson(s.toJson()).toJson(), s.toJson());

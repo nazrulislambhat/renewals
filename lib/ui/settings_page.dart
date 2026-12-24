@@ -4,10 +4,11 @@ import '../auth/session.dart';
 import '../core/config.dart';
 import '../core/money.dart';
 import '../data/store.dart';
+import '../services/reminder_style.dart';
 import '../services/reminders.dart';
-import 'brand_mark.dart';
 import 'items_page.dart';
-import 'fit_width.dart';
+import 'setting_row.dart';
+import 'sound_page.dart';
 import 'theme.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -16,11 +17,40 @@ class SettingsPage extends StatelessWidget {
     required this.store,
     required this.session,
     required this.reminders,
+    required this.today,
   });
 
   final AppStore store;
   final AppSession session;
   final Reminders reminders;
+  final DateTime today;
+
+  static const _modes = {
+    ThemeMode.system: 'Match phone',
+    ThemeMode.light: 'Light',
+    ThemeMode.dark: 'Dark',
+  };
+
+  static const _version = Config.build == 0
+      ? 'Version ${Config.version}'
+      : 'Version ${Config.version}, build ${Config.build}';
+
+  TimeOfDay get _usual => TimeOfDay(
+    hour: reminders.style.usualMinute ~/ 60,
+    minute: reminders.style.usualMinute % 60,
+  );
+
+  Future<void> _pickTime(BuildContext context) async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: _usual,
+      helpText: 'New items start with this time',
+    );
+    if (t == null) return;
+    await reminders.setStyle(
+      reminders.style.copyWith(usualMinute: t.hour * 60 + t.minute),
+    );
+  }
 
   Future<bool> _confirm(
     BuildContext context, {
@@ -89,8 +119,9 @@ class SettingsPage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       children: [
         const PageTitle('Settings'),
+        const SizedBox(height: 6),
         if (user != null)
-          _Row(
+          SettingRow(
             title: user.email ?? 'Signed in',
             subtitle: store.syncing
                 ? 'Syncing…'
@@ -98,7 +129,7 @@ class SettingsPage extends StatelessWidget {
                 ? "Couldn't sync. Your changes are safe on this phone."
                 : store.refused.isNotEmpty
                 ? '${store.refused.length} couldn’t be saved to your account'
-                : 'Synced. Sign in on another phone to see the same items.',
+                : 'Synced to your account',
             trailing: IconButton(
               tooltip: 'Sync now',
               icon: const Icon(Icons.sync),
@@ -106,11 +137,9 @@ class SettingsPage extends StatelessWidget {
             ),
           )
         else if (Config.hasBackend)
-          _Row(
+          SettingRow(
             title: 'Not signed in',
-            subtitle:
-                'Items are only on this phone. Sign in to keep them safe '
-                'and see them on other phones.',
+            subtitle: 'Items are only on this phone',
             trailing: const Text(
               'Sign in',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
@@ -118,64 +147,88 @@ class SettingsPage extends StatelessWidget {
             onTap: () => _leave(context, session.goToSignIn),
           )
         else
-          const _Row(
+          const SettingRow(
             title: 'On this phone only',
             subtitle: "Accounts aren't connected in this build.",
           ),
         const SectionTitle('Reminders'),
-        _Row(
+        SwitchRow(
           title: 'Notifications',
-          subtitle: reminders.allowed
+          subtitle: reminders.active
               ? null
-              : 'Off. If tapping does nothing, turn them on for this app in '
-                    "your phone's settings.",
-          trailing: _State(on: reminders.allowed),
-          onTap: reminders.allowed ? null : reminders.askPermission,
+              : reminders.style.on
+              ? 'Blocked by your phone. Tap to allow them.'
+              : 'Off. No reminders will arrive.',
+          on: reminders.active,
+          onChanged: reminders.turn,
         ),
-        _Row(
-          title: 'Exact timing',
-          subtitle: reminders.exact
-              ? 'Reminders arrive on the minute'
-              : 'Reminders may arrive late. Tap to allow exact timing.',
-          trailing: _State(on: reminders.exact),
-          onTap: reminders.exact ? null : reminders.askExact,
+        // Only worth a line when it needs doing.
+        if (reminders.active && !reminders.exact)
+          SettingRow(
+            title: 'Reminders may arrive late',
+            subtitle: 'Let TickPocket use exact times',
+            trailing: const Text(
+              'Allow',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            onTap: reminders.askExact,
+          ),
+        SettingRow(
+          title: 'Sound and lock screen',
+          value: reminders.style.tone == Tone.phone
+              ? "Phone's own"
+              : reminders.style.tone.label,
+          onTap: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) =>
+                  SoundPage(store: store, reminders: reminders, today: today),
+            ),
+          ),
         ),
-        _Row(
-          title: 'Send a test reminder',
-          subtitle: reminders.allowed
-              ? 'See that it reaches you'
-              : 'Turn on notifications first',
-          trailing: Icon(Icons.chevron_right, color: c.muted),
-          onTap: reminders.allowed ? reminders.test : null,
+        SettingRow(
+          title: 'Usual time',
+          value: _usual.format(context),
+          onTap: () => _pickTime(context),
+        ),
+        SwitchRow(
+          title: 'Hide prices',
+          subtitle: 'In notifications and on the lock screen',
+          on: reminders.style.hidePrices,
+          onChanged: (on) =>
+              reminders.setStyle(reminders.style.copyWith(hidePrices: on)),
         ),
         const SectionTitle('App'),
-        _Row(
+        SettingRow(
           title: 'Currency',
-          subtitle: 'Changes the sign, not the prices',
-          trailing: _Choice(
-            value: store.currency,
-            onChanged: store.setCurrency,
-            options: {
-              for (final x in Currency.values)
-                x: '${x.symbol}  ${x.name.toUpperCase()}',
-            },
-          ),
+          value: store.currency.label,
+          onTap: () async {
+            final x = await pickOne(
+              context,
+              title: 'Currency',
+              value: store.currency,
+              options: {
+                for (final x in Currency.values) x: '${x.label}, ${x.symbol}',
+              },
+            );
+            if (x != null) await store.setCurrency(x);
+          },
         ),
-        _Row(
+        SettingRow(
           title: 'Appearance',
-          trailing: _Choice(
-            value: store.appearance.value,
-            onChanged: store.setAppearance,
-            options: const {
-              ThemeMode.system: 'Match phone',
-              ThemeMode.light: 'Light',
-              ThemeMode.dark: 'Dark',
-            },
-          ),
+          value: _modes[store.appearance.value],
+          onTap: () async {
+            final x = await pickOne(
+              context,
+              title: 'Appearance',
+              value: store.appearance.value,
+              options: _modes,
+            );
+            if (x != null) await store.setAppearance(x);
+          },
         ),
         if (user != null) ...[
           const SectionTitle('Account'),
-          _Row(
+          SettingRow(
             title: 'Sign out',
             onTap: () async {
               // Give anything still waiting one more chance to get out.
@@ -196,7 +249,7 @@ class SettingsPage extends StatelessWidget {
               }
             },
           ),
-          _Row(
+          SettingRow(
             title: 'Delete account',
             danger: true,
             onTap: () async {
@@ -214,134 +267,13 @@ class SettingsPage extends StatelessWidget {
             },
           ),
         ],
-        const SizedBox(height: 36),
-        const Center(child: BrandMark(size: 48)),
-        const SizedBox(height: 8),
-        const Center(child: BrandName(size: 22)),
-        const SizedBox(height: 8),
+        const SizedBox(height: 28),
         Text(
-          'A StackNothing product',
+          'TickPocket is a StackNothing product\n$_version',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: c.muted),
+          style: TextStyle(fontSize: 14, height: 1.5, color: c.muted),
         ),
       ],
     );
   }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.title,
-    this.subtitle,
-    this.trailing,
-    this.onTap,
-    this.danger = false,
-  });
-  final String title;
-  final String? subtitle;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return MergeSemantics(
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 60),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: danger ? c.red : c.ink,
-                      ),
-                    ),
-                    if (subtitle case final text?)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          text,
-                          style: TextStyle(fontSize: 14, color: c.muted),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (trailing case final widget?) ...[
-                const SizedBox(width: 14),
-                FitWidth(child: widget),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Shows whether Android allows something. It isn't a switch, because only
-/// Android's own screens can turn it off again.
-class _State extends StatelessWidget {
-  const _State({required this.on});
-  final bool on;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(
-        color: on ? c.chip : c.button,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        on ? 'On' : 'Turn on',
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: on ? c.ink : c.onButton,
-        ),
-      ),
-    );
-  }
-}
-
-class _Choice<T> extends StatelessWidget {
-  const _Choice({
-    required this.value,
-    required this.options,
-    required this.onChanged,
-  });
-  final T value;
-  final Map<T, String> options;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) => DropdownButton<T>(
-    value: value,
-    underline: const SizedBox.shrink(),
-    borderRadius: BorderRadius.circular(16),
-    dropdownColor: context.colors.paper,
-    onChanged: (v) {
-      if (v != null) onChanged(v);
-    },
-    items: [
-      for (final e in options.entries)
-        DropdownMenuItem(value: e.key, child: Text(e.value)),
-    ],
-  );
 }
