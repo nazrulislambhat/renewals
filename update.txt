@@ -1,0 +1,2 @@
+before: versionCode=1
+after: versionCode=2

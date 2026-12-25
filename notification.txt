@@ -1,0 +1,46 @@
+    NotificationRecord(0x01afb8a1: pkg=com.stacknothing.tickpocket user=UserHandle{0} id=1 tag=null importance=4 key=0|com.stacknothing.tickpocket|1|null|10210: Notification(channel=reminders_porcelain shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0xffc81e25 category=reminder actions=2 vis=PUBLIC))
+      uid=10210 userId=0
+      opPkg=com.stacknothing.tickpocket
+      icon=Icon(typ=RESOURCE pkg=com.stacknothing.tickpocket id=0x7f070067)
+      flags=AUTO_CANCEL
+      originalFlags=AUTO_CANCEL
+      pri=1
+      key=0|com.stacknothing.tickpocket|1|null|10210
+      seen=false
+      groupKey=0|com.stacknothing.tickpocket|1|null|10210
+      notification=
+            fullscreenIntent=null
+            contentIntent=PendingIntent{f98dac6: PendingIntentRecord{dfa7df2 com.stacknothing.tickpocket startActivity (allowlist: cc6ebf9:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+            deleteIntent=null
+            number=0
+            groupAlertBehavior=0
+            when=1798188960004/1798188960004
+            tickerText=null
+            vis=1
+            contentView=null
+            bigContentView=null
+            headsUpContentView=null
+            color=0xffc81e25
+            timeout=PT0S
+            actions={
+                [0] "Cancel" -> PendingIntent{1e1aa87: PendingIntentRecord{1338c43 com.stacknothing.tickpocket startActivity (allowlist: cc6ebf9:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [1] "Keep" -> PendingIntent{a74edb4: PendingIntentRecord{1ca7cfd com.stacknothing.tickpocket broadcastIntent (allowlist: cc6ebf9:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+              }
+            extras={
+                android.title=String (2 days until Figma)
+                android.reduced.images=Boolean (true)
+                android.chronometerCountDown=Boolean (false)
+                android.subText=null
+                android.showChronometer=Boolean (false)
+                android.text=String (Takes ₹1,250 on Sunday. Still using it?)
+                android.progress=Integer (0)
+                android.progressMax=Integer (0)
+                android.appInfo=ApplicationInfo (ApplicationInfo{16e3ddd com.stacknothing.tickpocket})
+                android.showWhen=Boolean (true)
+                android.largeIcon=Icon (Icon(typ=BITMAP size=126x126))
+                android.infoText=null
+                android.progressIndeterminate=Boolean (false)
+                android.remoteInputHistory=null
+                android.colorized=Boolean (false)
+                android.requestPromotedOngoing=Boolean (false)
+                android.shortCriticalText=null
