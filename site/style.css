@@ -120,3 +120,9 @@ p{text-wrap:pretty}
 .foot [aria-current]{text-decoration:none}
 @media (max-width:900px){.paper{display:block}.toc{margin-bottom:44px}.toc ul{position:static;columns:2;column-gap:20px}.toc a{padding:10px 0;min-height:44px;break-inside:avoid}.text dl{display:block}.text dd{margin:.1em 0 1em}}
 @media print{.title,.paper{color:#000;background:none}.top,.toc,.foot{display:none}}
+
+/* The two apps, until they can be downloaded. */
+.stores{display:flex;flex-wrap:wrap;gap:14px;margin-top:clamp(28px,3.4vw,56px)}
+.stores button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:230px;padding:17px 30px 18px;border:0;border-radius:24px;background:#fff;color:var(--ink);font:600 26px/1.1 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.035em;cursor:default}
+.stores span{white-space:nowrap;font-size:16px;font-weight:500;letter-spacing:0;color:var(--quiet)}
+@media (max-width:560px){.stores{gap:10px}.stores button{flex:1 1 0;min-width:0;padding:16px clamp(14px,5vw,20px) 17px;font-size:23px}.stores span{font-size:15px}}
