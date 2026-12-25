@@ -98,6 +98,55 @@ class AppColors extends ThemeExtension<AppColors> {
     lift: 0.6,
   );
 
+  /// Phones: plain white or black pages, and red that means something.
+  static const phoneLight = AppColors(
+    background: Color(0xFFFFFFFF),
+    paper: Color(0xFFFFFFFF),
+    paperBack: Color(0xFFFAFBFB),
+    paperEdge: Color(0xFFDFE2E4),
+    ink: Color(0xFF17181C),
+    muted: Color(0xFF5B6066),
+    faint: Color(0xFF8B9197),
+    line: Color(0xFFD9DCDE),
+    chip: Color(0xFFECEEEF),
+    ring: Color(0xFF17181C),
+    button: Color(0xFF17181C),
+    onButton: Color(0xFFFFFFFF),
+    accent: Color(0xFFC5161D),
+    onAccent: Color(0xFFFFFFFF),
+    red: Color(0xFFC5161D),
+    paid: Color(0xFF1B6B43),
+    shadow: 0.2,
+    stack: Color(0xFFE4E6E7),
+    stackEnd: Color(0xFFD8DBDD),
+    pageBorder: Color(0xFFF3F4F5),
+    lift: 0.24,
+  );
+
+  static const phoneDark = AppColors(
+    background: Color(0xFF17181C),
+    paper: Color(0xFF17181C),
+    paperBack: Color(0xFF454B50),
+    paperEdge: Color(0xFF2B2D34),
+    ink: Color(0xFFFFFFFF),
+    muted: Color(0xFFB4B8BF),
+    faint: Color(0xFF777F86),
+    line: Color(0xFF4A4D55),
+    chip: Color(0xFF2B2D34),
+    ring: Color(0xFFFFFFFF),
+    button: Color(0xFFFFFFFF),
+    onButton: Color(0xFF17181C),
+    accent: Color(0xFFC5161D),
+    onAccent: Color(0xFFFFFFFF),
+    red: Color(0xFFFF7A74),
+    paid: Color(0xFF6FD3A0),
+    shadow: 0.5,
+    stack: Color(0xFF191B1E),
+    stackEnd: Color(0xFF16181A),
+    pageBorder: Color(0xFF24282B),
+    lift: 0.6,
+  );
+
   @override
   AppColors copyWith() => this;
 
@@ -115,8 +164,14 @@ const _family = 'Instrument Sans';
 /// Instrument Sans has no rupee sign, so that one comes from Inter.
 const _fallback = ['Rupee'];
 
-ThemeData buildTheme(Brightness brightness) {
-  final c = brightness == Brightness.light ? AppColors.light : AppColors.dark;
+/// Computers and large tablets show the calendar; [phone] is for the rest.
+ThemeData buildTheme(Brightness brightness, {bool phone = false}) {
+  final c = switch ((brightness, phone)) {
+    (Brightness.light, false) => AppColors.light,
+    (Brightness.dark, false) => AppColors.dark,
+    (Brightness.light, true) => AppColors.phoneLight,
+    (Brightness.dark, true) => AppColors.phoneDark,
+  };
   final scheme =
       ColorScheme.fromSeed(
         seedColor: c.muted,
@@ -140,7 +195,13 @@ ThemeData buildTheme(Brightness brightness) {
     fontWeight: weight,
     color: color,
   );
-  final field = BorderRadius.circular(16);
+  final field = BorderRadius.circular(phone ? 18 : 16);
+  final OutlinedBorder pill = phone
+      ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))
+      : const StadiumBorder();
+  final edge = phone
+      ? BorderSide(color: c.ink, width: 2)
+      : BorderSide(color: c.line);
   Color picked(Set<WidgetState> s, Color on, Color off) =>
       s.contains(WidgetState.selected) ? on : off;
   return ThemeData(
@@ -176,18 +237,22 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(56),
-        shape: const StadiumBorder(),
-        textStyle: text(17, FontWeight.w600),
+        backgroundColor: phone ? c.accent : null,
+        foregroundColor: phone ? c.onAccent : null,
+        minimumSize: Size.fromHeight(phone ? 64 : 56),
+        shape: pill,
+        textStyle: text(phone ? 20 : 17, FontWeight.w600),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(56),
+        minimumSize: Size.fromHeight(phone ? 64 : 56),
         foregroundColor: c.ink,
-        shape: const StadiumBorder(),
-        side: BorderSide(color: c.faint, width: 1.5),
-        textStyle: text(17, FontWeight.w600),
+        shape: pill,
+        side: phone
+            ? BorderSide(color: c.ink, width: 2.5)
+            : BorderSide(color: c.faint, width: 1.5),
+        textStyle: text(phone ? 20 : 17, FontWeight.w600),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -197,11 +262,13 @@ ThemeData buildTheme(Brightness brightness) {
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: c.chip,
+      backgroundColor: phone ? c.background : c.chip,
       selectedColor: c.button,
       showCheckmark: false,
-      side: BorderSide.none,
-      shape: const StadiumBorder(),
+      side: phone ? edge : BorderSide.none,
+      shape: phone
+          ? RoundedRectangleBorder(borderRadius: field)
+          : const StadiumBorder(),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
       labelStyle: text(
         15,
@@ -219,17 +286,11 @@ ThemeData buildTheme(Brightness brightness) {
       filled: true,
       fillColor: c.paper,
       labelStyle: TextStyle(color: c.muted),
-      border: OutlineInputBorder(
-        borderRadius: field,
-        borderSide: BorderSide(color: c.line),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: field,
-        borderSide: BorderSide(color: c.line),
-      ),
+      border: OutlineInputBorder(borderRadius: field, borderSide: edge),
+      enabledBorder: OutlineInputBorder(borderRadius: field, borderSide: edge),
       focusedBorder: OutlineInputBorder(
         borderRadius: field,
-        borderSide: BorderSide(color: c.ink, width: 2),
+        borderSide: BorderSide(color: c.ink, width: phone ? 3 : 2),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(

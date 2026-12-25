@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/billing.dart';
 import '../core/dates.dart';
+import '../core/things.dart';
 import '../data/store.dart';
 import '../services/phone.dart';
 import '../services/reminder_style.dart';
@@ -203,8 +204,7 @@ class ReminderPreview extends StatelessWidget {
     final date = today.add(const Duration(days: 2));
     final (title, body) = reminderText(
       name: sub?.name ?? 'Netflix',
-      once: sub?.cycle == BillingCycle.once,
-      due: dueIn(2880),
+      kind: sub?.ask == Ask.pay ? Reminding.pay : Reminding.keep,
       date: date,
       shownOn: today,
       price: minor > 0 && !style.hidePrices ? store.currency.format(minor) : '',
@@ -321,7 +321,9 @@ class ReminderPreview extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Remind me tomorrow',
+            sub?.ask == Ask.pay
+                ? 'Remind me tomorrow      Paid'
+                : 'Cancel      Keep',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,

@@ -8,6 +8,7 @@ import '../core/billing.dart';
 import '../core/brands.dart';
 import '../core/dates.dart';
 import '../core/money.dart';
+import '../core/things.dart';
 import '../data/store.dart';
 import '../services/logos.dart';
 import '../services/reminders.dart';
@@ -123,6 +124,9 @@ class _EditorPageState extends State<EditorPage> {
 
   bool get _hasLogo =>
       _shownLogo.startsWith('img:') ||
+      _shownLogo.startsWith('icon:') ||
+      (_shownLogo == LogoRef.auto &&
+          Things.instance.find(_name.text) != null) ||
       Logos.instance.brandFor(_shownLogo, _name.text) != null;
 
   String get _logoStatus {
@@ -197,6 +201,8 @@ class _EditorPageState extends State<EditorPage> {
     if (_searching) {
       await _search?.timeout(const Duration(seconds: 3), onTimeout: () {});
     }
+    // An answer was about one payment, so a new date or rhythm clears it.
+    final same = _s?.anchor == _anchor && _s?.cycle == _cycle;
     final s = Subscription(
       id: _s?.id ?? AppStore.newId(),
       name: _name.text.trim(),
@@ -208,19 +214,13 @@ class _EditorPageState extends State<EditorPage> {
       minuteOfDay: _minute,
       note: _note.text.trim(),
       logo: _shownLogo,
+      askChoice: _s?.askChoice,
+      decision: same ? _s!.decision : Decision.none,
+      decidedOn: same ? _s!.decidedOn : null,
+      askOn: same ? _s!.askOn : null,
     );
     // Ask only now, when the reason is obvious.
-    if (s.reminders.isNotEmpty) {
-      try {
-        await widget.reminders.refreshStatus();
-        if (!widget.reminders.allowed && widget.reminders.style.on) {
-          await widget.reminders.askPermission();
-        }
-      } catch (e) {
-        // Never lose the item because the question couldn't be asked.
-        debugPrint('Could not check notifications: $e');
-      }
-    }
+    if (s.reminders.isNotEmpty) await widget.reminders.askIfNeeded();
     await widget.store.save(s);
     navigator.pop();
 

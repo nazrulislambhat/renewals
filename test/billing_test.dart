@@ -110,41 +110,43 @@ void main() {
     expect(reminderLabel(10080), '1 week before');
     expect(reminderLabel(2880), '2 days before');
     expect(reminderLabel(720), '12 hours before');
-    expect(dueIn(2880), 'in 2 days');
-    expect(dueIn(0), 'now');
   });
 
   test('what a reminder says', () {
-    (String, String) say(
-      int before,
-      DateTime date,
-      DateTime on,
-      String price,
-    ) => reminderText(
+    (String, String) say(Reminding kind, int day, String price) => reminderText(
       name: 'Figma',
-      once: false,
-      due: dueIn(before),
-      date: date,
-      shownOn: on,
+      kind: kind,
+      date: d(2026, 12, 21),
+      shownOn: DateTime.utc(2026, 12, day, 9),
       price: price,
     );
-    final monday = d(2026, 12, 21);
-    expect(say(2880, monday, DateTime.utc(2026, 12, 19, 9), '₹1,250'), (
-      'Figma renews in 2 days',
-      '₹1,250 on Monday',
+    expect(say(Reminding.keep, 19, '₹1,250'), (
+      '2 days until Figma',
+      'Takes ₹1,250 on Monday. Still using it?',
     ));
-    expect(say(180, monday, DateTime.utc(2026, 12, 21, 6), ''), (
-      'Figma renews in 3 hours',
-      'Today',
+    expect(say(Reminding.keep, 21, ''), (
+      'Figma charges you today',
+      'Still using it?',
     ));
-    expect(say(10080, monday, DateTime.utc(2026, 12, 14, 9), '₹1,250'), (
-      'Figma renews in 1 week',
-      '₹1,250 on 21 December',
+    expect(say(Reminding.pay, 20, '₹1,250'), (
+      '1 day until Figma',
+      '₹1,250 is due on Monday',
     ));
+    expect(say(Reminding.pay, 21, ''), ('Figma is due today', 'Paid it?'));
+    expect(say(Reminding.pay, 22, '₹1,250'), (
+      'Have you paid Figma?',
+      '₹1,250 was due on 21 December',
+    ));
+    expect(say(Reminding.confirm, 20, '').$1, 'Did Figma confirm?');
   });
 
   test('json round trip', () {
-    final s = sub(anchor: d(2027, 1, 31), amount: 49900, reminders: [60, 0]);
+    final s = sub(
+      anchor: d(2027, 1, 31),
+      amount: 49900,
+      reminders: [60, 0],
+    ).decided(Decision.later, d(2027, 1, 31), d(2027, 2, 1));
+    expect(s.askOn, d(2027, 2, 1));
     expect(Subscription.fromJson(s.toJson()).toJson(), s.toJson());
   });
 

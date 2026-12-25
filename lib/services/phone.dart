@@ -25,6 +25,10 @@ abstract final class Phone {
   static Future<bool> install(String path) async =>
       await _ask<bool>('install', path) ?? false;
 
+  /// Lets someone send a message with any app they have.
+  static Future<bool> share(String text) async =>
+      await _ask<bool>('share', text) ?? false;
+
   /// Android's notification settings for this app.
   static Future<void> openSettings() => _ask<void>('openSettings');
 }

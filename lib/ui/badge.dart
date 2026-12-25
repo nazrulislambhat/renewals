@@ -8,7 +8,9 @@ import 'package:path_parsing/path_parsing.dart';
 
 import '../core/billing.dart';
 import '../core/brands.dart';
+import '../core/things.dart';
 import '../services/logos.dart';
+import 'icon_art.dart';
 import 'theme.dart';
 
 /// Tells calendar badges to swell when their row scrolls into view.
@@ -67,8 +69,20 @@ class LogoTile extends StatelessWidget {
       );
     } else {
       final brand = Logos.instance.brandFor(logo, name);
+      final icon = _iconFor(logo, name);
       face = brand != null && brand.kind == BrandKind.glyph
           ? CustomPaint(painter: _GlyphPainter(brand))
+          : icon != null
+          ? ColoredBox(
+              color: context.colors.chip,
+              child: Center(
+                child: ArtIcon(
+                  icon,
+                  size: size * 0.66,
+                  color: context.colors.ink,
+                ),
+              ),
+            )
           : _letter(context);
     }
     final radius = BorderRadius.circular(size * 0.26);
@@ -106,6 +120,18 @@ class LogoTile extends StatelessWidget {
   }
 }
 
+/// An everyday icon, for something without a logo of its own.
+ShapeArt? _iconFor(String logo, String name) {
+  final picked = logo.startsWith('icon:');
+  if (!picked && (logo != LogoRef.auto || Things.instance.find(name) == null)) {
+    return null;
+  }
+  return switch (IconArt.of(logo, name)) {
+    final ShapeArt shape => shape,
+    _ => null,
+  };
+}
+
 String _initial(String name) =>
     name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase();
 
@@ -122,8 +148,17 @@ Future<Uint8List> drawLogo(String name, String logo, int color) async {
     ..clipRRect(
       RRect.fromRectAndRadius(tile, const Radius.circular(side * 0.26)),
     );
-  final brand = Logos.instance.brandFor(logo, name);
-  if (image != null) {
+  // A colour logo keeps its colours. Everything else is white on red, as in
+  // the app.
+  final art = IconArt.of(logo, name);
+  if (art is ShapeArt) {
+    canvas.drawRect(tile, Paint()..color = const Color(0xFFC5161D));
+    canvas
+      ..save()
+      ..translate(side * 0.13, side * 0.13);
+    art.paint(canvas, const Size.square(side * 0.74), Colors.white);
+    canvas.restore();
+  } else if (image != null) {
     paintImage(
       canvas: canvas,
       rect: tile,
@@ -131,9 +166,6 @@ Future<Uint8List> drawLogo(String name, String logo, int color) async {
       fit: BoxFit.cover,
       filterQuality: FilterQuality.medium,
     );
-    image.dispose();
-  } else if (brand != null && brand.kind == BrandKind.glyph) {
-    _GlyphPainter(brand).paint(canvas, tile.size);
   } else {
     canvas.drawRect(tile, Paint()..color = Color(color));
     final letter = TextPainter(
@@ -156,6 +188,7 @@ Future<Uint8List> drawLogo(String name, String logo, int color) async {
   final picture = recorder.endRecording();
   final result = await picture.toImage(side.round(), side.round());
   picture.dispose();
+  image?.dispose();
   final png = await result.toByteData(format: ui.ImageByteFormat.png);
   result.dispose();
   return png!.buffer.asUint8List();

@@ -8,12 +8,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/billing.dart';
 import '../core/money.dart';
+import '../services/answers.dart';
 import 'remote.dart';
 
 /// Offline-first store. Every change is saved on the phone first, then sent to
 /// the account. Changes made offline wait in [_dirty] / [_deleted].
 class AppStore extends ChangeNotifier {
-  AppStore(this._prefs, {this.onChanged})
+  AppStore(this._prefs, {this.onChanged, this.answers})
     : currency = Currency.parse(_prefs.getString('currency')),
       appearance = ValueNotifier(
         ThemeMode.values.asNameMap()[_prefs.getString('appearance')] ??
@@ -24,6 +25,9 @@ class AppStore extends ChangeNotifier {
 
   /// Called after the list changes, to reschedule reminders.
   final void Function(List<Subscription> items)? onChanged;
+
+  /// Where answers given on notifications wait.
+  final Future<(List<Answer>, Future<void> Function())> Function()? answers;
 
   Currency currency;
 
@@ -98,9 +102,60 @@ class AppStore extends ChangeNotifier {
       }
     }
     _ready = true;
+    await _takeAnswers();
     _changed();
     // Saved items show at once; the network catches up behind them.
     unawaited(sync());
+  }
+
+  /// Brings in what was answered on notifications while the app was closed.
+  Future<void> catchUp() async {
+    if (_ready && await _takeAnswers()) _changed();
+  }
+
+  Future<bool> _takeAnswers() async {
+    try {
+      final waiting = await answers?.call();
+      if (waiting == null || waiting.$1.isEmpty) return false;
+      for (final a in waiting.$1) {
+        final s = _find(a.sub);
+        if (s == null || s.cancelled) continue;
+        final next = s
+            .decided(a.decision, a.on, a.again)
+            .editedOn(_editTime(s.id));
+        _items = [
+          for (final x in _items)
+            if (x.id == a.sub) next else x,
+        ];
+        if (_userId != null) _dirty.add(a.sub);
+      }
+      await _write();
+      await waiting.$2();
+      return true;
+    } catch (e) {
+      debugPrint('Could not bring in answers: $e');
+      return false;
+    }
+  }
+
+  /// Records an answer about the payment on [on], to ask [again] another day.
+  Future<void> decide(
+    String id,
+    Decision d, [
+    DateTime? on,
+    DateTime? again,
+  ]) async {
+    final s = _find(id);
+    if (s != null) await save(s.decided(d, on, again));
+  }
+
+  Subscription? find(String id) => _find(id);
+
+  /// Whether this is the first look at the app on [day].
+  bool firstLook(DateTime day) {
+    if (_prefs.getString('last_look') == isoDate(day)) return false;
+    unawaited(_prefs.setString('last_look', isoDate(day)));
+    return true;
   }
 
   Future<void> save(Subscription s) => _save(s.editedOn(_editTime(s.id)));

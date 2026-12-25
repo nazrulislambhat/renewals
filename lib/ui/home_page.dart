@@ -6,11 +6,9 @@ import '../core/dates.dart';
 import '../data/store.dart';
 import '../services/reminders.dart';
 import 'badge.dart' show LogoTile, PulseBus;
-import 'brand_mark.dart';
 import 'fit_width.dart';
 import 'flip_calendar.dart';
 import 'items_page.dart' show PageTitle;
-import 'line_icon.dart';
 import 'renewal_row.dart';
 import 'rolling_text.dart';
 import 'top_nav.dart';
@@ -273,7 +271,6 @@ class _HomePageState extends State<HomePage> {
               icon: const Icon(Icons.cloud_off_outlined),
               onPressed: store.sync,
             ),
-          if (!isWide(context)) AddButton(onPressed: _edit),
         ],
       ),
     );
@@ -282,10 +279,6 @@ class _HomePageState extends State<HomePage> {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!wide) ...[
-          top(const BrandName(size: 19)),
-          const SizedBox(height: 4),
-        ],
         Semantics(
           liveRegion: true,
           child: Column(

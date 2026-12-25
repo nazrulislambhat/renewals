@@ -8,6 +8,7 @@ import '../data/store.dart';
 import '../services/reminder_style.dart';
 import '../services/reminders.dart';
 import '../services/updater.dart';
+import 'days/parts.dart';
 import 'items_page.dart';
 import 'links.dart';
 import 'setting_row.dart';
@@ -119,22 +120,27 @@ class SettingsPage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final list = ListenableBuilder(
+      listenable: Listenable.merge([
+        store,
+        session,
+        reminders,
+        store.appearance,
+        ?updater,
+      ]),
+      builder: (context, _) => _list(context),
+    );
+    return isWide(context) ? _wide(context, list) : DaysFrame(body: list);
+  }
+
+  Widget _wide(BuildContext context, Widget list) => Scaffold(
     body: SafeArea(
       bottom: false,
       child: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: columnWidth(context)),
-          child: ListenableBuilder(
-            listenable: Listenable.merge([
-              store,
-              session,
-              reminders,
-              store.appearance,
-              ?updater,
-            ]),
-            builder: (context, _) => _list(context),
-          ),
+          child: list,
         ),
       ),
     ),
@@ -180,10 +186,15 @@ class SettingsPage extends StatelessWidget {
     final c = context.colors;
     final user = session.user;
     return ListView(
-      padding: EdgeInsets.fromLTRB(20, isWide(context) ? 14 : 0, 20, 24),
+      padding: isWide(context)
+          ? const EdgeInsets.fromLTRB(20, 14, 20, 24)
+          : const EdgeInsets.fromLTRB(24, 10, 24, 24),
       children: [
-        const PageTitle('Settings'),
-        const SizedBox(height: 6),
+        if (isWide(context))
+          const PageTitle('Settings')
+        else
+          const BigTitle('Settings'),
+        SizedBox(height: isWide(context) ? 6 : 14),
         if (user != null)
           SettingRow(
             title: user.email ?? 'Signed in',

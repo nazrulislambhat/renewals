@@ -28,6 +28,7 @@ class MainActivity : FlutterActivity() {
                         "stop" -> { stop(); result.success(null) }
                         "filesDir" -> result.success(filesDir.path)
                         "install" -> { install(call.arguments as String); result.success(true) }
+                        "share" -> { share(call.arguments as String); result.success(true) }
                         "openSettings" -> { openSettings(); result.success(null) }
                         else -> result.notImplemented()
                     }
@@ -74,6 +75,11 @@ class MainActivity : FlutterActivity() {
                 .setDataAndType(apk, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
         )
+    }
+
+    private fun share(text: String) {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        startActivity(Intent.createChooser(send, null))
     }
 
     private fun openSettings() {

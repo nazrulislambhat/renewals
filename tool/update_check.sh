@@ -12,7 +12,7 @@ adb shell pm grant $APP android.permission.POST_NOTIFICATIONS
 adb logcat -c
 adb shell am start -W -n $APP/.MainActivity
 sleep 20
-press TickPocket # Clears anything covering the app.
+press "days until" # Clears anything covering the app.
 sleep 2; shot update-1-banner
 echo "before: $(version)" > $OUT/update.txt
 press Update; sleep 3; shot update-2-sheet

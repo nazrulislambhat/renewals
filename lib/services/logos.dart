@@ -12,17 +12,20 @@ import 'package:http/http.dart' as http;
 import '../core/billing.dart';
 import '../core/brands.dart';
 import '../core/logo_fit.dart';
+import '../core/things.dart';
 
 /// What a subscription's `logo` field can hold.
 ///
 /// ''            automatic, from the name
 /// 'none'        always the letter tile
 /// 'brand:slug'  picked from the catalogue
+/// 'icon:name'   an everyday icon, see core/things.dart
 /// 'img:base64'  a fitted PNG, uploaded or from a website
 abstract final class LogoRef {
   static const auto = '';
   static const none = 'none';
   static String brand(Brand b) => 'brand:${b.slug}';
+  static String icon(String name) => 'icon:$name';
   static String image(Uint8List png) => 'img:${base64Encode(png)}';
 
   /// Matches the limit in the database.
@@ -43,6 +46,9 @@ class Logos {
   Future<void> load() async {
     index = BrandIndex.parse(
       await rootBundle.loadString('assets/logos/brands.tsv', cache: false),
+    );
+    Things.instance = Things.parse(
+      await rootBundle.loadString('assets/icons/things.json', cache: false),
     );
   }
 
@@ -220,6 +226,8 @@ class Logos {
       if (s.logo != LogoRef.auto) continue;
       final b = index.match(s.name);
       if (b == null || b.kind != BrandKind.web) continue;
+      // It has a clear icon already, which suits the big screen better.
+      if (Things.instance.find(s.name) != null) continue;
       if (!_tried.add('${s.id} ${b.slug}')) continue;
       final logo = await forService(b);
       if (logo != null) await save(s.id, logo);

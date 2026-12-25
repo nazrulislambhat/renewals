@@ -168,10 +168,7 @@ class _ItemsPageState extends State<ItemsPage> {
                 ),
                 children: [
                   Row(
-                    children: [
-                      const Expanded(child: PageTitle('Everything')),
-                      if (!isWide(context)) AddButton(onPressed: _edit),
-                    ],
+                    children: [const Expanded(child: PageTitle('Everything'))],
                   ),
                   if (count == 0) ...[
                     Padding(

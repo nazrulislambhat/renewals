@@ -10,6 +10,7 @@ import 'auth/session.dart';
 import 'core/billing.dart';
 import 'core/config.dart';
 import 'data/store.dart';
+import 'services/answers.dart';
 import 'services/logos.dart';
 import 'services/reminders.dart';
 import 'services/updater.dart';
@@ -32,7 +33,7 @@ Future<void> main() async {
   try {
     await reminders.init();
   } catch (e) {
-    // The calendar is still useful without notifications.
+    // The app is still useful without notifications.
     debugPrint('Notifications unavailable: $e');
   }
   if (Config.hasBackend) {
@@ -44,6 +45,7 @@ Future<void> main() async {
   late final AppStore store;
   store = AppStore(
     prefs,
+    answers: Answers.waiting,
     onChanged: (items) {
       unawaited(reminders.reschedule(items, store.currency));
       unawaited(logos.backfill(items, store.fillLogo));
@@ -112,6 +114,7 @@ class _TickPocketAppState extends State<TickPocketApp> {
     setState(() => _today = dateOnly(DateTime.now()));
     unawaited(widget.updater?.check());
     if (widget.session.stage != Stage.ready) return;
+    await widget.store.catchUp();
     await widget.reminders.refreshStatus();
     await widget.reminders.reschedule(
       widget.store.items,
@@ -133,7 +136,12 @@ class _TickPocketAppState extends State<TickPocketApp> {
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
     builder: (context, child) {
-      if (!isWide(context)) return child!;
+      if (!isWide(context)) {
+        return Theme(
+          data: buildTheme(Theme.of(context).brightness, phone: true),
+          child: child!,
+        );
+      }
       final theme = Theme.of(context);
       return Theme(
         data: theme.copyWith(
