@@ -5,7 +5,11 @@ import 'line_icon.dart';
 import 'theme.dart';
 
 /// Computers and large tablets get the tabs along the top instead.
-bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 900;
+bool isWide(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  // A phone on its side is wide too, but far too short for the calendar.
+  return size.width >= 900 && size.height >= 480;
+}
 
 /// Wide enough for the wall calendar, the table and two-part windows.
 bool isRoomy(BuildContext context) => MediaQuery.sizeOf(context).width >= 1100;

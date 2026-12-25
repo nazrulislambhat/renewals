@@ -25,8 +25,9 @@ Future<void> openEditor(
     startDate: startDate,
   );
   if (!isWide(context)) {
-    return Navigator.of(context)
-        .push<void>(MaterialPageRoute(builder: (_) => page));
+    return Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => page));
   }
   return showDialog<void>(
     context: context,

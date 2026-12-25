@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tickpocket/auth/session.dart';
 import 'package:tickpocket/core/billing.dart';
 import 'package:tickpocket/core/config.dart';
+import 'package:tickpocket/core/things.dart';
 import 'package:tickpocket/data/store.dart';
 import 'package:tickpocket/services/reminder_style.dart';
 import 'package:tickpocket/services/reminders.dart';
@@ -39,6 +40,12 @@ class _Phone extends Reminders {
 void main() {
   final today = dateOnly(DateTime.now());
 
+  setUpAll(() {
+    Things.instance = Things.parse(
+      File('assets/icons/things.json').readAsStringSync(),
+    );
+  });
+
   Future<(AppStore, _Phone)> open(
     WidgetTester t, {
     List<Subscription> items = const [],
@@ -48,6 +55,7 @@ void main() {
     bool broken = false,
     Updater? updater,
     bool offer = false,
+    bool still = false,
   }) async {
     t.view
       ..devicePixelRatio = 1
@@ -62,11 +70,15 @@ void main() {
     final phone = _Phone(allowed: allowed, broken: broken);
     await t.pumpWidget(
       MaterialApp(
-        theme: buildTheme(Brightness.light),
+        theme: buildTheme(
+          Brightness.light,
+          phone: size.width < 900 || size.height < 480,
+        ),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(text)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(text),
+            disableAnimations: still,
+          ),
           child: child!,
         ),
         home: AppShell(
@@ -90,38 +102,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('add an item with preset and custom reminders', (t) async {
-    final (store, phone) = await open(t);
-    await tapText(t, 'Add a renewal');
-    await t.enterText(find.widgetWithText(TextFormField, 'Name'), 'Rent');
-    await t.enterText(
-      find.widgetWithText(TextFormField, 'Price (optional)'),
-      '18000',
-    );
-    await tapText(t, 'Yearly');
-    await t.scrollUntilVisible(
-      find.text('Custom'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tapText(t, '1 week before');
-    await tapText(t, 'Custom');
-    await t.enterText(find.widgetWithText(TextField, 'How many'), '5');
-    await tapText(t, 'Add');
-    expect(find.text('5 days before'), findsOneWidget);
-    await tapText(t, 'Save');
-
-    final s = store.items.single;
-    expect(s.name, 'Rent');
-    expect(s.amountMinor, 1800000);
-    expect(s.cycle, BillingCycle.yearly);
-    expect(s.reminders, [10080, 7200, 1440]);
-    expect(phone.asked, 1, reason: 'permission is asked for once');
-    expect(planReminders([s], DateTime.now()), isNotEmpty);
-    expect(find.textContaining('Next reminder'), findsOneWidget);
-    expect(find.text('Rent'), findsWidgets);
-    expect(t.takeException(), isNull);
-  });
+  const computer = Size(1000, 700);
 
   group('adding several at once', () {
     Subscription item(String name) => Subscription(
@@ -134,10 +115,7 @@ void main() {
     );
 
     for (final (size, text) in const [
-      (Size(411, 891), 1.0),
-      (Size(320, 568), 1.3),
-      (Size(411, 891), 2.0),
-      (Size(1000, 700), 1.0),
+      (computer, 1.0),
       (Size(1440, 900), 1.0),
       (Size(1280, 640), 1.3),
     ]) {
@@ -189,7 +167,7 @@ void main() {
     }
 
     testWidgets('not now closes it, and it can be opened again', (t) async {
-      final (store, _) = await open(t, offer: true);
+      final (store, _) = await open(t, offer: true, size: computer);
       await tapText(t, 'Not now');
       expect(find.text('What do you pay for?'), findsNothing);
       await tapText(t, 'Everything');
@@ -205,19 +183,12 @@ void main() {
       final (store, _) = await open(
         t,
         offer: true,
+        size: computer,
         items: [item('One'), item('Two'), item('Three')],
       );
       expect(find.text('What do you pay for?'), findsNothing);
       expect(store.offeredSeveral, isFalse);
     });
-  });
-
-  testWidgets('an item is saved even if Android gives no answer', (t) async {
-    final (store, _) = await open(t, broken: true);
-    await tapText(t, 'Add a renewal');
-    await t.enterText(find.widgetWithText(TextFormField, 'Name'), 'Gym');
-    await tapText(t, 'Save');
-    expect(store.items.single.name, 'Gym');
   });
 
   testWidgets('tabs, search, sorting and appearance', (t) async {
@@ -233,6 +204,7 @@ void main() {
     final (store, _) = await open(
       t,
       allowed: true,
+      size: computer,
       items: [
         item('Domain', 109900, 200, BillingCycle.yearly),
         item('Music', 11900, 3, BillingCycle.monthly),
@@ -307,11 +279,12 @@ void main() {
         ),
       ],
     );
-    await tapText(t, 'Settings');
+    await t.tap(find.byTooltip('Settings'));
+    await t.pumpAndSettle();
     await tapText(t, 'Hide prices');
     expect(phone.style.hidePrices, isTrue);
     await tapText(t, 'Sound and lock screen');
-    expect(find.text('Music renews in 2 days'), findsOneWidget);
+    expect(find.text('2 days until Music charges you'), findsOneWidget);
     expect(find.textContaining('₹119'), findsNothing);
     await tapText(t, 'Glass');
     expect(phone.style.tone, Tone.glass);
@@ -320,7 +293,7 @@ void main() {
     expect(phone.style.channel, isNot(loud));
     await tapText(t, 'Show on the lock screen');
     expect(phone.style.lockScreen, isFalse);
-    await t.pageBack();
+    await t.tap(find.byTooltip('Back').last);
     await t.pumpAndSettle();
     expect(find.text('Glass'), findsOneWidget);
     await tapText(t, 'Notifications');
@@ -472,10 +445,6 @@ void main() {
   });
 
   for (final (size, text) in const [
-    (Size(320, 568), 1.0),
-    (Size(360, 640), 1.3),
-    (Size(411, 891), 2.0),
-    (Size(800, 1280), 1.0),
     (Size(1024, 640), 1.3),
     (Size(1440, 900), 1.0),
     (Size(1120, 620), 1.3),
@@ -521,7 +490,7 @@ void main() {
       await t.tap(find.byTooltip('Next month'));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
-      await t.tap(find.byTooltip('Add a renewal').first);
+      await t.tap(find.text('Add').first);
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
     });

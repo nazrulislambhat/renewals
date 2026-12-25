@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.13.0",
+    "added": [
+      "A completely new look: one payment at a time, with the days left in big numbers",
+      "Keep, Cancel or Paid: answer before each payment, in the app or on the reminder",
+      "The message to send when you cancel, and how much a year you save",
+      "240 everyday icons, from rent and EMI to school fees, plus company logos",
+      "Small movements throughout, which follow your phone's reduce motion setting"
+    ],
+    "improved": [
+      "Bills you put off stay on screen until they are paid"
+    ],
+    "fixed": [],
+    "removed": [
+      "The calendar on phones. It is still there on computers"
+    ]
+  },
+  {
     "version": "0.12.0",
     "added": [
       "A new layout for computers and large tablets: a wall calendar with names and prices, a table of everything, and details beside it"

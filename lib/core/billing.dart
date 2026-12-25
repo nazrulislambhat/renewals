@@ -4,6 +4,7 @@
 // adding a day can never be thrown off by a daylight-saving change.
 
 import 'dates.dart';
+import 'things.dart';
 
 /// The plain tile for items without a logo. Follows light and dark mode.
 const neutralTile = 0xFFE5E7EB;
@@ -37,6 +38,29 @@ enum BillingCycle {
 /// charge is easy to forget and costs more, so it gets a week's notice too.
 List<int> usualReminders(BillingCycle c) =>
     c == BillingCycle.yearly ? const [10080, 1440] : const [1440];
+
+/// What TickPocket asks before a payment: is it still worth it, or is it paid?
+enum Ask { keep, pay }
+
+/// The answer someone gave. [Subscription.decidedOn] says for which payment, and
+/// [Subscription.askOn] when to ask again.
+enum Decision {
+  none,
+
+  keep,
+  paid,
+
+  /// Not yet; the payment stays open, even past its date.
+  later,
+
+  /// Asked them to cancel, but not confirmed yet.
+  cancelling,
+
+  /// Cancelled, so the payment on decidedOn should never be taken.
+  cancelled;
+
+  static Decision parse(String? name) => values.asNameMap()[name] ?? none;
+}
 
 class YearMonth {
   const YearMonth(this.year, this.month);
@@ -75,6 +99,10 @@ class Subscription {
     this.minuteOfDay = 9 * 60,
     this.note = '',
     this.logo = '',
+    this.askChoice,
+    this.decision = Decision.none,
+    this.decidedOn,
+    this.askOn,
     this.editedAt,
   });
 
@@ -98,6 +126,14 @@ class Subscription {
 
   /// See LogoRef in services/logos.dart. Empty means automatic.
   final String logo;
+
+  /// Null means worked out from the name.
+  final Ask? askChoice;
+  final Decision decision;
+  final DateTime? decidedOn;
+  final DateTime? askOn;
+
+  bool get cancelled => decision == Decision.cancelled;
 
   /// When the person last changed it, on any phone. The newest edit wins.
   final DateTime? editedAt;
@@ -130,8 +166,14 @@ class Subscription {
     }
   }
 
-  /// Renewals between [from] and [to], both inclusive.
+  /// Renewals between [from] and [to], both inclusive. None once cancelled.
   List<DateTime> occurrences(DateTime from, DateTime to) {
+    if (cancelled) {
+      if (decidedOn case final end? when !to.isBefore(end)) {
+        to = end.subtract(const Duration(days: 1));
+      }
+      if (to.isBefore(from)) return [];
+    }
     if (cycle == BillingCycle.once) {
       return anchor.isBefore(from) || anchor.isAfter(to) ? [] : [anchor];
     }
@@ -153,8 +195,45 @@ class Subscription {
   DateTime? nextOnOrAfter(DateTime day) {
     if (cycle == BillingCycle.once) return anchor.isBefore(day) ? null : anchor;
     final start = day.isBefore(anchor) ? anchor : day;
-    return occurrences(start, start.add(const Duration(days: 370))).first;
+    return occurrences(start, start.add(const Duration(days: 370))).firstOrNull;
   }
+
+  /// The next payment that still has to happen. Skips one already paid, and
+  /// stays on one that was put off until the following one comes round.
+  DateTime? nextOpen(DateTime today) {
+    final next = nextOnOrAfter(today);
+    final on = decidedOn;
+    if (on == null) return next;
+    if (decision == Decision.paid && next != null && !next.isAfter(on)) {
+      return nextOnOrAfter(on.add(const Duration(days: 1)));
+    }
+    return decision == Decision.later && on.isBefore(today) && next != today
+        ? on
+        : next;
+  }
+
+  /// Whether someone asked to be left alone about this until later than [day].
+  bool quietOn(DateTime day) =>
+      (decision == Decision.later || decision == Decision.cancelling) &&
+      (askOn?.isAfter(day) ?? false);
+
+  /// What it costs in a year, or once for a one-time payment.
+  int get yearMinor =>
+      amountMinor *
+      switch (cycle) {
+        BillingCycle.once || BillingCycle.yearly => 1,
+        BillingCycle.weekly => 52,
+        BillingCycle.monthly => 12,
+        BillingCycle.quarterly => 4,
+      };
+
+  Subscription decided(Decision d, [DateTime? on, DateTime? again]) =>
+      Subscription.fromJson({
+        ...toJson(),
+        'decision': d.name,
+        'decided_on': on == null ? null : isoDate(on),
+        'ask_on': again == null ? null : isoDate(again),
+      });
 
   Subscription withId(String newId) =>
       Subscription.fromJson({...toJson(), 'id': newId});
@@ -179,6 +258,10 @@ class Subscription {
     'minute_of_day': minuteOfDay,
     'note': note,
     'logo': logo,
+    'ask': askChoice?.name,
+    'decision': decision.name,
+    'decided_on': decidedOn == null ? null : isoDate(decidedOn!),
+    'ask_on': askOn == null ? null : isoDate(askOn!),
     if (editedAt case final at?) 'edited_at': at.toIso8601String(),
   };
 
@@ -195,9 +278,19 @@ class Subscription {
     minuteOfDay: (j['minute_of_day'] as num? ?? 540).toInt(),
     note: j['note'] as String? ?? '',
     logo: j['logo'] as String? ?? '',
+    askChoice: Ask.values.asNameMap()[j['ask']],
+    decision: Decision.parse(j['decision'] as String?),
+    decidedOn: _date(j['decided_on']),
+    askOn: _date(j['ask_on']),
     editedAt: DateTime.tryParse(j['edited_at'] as String? ?? '')?.toUtc(),
   );
 }
+
+DateTime? _date(Object? text) =>
+    switch (DateTime.tryParse(text as String? ?? '')) {
+      final d? => dateOnly(d),
+      null => null,
+    };
 
 class Renewal {
   const Renewal(this.sub, this.date);
@@ -234,13 +327,6 @@ String reminderLabel(int minutes) {
   return unit(minutes, 'minute');
 }
 
-/// How a reminder describes the time left: "in 2 days", "tomorrow", "now".
-String dueIn(int minutes) {
-  if (minutes == 0) return 'now';
-  if (minutes == 1440) return 'tomorrow';
-  return 'in ${reminderLabel(minutes).replaceAll(' before', '')}';
-}
-
 /// "today", "on Monday" or "on 28 December", as read on the day [from].
 String dayPhrase(DateTime date, DateTime from) {
   final days = dateOnly(date).difference(dateOnly(from)).inDays;
@@ -250,32 +336,70 @@ String dayPhrase(DateTime date, DateTime from) {
       : 'on ${date.day} ${monthName(date.month)}';
 }
 
+/// What a reminder is about.
+enum Reminding {
+  /// Keep it, or cancel it?
+  keep,
+
+  /// Have you paid it?
+  pay,
+
+  /// Did they confirm that it's cancelled?
+  confirm,
+
+  /// It was cancelled, so check that nothing was charged.
+  check,
+}
+
 /// What a reminder says: a title and a line under it. [price] is empty when
 /// there is none, or when prices are hidden.
 (String, String) reminderText({
   required String name,
-  required bool once,
-  required String due,
+  required Reminding kind,
   required DateTime date,
   required DateTime shownOn,
   required String price,
 }) {
+  final days = dateOnly(date).difference(dateOnly(shownOn)).inDays;
   final day = dayPhrase(date, shownOn);
-  return (
-    '$name ${once ? 'is due' : 'renews'} $due',
-    price.isEmpty
-        ? '${day[0].toUpperCase()}${day.substring(1)}'
-        : '$price $day',
-  );
+  final left = days == 1 ? '1 day until' : '$days days until';
+  final takes = price.isEmpty ? 'charges you' : 'takes $price';
+  switch (kind) {
+    case Reminding.keep:
+      return (
+        days <= 0 ? '$name $takes today' : '$left $name $takes',
+        days <= 0 ? 'Still using it?' : 'It’s $day. Still using it?',
+      );
+    case Reminding.pay:
+      return (
+        days < 0
+            ? 'Have you paid $name?'
+            : days == 0
+            ? '$name is due today'
+            : '$left $name is due',
+        days < 0
+            ? '${price.isEmpty ? 'It' : price} was due $day'
+            : price.isEmpty
+            ? '${day[0].toUpperCase()}${day.substring(1)}'
+            : '$price $day',
+      );
+    case Reminding.confirm:
+      return ('Did $name confirm?', 'You asked to cancel it.');
+    case Reminding.check:
+      return (
+        '$name shouldn’t charge you today',
+        'You cancelled it. Check that nothing was taken.',
+      );
+  }
 }
 
 class PlannedReminder {
-  const PlannedReminder(this.renewal, this.minutesBefore, this.fireAt);
+  const PlannedReminder(this.renewal, this.fireAt, this.kind);
   final Renewal renewal;
-  final int minutesBefore;
 
   /// Wall-clock time in the phone's zone, carried as year/month/day/hour/minute.
   final DateTime fireAt;
+  final Reminding kind;
 }
 
 /// The soonest [limit] reminders after [now]. Android caps an app at 500 pending
@@ -297,14 +421,40 @@ List<PlannedReminder> planReminders(
   final today = dateOnly(now);
   final horizon = today.add(const Duration(days: 400));
   final out = <PlannedReminder>[];
+  void add(Subscription s, DateTime date, DateTime fire, Reminding kind) {
+    if (fire.isAfter(wallNow)) {
+      out.add(PlannedReminder(Renewal(s, date), fire, kind));
+    }
+  }
+
   for (final s in subs) {
+    final time = Duration(minutes: s.minuteOfDay);
+    final on = s.decidedOn;
+    if (s.cancelled) {
+      if (on != null) add(s, on, on.add(time), Reminding.check);
+      continue;
+    }
+    final kind = s.decision == Decision.cancelling
+        ? Reminding.confirm
+        : s.ask == Ask.keep
+        ? Reminding.keep
+        : Reminding.pay;
+    final quiet = s.quietOn(today) ? s.askOn : null;
+    if (quiet != null) {
+      final next = s.nextOpen(quiet);
+      if (next != null) add(s, next, quiet.add(time), kind);
+    }
     for (final date in s.occurrences(today, horizon)) {
-      final at = date.add(Duration(minutes: s.minuteOfDay));
+      // Already answered, so there is nothing to ask.
+      if (s.decision == Decision.keep && date == on) continue;
+      if (s.decision == Decision.paid && on != null && !date.isAfter(on)) {
+        continue;
+      }
       for (final m in s.reminders.toSet()) {
-        final fire = at.subtract(Duration(minutes: m));
-        if (fire.isAfter(wallNow)) {
-          out.add(PlannedReminder(Renewal(s, date), m, fire));
-        }
+        final fire = date.add(time).subtract(Duration(minutes: m));
+        // Nothing before the day they asked for, and one is enough on it.
+        if (quiet != null && !dateOnly(fire).isAfter(quiet)) continue;
+        add(s, date, fire, kind);
       }
     }
   }

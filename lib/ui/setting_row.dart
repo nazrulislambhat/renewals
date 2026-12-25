@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'fit_width.dart';
 import 'line_icon.dart';
+import 'top_nav.dart' show isWide;
 import 'theme.dart';
 
 /// One line in Settings: a name, and what it is set to at the end.
@@ -27,11 +28,18 @@ class SettingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final phone = !isWide(context);
     final end =
         trailing ??
         (value == null
             ? null
-            : Text(value!, style: TextStyle(fontSize: 16, color: c.muted)));
+            : Text(
+                value!,
+                style: TextStyle(
+                  fontSize: phone ? 18 : 16,
+                  color: phone ? c.ink : c.muted,
+                ),
+              ));
     return MergeSemantics(
       child: InkWell(
         onTap: onTap,
@@ -39,7 +47,9 @@ class SettingRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 60),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
+            border: phone
+                ? Border(top: BorderSide(color: c.line, width: 1.5))
+                : Border(bottom: BorderSide(color: c.line)),
           ),
           child: Row(
             children: [
@@ -51,8 +61,10 @@ class SettingRow extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: subtitle == null
+                        fontSize: phone ? 18 : 16,
+                        fontWeight: phone
+                            ? FontWeight.w600
+                            : subtitle == null
                             ? FontWeight.w400
                             : FontWeight.w500,
                         color: danger ? c.red : c.ink,

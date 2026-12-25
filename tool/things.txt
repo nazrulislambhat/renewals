@@ -1,0 +1,255 @@
+# Home
+Rent|house-line|house rent, flat rent, room rent, kiraya, landlord, lease
+Maintenance|buildings|society maintenance, apartment maintenance, society fees, hoa, association
+Paying guest|bed|pg, hostel, hostel fees, dorm
+Property tax|house|house tax, bbmp, municipal tax
+Home repairs|wrench|repair, handyman, fixing
+Plumber|pipe-wrench|plumbing, pipes
+Electrician|plug|wiring
+Carpenter|hammer|carpentry, wood work
+Painter|paint-roller|painting, house paint
+Pest control|bug|termite, cockroach, mosquito
+Water purifier|drop-half|ro service, water filter, filter
+AC service|snowflake|air conditioner, ac amc, cooling
+Appliance care|washing-machine|washing machine, fridge, amc, annual maintenance contract, warranty plan
+Lift maintenance|elevator|elevator, lift
+Security guard|shield-check|guard, watchman, chowkidar, security
+Home security|security-camera|cctv, camera, alarm
+Parking|letter-circle-p|car parking, parking spot
+Garage|garage|garage rent
+Storage unit|warehouse|storage, godown, locker room
+Furniture rental|couch|sofa, furniture, rented furniture
+Gardener|potted-plant|garden, plants, mali
+Generator|engine|power backup, inverter
+Solar panels|solar-panel|solar
+Swimming pool|swimming-pool|pool
+Moving|truck|packers and movers, shifting
+# Bills
+Electricity|lightning|electricity bill, power bill, current bill, bescom, light bill, energy
+Water|drop|water bill, water tanker, bwssb, jal board
+Gas cylinder|gas-can|lpg, cylinder, cooking gas, gas booking
+Piped gas|flame|png, gas bill, pipeline gas
+Broadband|bold:wifi-high|internet, wifi, wi-fi, fibre, fiber, router
+Mobile recharge|device-mobile|phone plan, phone bill, prepaid, recharge, postpaid, sim, mobile bill
+Data pack|bold:cell-signal-high|roaming, esim, mobile data
+Landline|phone|telephone, home phone
+DTH|television|dish, tv recharge, cable tv, cable, set top box, television
+Sewage|pipe|sewer, drainage
+Garbage|trash|waste, rubbish, garbage collection
+Heating|thermometer-hot|heater, boiler, geyser
+Newspaper|newspaper|paper, news
+Bill|receipt|bills, utility, utilities
+Invoice|article|invoices
+# Loans and EMI
+EMI|calendar-check|emis, instalment, installment, monthly instalment
+Home loan|house-simple|housing loan, mortgage, home emi
+Car loan|car|car emi, auto loan, vehicle loan
+Bike loan|motorcycle|bike emi, scooter loan, two wheeler loan
+Personal loan|hand-coins|loan, loans, borrowed money, debt
+Education loan|graduation-cap|student loan, study loan
+Gold loan|coins|gold, jewel loan
+Business loan|briefcase|working capital, msme loan
+Credit card bill|credit-card|credit card, card bill, card payment, card fee
+Phone EMI|device-mobile-camera|mobile emi, phone instalment
+Laptop EMI|laptop|computer emi
+Buy now pay later|clock-countdown|bnpl, pay later
+Chit fund|users-three|chit, committee, kitty
+Money I owe|handshake|udhar, repay, owe, friend
+# Insurance
+Insurance|umbrella|policy, premium, insurance premium
+Life insurance|heart|lic, life cover, endowment
+Term insurance|shield|term plan, term cover
+Health insurance|first-aid-kit|mediclaim, medical insurance, health cover, family floater
+Car insurance|car-profile|vehicle insurance, motor insurance
+Bike insurance|moped|scooter insurance, two wheeler insurance
+Home insurance|house-line|house insurance, property insurance
+Travel insurance|airplane-tilt|trip insurance
+Phone insurance|device-mobile-speaker|mobile insurance, screen protection
+Pet insurance|paw-print|dog insurance, cat insurance
+Accident cover|bandaids|personal accident
+Crop insurance|grains|farm insurance
+# Money and tax
+Savings|piggy-bank|saving, rd, recurring deposit, emergency fund
+SIP|chart-line-up|mutual fund, investment, invest, mutual funds
+Fixed deposit|vault|fd, deposit
+PPF|bank|provident fund, epf, nps, pension, sukanya
+Stocks|trend-up|demat, shares, trading, broker
+Crypto|currency-btc|bitcoin, coin
+Bank charges|bank|bank fee, account fee
+Bank locker|lock-key|locker, safe deposit
+Income tax|percent|tax, advance tax, itr, tds
+GST|file-text|gst return, sales tax
+Accountant|calculator|ca fees, bookkeeping, audit
+Lawyer|gavel|legal, advocate, court
+Fine|warning|penalty, challan, late fee
+Donation|hand-heart|charity, ngo, giving
+Zakat|hands-praying|sadaqah, khairat, tithe
+Gift|gift|birthday, present
+Salary|money|wages, payroll, staff salary
+Alimony|scales|child support
+# People who help
+House help|broom|maid, cleaner, cleaning, bai, kaamwali
+Cook|cooking-pot|chef, cook salary
+Driver|steering-wheel|chauffeur
+Nanny|baby-carriage|babysitter, ayah, baby care
+Elder care|person-arms-spread|caretaker, parents care
+Laundry|t-shirt|dry cleaning, ironing, dhobi, press
+Tailor|needle|stitching, alterations
+Car wash|car-simple|car cleaner, car cleaning
+Tips|coin-vertical|watchman tips, tips
+# Food
+Milk|jar|dairy, milkman, doodh
+Groceries|shopping-cart|grocery, kirana, ration, supermarket
+Vegetables|carrot|veggies, sabzi
+Fruit|orange|fruits, fruit basket
+Meat|fish|chicken, mutton, fish
+Eggs|egg|egg
+Bread|bread|bakery
+Tiffin|bowl-food|dabba, mess, meals, meal plan
+Lunch|fork-knife|food, canteen, restaurant
+Food delivery|hamburger|takeaway, takeout, delivery
+Coffee|coffee|cafe
+Tea|tea-bag|chai
+Drinking water|drop-simple|water can, bisleri, 20 litre
+Snacks|cookie|biscuits
+Pizza|pizza|
+Protein|barbell|whey, supplements
+Wine club|wine|wine
+# Getting around
+Petrol|gas-pump|fuel, diesel, cng, petrol pump
+EV charging|charging-station|ev, electric car
+Car service|car-battery|car servicing, car maintenance
+Bike service|motorcycle|bike servicing, scooter service
+FASTag|road-horizon|toll, highway
+Pollution certificate|wind|puc, emission
+Driving licence|identification-card|licence, license, dl
+Vehicle registration|clipboard-text|rc, registration
+Road tax|traffic-sign|vehicle tax
+Metro card|subway|metro, underground
+Train pass|train|railway, local train, season ticket, train
+Bus pass|bus|bus
+Taxi|taxi|cab, auto, ride
+Bicycle|bicycle|cycle, bike share
+Flights|airplane|flight, plane, air ticket
+Car rental|key|car lease, rented car
+Boat|sailboat|
+# Children and learning
+School fees|student|school, kids school
+School bus|bus|van fees
+College fees|graduation-cap|university, semester fee
+Tuition|chalkboard-teacher|tutor, coaching, classes
+Day care|baby|creche, playschool, nursery, preschool
+Nappies|baby|diapers, baby supplies
+Books|books|textbooks, library
+Exam fees|exam|exam, test
+Online course|monitor-play|course, learning, udemy
+Language class|translate|languages, english class, arabic class
+Quran class|book-open-text|madrasa, religious class
+Music class|piano-keys|piano, guitar class, singing
+Dance class|music-notes|dance
+Art class|palette|drawing, painting class
+Swimming class|person-simple-swim|swimming
+Sports coaching|soccer-ball|football, cricket, sports
+Toys|lego|games for kids
+Pocket money|coin|allowance
+# Health
+Medicine|pill|medicines, tablets, pharmacy
+Doctor|stethoscope|checkup, consultation, clinic
+Hospital|hospital|treatment
+Dentist|tooth|braces, dental
+Eye care|eyeglasses|glasses, contact lenses, spectacles
+Lab test|test-tube|blood test, tests
+Injections|syringe|vaccine, insulin
+Therapy|brain|counselling, counseling
+Gym|barbell|fitness, gym membership, workout
+Yoga|person-simple-tai-chi|pilates, meditation
+Running club|person-simple-run|running
+Sports club|tennis-ball|badminton, tennis, club membership
+Haircut|scissors|salon, barber, hair
+Skin care|hand-soap|cosmetics, beauty, spa
+# Fun
+Films|film-slate|movies, cinema, shows, streaming, ott, video
+TV shows|television-simple|series, tv
+Music|music-note|songs, music app
+Podcasts|microphone|podcast
+Audiobooks|headphones|audio books
+Games|game-controller|gaming, game pass
+Magazine|book-open|magazines, comics
+Reading|book|ebooks, kindle
+Cricket|cricket|ipl
+Football|soccer-ball|football club
+Tickets|ticket|events, concert
+Photography|camera|camera
+Dating|heart-straight|dating app
+Hobby|puzzle-piece|hobbies, craft
+Club|users|membership, association fee
+Lottery|clover|
+# Apps and work
+Cloud storage|cloud|photo storage, backup, storage plan, drive
+Photos|image|photo, album
+Email|envelope-simple|mail, mailbox
+Domain name|globe|domain, website name
+Web hosting|hard-drives|hosting, server, vps
+Website|browser|site, website builder
+App|squares-four|apps, application, software
+AI assistant|sparkle|ai, chatbot, ai tool
+Code tools|code|developer tools, coding, repository
+Design tool|pen-nib|design, fonts, stock photos
+Office apps|file-doc|documents, spreadsheets
+Notes|notebook|notes app
+Calendar app|calendar|scheduling
+Password manager|password|passwords
+VPN|lock|privacy
+Antivirus|shield-warning|virus, security software
+Video calls|video-camera|meetings, video call
+Team chat|chats|chat
+Newsletter|envelope-open|newsletters
+Advertising|megaphone|ads, marketing
+Online shop|storefront|shop, store, ecommerce
+Payment gateway|contactless-payment|payments, pos machine
+Office rent|building-office|office, shop rent
+Coworking|desk|desk, workspace
+Printer|printer|ink, toner
+Courier|package|delivery, shipping, parcel
+Virtual number|phone-call|call plan
+Trademark|trademark|brand, patent
+Business licence|certificate|trade licence, permit, fssai, shop licence
+Developer account|terminal-window|play console, app store fee
+SSL certificate|lock-simple|ssl
+Data|database|database, api
+# Shopping and memberships
+Shopping membership|shopping-bag|prime, member, delivery pass
+Warranty|seal-check|guarantee, extended warranty
+Clothes|dress|clothing, fashion
+Shoes|sneaker|footwear
+Flowers|flower|bouquet
+Subscription box|gift|box
+Library|bookmark|library card
+Loyalty card|cards|points
+Lounge|armchair|lounge access
+# Pets
+Pet food|bone|dog food, cat food
+Dog|dog|puppy
+Cat|cat|kitten
+Vet|first-aid|pet doctor
+Pet grooming|scissors|dog grooming
+Fish tank|fish-simple|aquarium
+Horse|horse|stable
+Bird|bird|parrot
+# Faith and family
+Mosque|mosque|masjid, imam
+Temple|flower-lotus|mandir, puja, pooja
+Church|church|offering
+Gurdwara|flag-pennant|langar, prayer
+Synagogue|synagogue|
+Wedding|flower-tulip|marriage, anniversary
+Parents|users-four|mother, father, family, send home
+Festival|confetti|eid, diwali, christmas, party
+Trip|suitcase-rolling|holiday, vacation, travel, tour
+Hotel|bed|stay, resort
+Visa|identification-badge|passport, immigration
+Passport|book-bookmark|passport renewal
+Documents|folder|papers, certificate
+Farm|farm|land, field
+Tractor|tractor|farm equipment
+Other|tag|anything, something else, misc

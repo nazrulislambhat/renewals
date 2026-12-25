@@ -11,12 +11,19 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../core/billing.dart';
 import '../core/money.dart';
+import '../core/things.dart';
 import '../ui/badge.dart' show drawLogo;
+import 'answers.dart';
 import 'phone.dart';
 import 'reminder_style.dart';
 
+const _keep = 'keep';
+const _cancel = 'cancel';
+const _paid = 'paid';
 const _tomorrow = 'tomorrow';
-const _snoozedKey = 'snoozed_reminders';
+
+/// A reminder that was tapped, or whose Cancel was pressed.
+typedef Opened = ({String sub, bool cancel});
 
 /// Schedules reminders with Android itself, so they arrive offline, with the
 /// app closed, and after a restart.
@@ -36,6 +43,15 @@ class Reminders extends ChangeNotifier {
   bool exact = true;
   ReminderStyle style;
 
+  /// The reminder that opened the app, until a screen takes it.
+  final opened = ValueNotifier<Opened?>(null);
+
+  void _open(NotificationResponse r) {
+    final j = _payload(r);
+    if (j == null) return;
+    opened.value = (sub: j['sub'] as String, cancel: r.actionId == _cancel);
+  }
+
   /// Reminders will really arrive.
   bool get active => allowed && style.on;
 
@@ -50,8 +66,13 @@ class Reminders extends ChangeNotifier {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('ic_stat_renewal'),
       ),
-      onDidReceiveBackgroundNotificationResponse: remindTomorrow,
+      onDidReceiveNotificationResponse: _open,
+      onDidReceiveBackgroundNotificationResponse: answerReminder,
     );
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      if (launch?.notificationResponse case final r?) _open(r);
+    }
     await refreshStatus();
     await _tidyChannels();
   }
@@ -67,6 +88,18 @@ class Reminders extends ChangeNotifier {
     await _android?.requestNotificationsPermission();
     await refreshStatus();
     return allowed;
+  }
+
+  /// Asks to notify, if it is needed. Call it when something with a reminder has
+  /// just been added, so the reason is obvious.
+  Future<void> askIfNeeded() async {
+    try {
+      await refreshStatus();
+      if (!allowed && style.on) await askPermission();
+    } catch (e) {
+      // Never lose an item because the question couldn't be asked.
+      debugPrint('Could not check notifications: $e');
+    }
   }
 
   /// Opens the system screen for "Alarms & reminders".
@@ -119,14 +152,11 @@ class Reminders extends ChangeNotifier {
   Future<void> test({Duration wait = Duration.zero}) async {
     final now = DateTime.now();
     final (items, currency) = _last ?? (const <Subscription>[], Currency.inr);
-    final next = planReminders(items, now, limit: 1).firstOrNull;
-    final sub = next?.renewal.sub;
-    final date = dateOnly(now).add(const Duration(days: 2));
+    final sub = planReminders(items, now, limit: 1).firstOrNull?.renewal.sub;
     final (title, body) = reminderText(
       name: sub?.name ?? 'Netflix',
-      once: sub?.cycle == BillingCycle.once,
-      due: dueIn(2880),
-      date: date,
+      kind: sub?.ask == Ask.pay ? Reminding.pay : Reminding.keep,
+      date: dateOnly(now).add(const Duration(days: 2)),
       shownOn: now,
       price: _price(sub?.amountMinor ?? 64900, currency),
     );
@@ -160,22 +190,18 @@ class Reminders extends ChangeNotifier {
     await _plugin.cancelAllPendingNotifications();
     if (!style.on) return;
     final logos = <String, String?>{};
-    Future<String?> logoOf(Subscription s) async =>
-        logos[s.id] ??= await _logoFile(s.name, s);
-
     var id = 1;
     for (final p in planReminders(items, DateTime.now())) {
       final s = p.renewal.sub;
       final price = _price(s.amountMinor, currency);
       final (title, body) = reminderText(
         name: s.name,
-        once: s.cycle == BillingCycle.once,
-        due: dueIn(p.minutesBefore),
+        kind: p.kind,
         date: p.renewal.date,
         shownOn: p.fireAt,
         price: price,
       );
-      final logo = await logoOf(s);
+      final logo = logos[s.id] ??= await _logoFile(s.name, s);
       await _schedule(
         _plugin,
         id: id++,
@@ -183,58 +209,19 @@ class Reminders extends ChangeNotifier {
         body: body,
         at: p.fireAt,
         exact: canBeExact,
-        details: _details(
-          style,
-          logo: logo,
-          // Tomorrow has to come before the renewal does.
-          canWait: p.minutesBefore >= 1440,
-        ),
+        details: _details(style, logo: logo, kind: p.kind),
         payload: jsonEncode({
           'sub': s.id,
           'name': s.name,
-          'once': s.cycle == BillingCycle.once,
+          'kind': p.kind.name,
           'price': price,
           'date': isoDate(p.renewal.date),
-          'minute': p.fireAt.hour * 60 + p.fireAt.minute,
+          'minute': s.minuteOfDay,
           'logo': logo,
         }),
       );
     }
-    await _scheduleSnoozed(items, currency, canBeExact, logoOf);
     await _dropOldLogos(items);
-  }
-
-  /// Puts back the ones someone asked to see again, which were just cancelled
-  /// with the rest. Dropped if the item is gone or its date has moved.
-  Future<void> _scheduleSnoozed(
-    List<Subscription> items,
-    Currency currency,
-    bool exact,
-    Future<String?> Function(Subscription) logoOf,
-  ) async {
-    final saved = SharedPreferencesAsync();
-    final waiting = await saved.getStringList(_snoozedKey) ?? const <String>[];
-    if (waiting.isEmpty) return;
-    final keep = <String>[];
-    for (final raw in waiting) {
-      final z = _Snoozed.parse(raw);
-      final s = items.where((x) => x.id == z?.sub).firstOrNull;
-      if (z == null || s == null || !z.at.isAfter(_wallNow())) continue;
-      if (s.nextOnOrAfter(z.date) != z.date) continue;
-      keep.add(raw);
-      await z.schedule(
-        _plugin,
-        style,
-        name: s.name,
-        once: s.cycle == BillingCycle.once,
-        price: _price(s.amountMinor, currency),
-        logo: await logoOf(s),
-        exact: exact,
-      );
-    }
-    if (keep.length != waiting.length) {
-      await saved.setStringList(_snoozedKey, keep);
-    }
   }
 
   String? _logoDir;
@@ -308,7 +295,7 @@ AndroidNotificationChannel _channelOf(ReminderStyle s) =>
 NotificationDetails _details(
   ReminderStyle s, {
   String? logo,
-  bool canWait = false,
+  Reminding? kind,
   String? note,
 }) {
   final channel = _channelOf(s);
@@ -329,10 +316,22 @@ NotificationDetails _details(
       visibility: s.lockScreen
           ? NotificationVisibility.public
           : NotificationVisibility.secret,
-      actions: [
-        if (canWait)
-          const AndroidNotificationAction(_tomorrow, 'Remind me tomorrow'),
-      ],
+      actions: switch (kind) {
+        Reminding.keep => const [
+          // Cancelling takes a message to send, so that one opens the app.
+          AndroidNotificationAction(
+            _cancel,
+            'Cancel',
+            showsUserInterface: true,
+          ),
+          AndroidNotificationAction(_keep, 'Keep'),
+        ],
+        Reminding.pay => const [
+          AndroidNotificationAction(_tomorrow, 'Remind me tomorrow'),
+          AndroidNotificationAction(_paid, 'Paid'),
+        ],
+        _ => null,
+      },
     ),
   );
 }
@@ -364,108 +363,78 @@ Future<void> _schedule(
       : AndroidScheduleMode.inexactAllowWhileIdle,
 );
 
-/// A reminder someone asked to see again the next day.
-class _Snoozed {
-  const _Snoozed(this.sub, this.date, this.at);
-  final String sub;
-  final DateTime date;
-  final DateTime at;
-
-  static _Snoozed? parse(String raw) {
-    try {
-      final j = jsonDecode(raw) as Map<String, dynamic>;
-      return _Snoozed(
-        j['sub'] as String,
-        dateOnly(DateTime.parse(j['date'] as String)),
-        DateTime.parse(j['at'] as String),
-      );
-    } catch (e) {
-      debugPrint('Skipping an unreadable reminder: $e');
-      return null;
-    }
-  }
-
-  String toJson() => jsonEncode({
-    'sub': sub,
-    'date': isoDate(date),
-    'at': at.toIso8601String(),
-  });
-
-  Future<void> schedule(
-    FlutterLocalNotificationsPlugin plugin,
-    ReminderStyle style, {
-    required String name,
-    required bool once,
-    required String price,
-    required String? logo,
-    required bool exact,
-  }) {
-    final days = date.difference(dateOnly(at)).inDays;
-    final (title, body) = reminderText(
-      name: name,
-      once: once,
-      due: days <= 0 ? 'today' : dueIn(days * 1440),
-      date: date,
-      shownOn: at,
-      price: price,
-    );
-    return _schedule(
-      plugin,
-      // Clear of the numbers used for ordinary ones.
-      id: 100000 + int.parse(Reminders._print(sub), radix: 16) % 100000,
-      title: title,
-      body: body,
-      at: at,
-      exact: exact,
-      details: _details(style, logo: logo, canWait: days >= 1),
-      payload: jsonEncode({
-        'sub': sub,
-        'name': name,
-        'once': once,
-        'price': price,
-        'date': isoDate(date),
-        'minute': at.hour * 60 + at.minute,
-        'logo': logo,
-      }),
-    );
+Map<String, dynamic>? _payload(NotificationResponse r) {
+  try {
+    return jsonDecode(r.payload ?? '') as Map<String, dynamic>;
+  } catch (_) {
+    return null; // The test reminder carries nothing.
   }
 }
 
-/// "Remind me tomorrow" on a notification. Android runs this on its own, with
-/// the app closed, so it can only use what the reminder carried.
+/// Keep, Paid and "Remind me tomorrow" on a notification. Android runs this on
+/// its own, with the app closed, so it can only use what the reminder carried.
 @pragma('vm:entry-point')
-Future<void> remindTomorrow(NotificationResponse r) async {
-  final payload = r.payload;
-  if (r.actionId != _tomorrow || payload == null) return;
+Future<void> answerReminder(NotificationResponse r) async {
+  final j = _payload(r);
+  if (j == null) return;
+  final decision = switch (r.actionId) {
+    _keep => Decision.keep,
+    _paid => Decision.paid,
+    _tomorrow => Decision.later,
+    _ => null,
+  };
+  if (decision == null) return;
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
-  final j = jsonDecode(payload) as Map<String, dynamic>;
+  final sub = j['sub'] as String;
+  final date = dateOnly(DateTime.parse(j['date'] as String));
   final now = _wallNow();
-  final z = _Snoozed(
-    j['sub'] as String,
-    dateOnly(DateTime.parse(j['date'] as String)),
-    dateOnly(now).add(Duration(days: 1, minutes: j['minute'] as int)),
+  final tomorrow = dateOnly(now).add(const Duration(days: 1));
+  await Answers.add(
+    Answer(sub, decision, date, decision == Decision.later ? tomorrow : null),
   );
+
+  // The rest is worked out again when the app opens. Until then, make sure the
+  // phone does what was asked.
   final plugin = FlutterLocalNotificationsPlugin();
+  for (final p in await plugin.pendingNotificationRequests()) {
+    final other = _payload(
+      NotificationResponse(
+        notificationResponseType: NotificationResponseType.selectedNotification,
+        payload: p.payload,
+      ),
+    );
+    if (other?['sub'] == sub && other?['date'] == j['date']) {
+      await plugin.cancel(id: p.id);
+    }
+  }
+  if (decision != Decision.later) return;
+  final kind = Reminding.values.byName(j['kind'] as String);
+  final at = tomorrow.add(Duration(minutes: j['minute'] as int));
+  final (title, body) = reminderText(
+    name: j['name'] as String,
+    kind: kind,
+    date: date,
+    shownOn: at,
+    price: j['price'] as String,
+  );
   final android = plugin
       .resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin
       >();
-  await z.schedule(
+  await _schedule(
     plugin,
-    ReminderStyle.read(await SharedPreferences.getInstance()),
-    name: j['name'] as String,
-    once: j['once'] as bool,
-    price: j['price'] as String,
-    logo: j['logo'] as String?,
+    // Clear of the numbers used for ordinary ones.
+    id: 100000 + int.parse(Reminders._print(sub), radix: 16) % 100000,
+    title: title,
+    body: body,
+    at: at,
     exact: await android?.canScheduleExactNotifications() ?? false,
+    details: _details(
+      ReminderStyle.read(await SharedPreferences.getInstance()),
+      logo: j['logo'] as String?,
+      kind: kind,
+    ),
+    payload: r.payload,
   );
-  // Remembered too, because opening the app rebuilds every reminder.
-  final saved = SharedPreferencesAsync();
-  await saved.setStringList(_snoozedKey, [
-    for (final raw
-        in await saved.getStringList(_snoozedKey) ?? const <String>[])
-      if (_Snoozed.parse(raw)?.sub != z.sub) raw,
-    z.toJson(),
-  ]);
 }

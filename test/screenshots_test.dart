@@ -33,31 +33,30 @@ Subscription _item(String name, int price, int day, int color, String logo) =>
       anchor: DateTime.utc(2026, 11, day),
       color: color,
       logo: logo,
-      reminders: const [10080, 2880, 180],
+      reminders: const [2880, 0],
     );
 
-/// Everyday items with letter tiles, for pictures shown in public.
 final _everyday = [
-  _item('House rent', 1800000, 2, neutralTile, 'none'),
-  _item('Broadband', 99900, 6, neutralTile, 'none'),
-  _item('Gym', 150000, 18, neutralTile, 'none'),
-  _item('Electricity', 164000, 21, neutralTile, 'none'),
-  _item('Domain name', 109900, 24, neutralTile, 'none'),
-  _item('Car insurance', 89000, 28, neutralTile, 'none'),
-  _item('Newspaper', 32000, 28, neutralTile, 'none'),
+  _item('Gym', 149900, 20, neutralTile, ''),
+  _item('Electricity', 184000, 23, neutralTile, ''),
+  _item('Rent', 1800000, 24, neutralTile, ''),
+  _item('Films', 64900, 28, neutralTile, ''),
+  _item('Car loan', 1250000, 1, neutralTile, ''),
+  _item('Music', 11900, 4, neutralTile, ''),
+  _item('Health insurance', 1420000, 6, neutralTile, ''),
 ];
 
 final _brands = [
   for (final (n, p, d) in [
-    ('Notion', 96000, 2),
-    ('Google One', 13000, 6),
-    ('Spotify', 11900, 18),
-    ('Figma', 125000, 21),
-    ('Dropbox', 99900, 24),
-    ('Netflix', 64900, 28),
+    ('Netflix', 64900, 20),
+    ('Spotify', 11900, 21),
+    ('Figma', 125000, 22),
+    ('Google One', 13000, 24),
+    ('Amazon Prime', 149900, 26),
     ('Airtel Broadband', 99900, 28),
+    ('Disney+ Hotstar', 29900, 29),
   ])
-    _item(n, p, d, 0xFF111113, ''),
+    _item(n, p, d, neutralTile, ''),
 ];
 
 Future<void> _loadFonts() async {
@@ -112,7 +111,12 @@ void main() {
     return s;
   }
 
-  Future<void> show(WidgetTester t, Widget page, {bool dark = false}) async {
+  Future<void> show(
+    WidgetTester t,
+    Widget page, {
+    bool dark = false,
+    bool settle = true,
+  }) async {
     t.view
       ..physicalSize = const Size(1080, 2340)
       ..devicePixelRatio = 2.625
@@ -124,12 +128,32 @@ void main() {
         key: _shot,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: buildTheme(dark ? Brightness.dark : Brightness.light),
+          theme: buildTheme(
+            dark ? Brightness.dark : Brightness.light,
+            phone: true,
+          ),
           home: page,
         ),
       ),
     );
+    if (!settle) return;
     await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+    await t.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester t, Finder what) async {
+    await t.tap(what);
+    await t.pumpAndSettle();
+  }
+
+  /// Pictures of something moving, at these milliseconds.
+  Future<void> film(WidgetTester t, String name, List<int> at) async {
+    var now = 0;
+    for (final ms in at) {
+      await t.pump(Duration(milliseconds: ms - now));
+      now = ms;
+      await _save(t, '${name}_${'$ms'.padLeft(4, '0')}');
+    }
     await t.pumpAndSettle();
   }
 
@@ -140,44 +164,79 @@ void main() {
     today: _today,
   );
 
-  testWidgets('home', (t) async {
-    await show(t, home(await store(t, _everyday)));
+  testWidgets('opening, paying, keeping and cancelling', (t) async {
+    await show(t, home(await store(t, _everyday)), settle: false);
+    await film(t, 'open', [60, 180, 340, 520, 760, 1100]);
     await _save(t, 'home');
-    await t.tap(find.byTooltip('Next month'));
+    await t.tap(find.text('Keep'));
     await t.pump();
+    await film(t, 'keep', [120, 300, 450, 700, 1000, 1400, 1900]);
+    await tap(t, find.text('Cancel'));
+    await _save(t, 'cancel');
+    await t.tap(find.text('I’ve cancelled it'));
     await t.pump();
-    for (final (i, ms) in [150, 100, 120, 120].indexed) {
-      await t.pump(Duration(milliseconds: ms));
-      await _save(t, 'turn_$i');
-    }
+    await film(t, 'gone', [300, 500, 800]);
+    await _save(t, 'gone');
+    await t.tap(find.text('Done'));
+    await t.pump();
+    await film(t, 'calm', [150, 350, 700]);
+    await _save(t, 'calm');
+    await t.tap(find.textContaining('See all'));
+    await t.pump();
+    await film(t, 'list', [300, 500, 700]);
+    await _save(t, 'all');
+    await tap(t, find.text('Rent'));
+    await _save(t, 'one');
+    await tap(t, find.text('Change the price or date'));
+    await _save(t, 'form');
+    await tap(t, find.text('Change the icon'));
+    await _save(t, 'icons');
+    await t.enterText(find.byType(TextField), 'net');
     await t.pumpAndSettle();
-    await _save(t, 'january');
+    await _save(t, 'icons_found');
   });
 
-  testWidgets('home with logos', (t) async {
+  testWidgets('logos', (t) async {
     await show(t, home(await store(t, _brands)));
     await _save(t, 'logos');
-    await t.tap(find.byTooltip('Next month'));
-    await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Previous month'));
-    await t.pump();
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 330));
-    await _save(t, 'logos_turning_back');
-    await t.pumpAndSettle();
+    await tap(t, find.textContaining('See all'));
+    await _save(t, 'logos_all');
+  });
+
+  testWidgets('a bill', (t) async {
+    await show(
+      t,
+      home(await store(t, [_item('Rent', 1800000, 18, neutralTile, '')])),
+    );
+    await _save(t, 'bill');
   });
 
   testWidgets('dark', (t) async {
     await show(t, home(await store(t, _everyday)), dark: true);
-    await _save(t, 'dark');
+    await tap(t, find.textContaining('See all'));
+    await _save(t, 'dark_all');
+    await tap(t, find.text('Gym'));
+    await _save(t, 'dark_one');
   });
 
-  testWidgets('empty', (t) async {
+  testWidgets('starting out', (t) async {
     await show(t, home(await store(t, [])));
     await _save(t, 'empty');
+    await tap(t, find.text('Add what I pay for'));
+    await tap(t, find.text('Rent'));
+    await tap(t, find.text('Maintenance'));
+    await _save(t, 'pick');
+    await t.enterText(find.byType(TextField), 'loan');
+    await t.pumpAndSettle();
+    await _save(t, 'pick_loan');
+    await tap(t, find.text('Car loan'));
+    await tap(t, find.text('Add 3 prices'));
+    await t.enterText(find.byType(TextField).last, '18000');
+    await t.pumpAndSettle();
+    await _save(t, 'add_form');
   });
 
-  testWidgets('editor', (t) async {
+  testWidgets('more options', (t) async {
     final s = await store(t, _everyday);
     await show(
       t,
@@ -185,67 +244,34 @@ void main() {
         store: s,
         reminders: Reminders(),
         today: _today,
-        existing: _everyday[3],
+        existing: s.items[3],
       ),
     );
     await _save(t, 'editor');
-    await t.drag(find.byType(ListView).first, const Offset(0, -452));
-    await t.pumpAndSettle();
-    await _save(t, 'editor_reminders');
-    await t.drag(find.byType(ListView).first, const Offset(0, 452));
-    await t.pumpAndSettle();
-    await t.tap(find.text('Add a logo'));
-    await t.pumpAndSettle();
+    await tap(
+      t,
+      find.text('Add a logo').evaluate().isEmpty
+          ? find.text('Change logo')
+          : find.text('Add a logo'),
+    );
     await _save(t, 'logo_picker');
   });
 
-  testWidgets('settings', (t) async {
-    final s = await store(t, _everyday);
-    await show(t, home(s));
-    await t.tap(find.text('Settings'));
-    await t.pumpAndSettle();
-    await _save(t, 'settings');
-    await t.tap(find.text('Sound and lock screen'));
-    await t.pumpAndSettle();
-    await _save(t, 'sound');
-    await t.drag(find.byType(ListView).last, const Offset(0, -900));
-    await t.pumpAndSettle();
-    await _save(t, 'sound_more');
-  });
-
-  testWidgets('settings, dark', (t) async {
-    await show(t, home(await store(t, _brands)), dark: true);
-    await t.tap(find.text('Settings'));
-    await t.pumpAndSettle();
-    await _save(t, 'settings_dark');
-    await t.tap(find.text('Sound and lock screen'));
-    await t.pumpAndSettle();
-    await _save(t, 'sound_dark');
-  });
-
-  testWidgets('everything', (t) async {
-    await show(t, home(await store(t, _brands)));
-    await t.tap(find.text('Everything'));
-    await t.pumpAndSettle();
-    await _save(t, 'everything');
-  });
-
-  testWidgets('everything, for the store', (t) async {
-    await show(t, home(await store(t, _everyday)));
-    await t.tap(find.text('Everything'));
-    await t.pumpAndSettle();
-    await _save(t, 'everything_plain');
-  });
-
-  testWidgets('day sheet', (t) async {
-    await show(t, home(await store(t, _brands)));
-    await t.tap(find.bySemanticsLabel(RegExp('^Monday 28 December')));
-    await t.pumpAndSettle();
-    await _save(t, 'day');
-  });
+  for (final dark in [false, true]) {
+    testWidgets('settings, dark: $dark', (t) async {
+      final end = dark ? '_dark' : '';
+      await show(t, home(await store(t, _everyday)), dark: dark);
+      await tap(t, find.byTooltip('Settings'));
+      await _save(t, 'settings$end');
+      await tap(t, find.text('Sound and lock screen'));
+      await _save(t, 'sound$end');
+    });
+  }
 
   testWidgets('sign in', (t) async {
     await show(t, SignInPage(session: AppSession(await store(t, []))));
     await _save(t, 'sign_in');
+    await tap(t, find.text('Use my email'));
+    await _save(t, 'sign_in_email');
   });
 }

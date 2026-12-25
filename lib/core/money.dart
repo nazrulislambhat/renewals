@@ -17,11 +17,11 @@ enum Currency {
     final cents = minor % 100;
     // Whole amounts read better without ".00".
     final rest = cents == 0 ? '' : '.${cents.toString().padLeft(2, '0')}';
-    return '$symbol${_group(whole)}$rest';
+    return '$symbol${group(whole)}$rest';
   }
 
   /// 1,23,456 for rupees; 123,456 for everything else.
-  String _group(String digits) {
+  String group(String digits) {
     if (digits.length <= 3) return digits;
     var head = digits.substring(0, digits.length - 3);
     final tail = digits.substring(digits.length - 3);

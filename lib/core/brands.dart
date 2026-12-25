@@ -161,7 +161,8 @@ String? parseDomain(String text) {
   var t = text.trim().toLowerCase();
   t = t.replaceFirst(RegExp(r'^https?://'), '').split(RegExp('[/?#]')).first;
   t = t.replaceFirst(RegExp(r'^www\.'), '');
-  final ok = RegExp(r'^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$')
-      .hasMatch(t);
+  final ok = RegExp(
+    r'^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$',
+  ).hasMatch(t);
   return ok && t.length <= 253 && !t.endsWith('.local') ? t : null;
 }

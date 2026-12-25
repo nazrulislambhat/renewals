@@ -7,15 +7,15 @@ import '../data/store.dart';
 import '../services/reminders.dart';
 import '../services/updater.dart';
 import 'add_several.dart';
+import 'days/home.dart';
 import 'home_page.dart';
 import 'items_page.dart';
-import 'line_icon.dart';
 import 'settings_page.dart';
 import 'top_nav.dart';
-import 'theme.dart';
 import 'update_sheet.dart';
 
-/// The tabs. Each keeps its place while another is showing.
+/// Phones show one payment at a time. Computers and large tablets show tabs,
+/// each of which keeps its place while another is showing.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
@@ -45,10 +45,17 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _tab = 0;
 
+  bool _wide = false;
+
   @override
-  void initState() {
-    super.initState();
-    if (widget.offerSeveral && !widget.store.offeredSeveral) {
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final wide = isWide(context);
+    if (wide == _wide) return;
+    _wide = wide;
+    widget.store.removeListener(_offer);
+    // On a phone, an empty list is its own invitation.
+    if (wide && widget.offerSeveral && !widget.store.offeredSeveral) {
       widget.store.addListener(_offer);
       WidgetsBinding.instance.addPostFrameCallback((_) => _offer());
     }
@@ -64,7 +71,7 @@ class _AppShellState extends State<AppShell> {
   /// start one.
   void _offer() {
     final store = widget.store;
-    if (!mounted || !store.complete) return;
+    if (!mounted || !_wide || !store.complete) return;
     if (ModalRoute.of(context)?.isCurrent == false) return;
     store.removeListener(_offer);
     if (store.items.length >= 3) return;
@@ -89,19 +96,26 @@ class _AppShellState extends State<AppShell> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    // Back goes to the calendar first, then leaves the app.
-    canPop: _tab == 0,
-    onPopInvokedWithResult: (popped, _) {
-      if (!popped) _show(0);
-    },
-    child: _layout(context),
-  );
+  Widget build(BuildContext context) => !_wide
+      ? DaysHome(
+          store: widget.store,
+          session: widget.session,
+          reminders: widget.reminders,
+          today: widget.today,
+          updater: widget.updater,
+        )
+      : PopScope(
+          // Back goes to the calendar first, then leaves the app.
+          canPop: _tab == 0,
+          onPopInvokedWithResult: (popped, _) {
+            if (!popped) _show(0);
+          },
+          child: _layout(context),
+        );
 
   final _pages = GlobalKey();
 
   Widget _layout(BuildContext context) {
-    final wide = isWide(context);
     // The key keeps every page as it was when the window changes shape.
     final pages = KeyedSubtree(
       key: _pages,
@@ -134,40 +148,16 @@ class _AppShellState extends State<AppShell> {
       final u? => UpdateBanner(updater: u),
       null => null,
     };
-    if (wide) {
-      return Scaffold(
-        body: Column(
-          children: [
-            TopNav(
-              selected: _tab,
-              onSelected: _show,
-              onAdd: () => unawaited(_addSeveral()),
-            ),
-            Expanded(child: pages),
-            ?banner,
-          ],
-        ),
-      );
-    }
     return Scaffold(
-      body: pages,
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
+      body: Column(
         children: [
-          ?banner,
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: context.colors.line)),
-            ),
-            child: NavigationBar(
-              selectedIndex: _tab,
-              onDestinationSelected: _show,
-              destinations: [
-                for (final (icon, label) in tabs)
-                  NavigationDestination(icon: LineIcon(icon), label: label),
-              ],
-            ),
+          TopNav(
+            selected: _tab,
+            onSelected: _show,
+            onAdd: () => unawaited(_addSeveral()),
           ),
+          Expanded(child: pages),
+          ?banner,
         ],
       ),
     );
