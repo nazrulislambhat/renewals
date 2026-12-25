@@ -27,8 +27,8 @@ arrived Figma
 adb shell dumpsys notification --noredact | grep -A45 "NotificationRecord.*$APP" | head -120 > $OUT/notification.txt
 adb shell dumpsys notification --noredact | grep -A12 "AppSettings: $APP" > $OUT/channels.txt
 sleep 2; adb shell input keyevent 224; sleep 3; shot lock
-adb shell input swipe 540 1900 540 500 200; sleep 2
-adb shell input text 1234; adb shell input keyevent 66; sleep 3
+adb shell locksettings clear --old 1234
+adb shell wm dismiss-keyguard; sleep 3
 adb shell cmd statusbar expand-notifications; sleep 3; shot shade
 press_in_shade() { press "$1" || { adb shell input swipe 540 700 540 1300 300; sleep 2; shot shade-open; press "$1"; }; }
 press_in_shade Keep; sleep 8; shot kept

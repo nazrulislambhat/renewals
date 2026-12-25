@@ -284,7 +284,7 @@ void main() {
     await tapText(t, 'Hide prices');
     expect(phone.style.hidePrices, isTrue);
     await tapText(t, 'Sound and lock screen');
-    expect(find.text('2 days until Music charges you'), findsOneWidget);
+    expect(find.text('2 days until Music'), findsOneWidget);
     expect(find.textContaining('₹119'), findsNothing);
     await tapText(t, 'Glass');
     expect(phone.style.tone, Tone.glass);

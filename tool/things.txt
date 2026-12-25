@@ -168,7 +168,7 @@ Sports club|tennis-ball|badminton, tennis, club membership
 Haircut|scissors|salon, barber, hair
 Skin care|hand-soap|cosmetics, beauty, spa
 # Fun
-Films|film-slate|movies, cinema, shows, streaming, ott, video
+Films|film-slate|movies, cinema, shows, streaming, ott, video, hotstar, jiohotstar, disney+, zee5, sonyliv
 TV shows|television-simple|series, tv
 Music|music-note|songs, music app
 Podcasts|microphone|podcast

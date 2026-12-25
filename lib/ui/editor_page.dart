@@ -8,6 +8,7 @@ import '../core/billing.dart';
 import '../core/brands.dart';
 import '../core/dates.dart';
 import '../core/money.dart';
+import '../core/things.dart';
 import '../data/store.dart';
 import '../services/logos.dart';
 import '../services/reminders.dart';
@@ -123,6 +124,9 @@ class _EditorPageState extends State<EditorPage> {
 
   bool get _hasLogo =>
       _shownLogo.startsWith('img:') ||
+      _shownLogo.startsWith('icon:') ||
+      (_shownLogo == LogoRef.auto &&
+          Things.instance.find(_name.text) != null) ||
       Logos.instance.brandFor(_shownLogo, _name.text) != null;
 
   String get _logoStatus {

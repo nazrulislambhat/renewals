@@ -121,18 +121,18 @@ void main() {
       price: price,
     );
     expect(say(Reminding.keep, 19, '₹1,250'), (
-      '2 days until Figma takes ₹1,250',
-      'It’s on Monday. Still using it?',
+      '2 days until Figma',
+      'Takes ₹1,250 on Monday. Still using it?',
     ));
     expect(say(Reminding.keep, 21, ''), (
       'Figma charges you today',
       'Still using it?',
     ));
     expect(say(Reminding.pay, 20, '₹1,250'), (
-      '1 day until Figma is due',
-      '₹1,250 on Monday',
+      '1 day until Figma',
+      '₹1,250 is due on Monday',
     ));
-    expect(say(Reminding.pay, 21, ''), ('Figma is due today', 'Today'));
+    expect(say(Reminding.pay, 21, ''), ('Figma is due today', 'Paid it?'));
     expect(say(Reminding.pay, 22, '₹1,250'), (
       'Have you paid Figma?',
       '₹1,250 was due on 21 December',

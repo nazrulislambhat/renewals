@@ -363,26 +363,24 @@ enum Reminding {
   final days = dateOnly(date).difference(dateOnly(shownOn)).inDays;
   final day = dayPhrase(date, shownOn);
   final left = days == 1 ? '1 day until' : '$days days until';
-  final takes = price.isEmpty ? 'charges you' : 'takes $price';
+  // Short titles: a phone cuts off anything much longer than 25 letters.
   switch (kind) {
     case Reminding.keep:
-      return (
-        days <= 0 ? '$name $takes today' : '$left $name $takes',
-        days <= 0 ? 'Still using it?' : 'It’s $day. Still using it?',
-      );
+      final takes = price.isEmpty ? 'charges you' : 'takes $price';
+      return days <= 0
+          ? ('$name $takes today', 'Still using it?')
+          : (
+              '$left $name',
+              '${takes[0].toUpperCase()}${takes.substring(1)} $day. '
+                  'Still using it?',
+            );
     case Reminding.pay:
-      return (
-        days < 0
-            ? 'Have you paid $name?'
-            : days == 0
-            ? '$name is due today'
-            : '$left $name is due',
-        days < 0
-            ? '${price.isEmpty ? 'It' : price} was due $day'
-            : price.isEmpty
-            ? '${day[0].toUpperCase()}${day.substring(1)}'
-            : '$price $day',
-      );
+      final it = price.isEmpty ? 'It' : price;
+      return days < 0
+          ? ('Have you paid $name?', '$it was due $day')
+          : days == 0
+          ? ('$name is due today', '${price.isEmpty ? '' : '$price. '}Paid it?')
+          : ('$left $name', '$it is due $day');
     case Reminding.confirm:
       return ('Did $name confirm?', 'You asked to cancel it.');
     case Reminding.check:
