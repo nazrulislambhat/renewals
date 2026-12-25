@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tickpocket/auth/session.dart';
@@ -39,10 +40,23 @@ void main() {
   final today = dateOnly(DateTime.now());
   DateTime day(int n) => today.add(Duration(days: n));
 
-  setUpAll(() {
+  setUpAll(() async {
     Things.instance = Things.parse(
       File('assets/icons/things.json').readAsStringSync(),
     );
+    // The real type: tests otherwise use one with every letter square, and
+    // this screen is laid out by how wide its words are.
+    for (final (family, file) in [
+      ('Instrument Sans', 'InstrumentSans'),
+      ('Rupee', 'Rupee'),
+    ]) {
+      final loader = FontLoader(family);
+      for (final weight in [400, 500, 600, 700]) {
+        final bytes = File('assets/fonts/$file-$weight.ttf').readAsBytesSync();
+        loader.addFont(Future.value(ByteData.sublistView(bytes)));
+      }
+      await loader.load();
+    }
   });
 
   Subscription item(

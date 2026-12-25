@@ -417,6 +417,7 @@ class _DaysHomeState extends State<DaysHome> with TickerProviderStateMixin {
         ),
       ),
       Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           if (widget.store.syncFailed)
             IconButton(
