@@ -30,9 +30,14 @@ class WhatsNew {
 
   /// The list that came with this copy of the app.
   static Future<List<WhatsNew>> installed() async =>
-      parse(await rootBundle.loadString('assets/whats_new.json'));
+      parse(await rootBundle.loadString('assets/whats_new.json'), web: kIsWeb);
 
-  static List<WhatsNew> parse(String text) => _all(jsonDecode(text));
+  /// Versions marked "web": true only changed the web app, so phones leave
+  /// them out.
+  static List<WhatsNew> parse(String text, {bool web = true}) => _all([
+    for (final j in jsonDecode(text) as List<dynamic>)
+      if (web || (j as Map<String, dynamic>)['web'] != true) j,
+  ]);
   static List<WhatsNew> _all(Object? list) => [
     for (final j in list! as List<dynamic>)
       WhatsNew.fromJson(j as Map<String, dynamic>),

@@ -10,6 +10,8 @@ import sys
 
 build, apk, url, out = int(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3], pathlib.Path(sys.argv[4])
 notes = json.loads(pathlib.Path("assets/whats_new.json").read_text())
+# People on Android don't need to hear about changes to the web app.
+notes = [n for n in notes if not n.get("web")]
 out.mkdir(parents=True, exist_ok=True)
 (out / "update.json").write_text(
     json.dumps(
