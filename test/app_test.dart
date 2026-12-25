@@ -449,6 +449,14 @@ void main() {
       expect(notes.first.version, Config.version);
       expect(notes.first.sections, isNotEmpty);
     });
+
+    test('phones leave out what only changed the web app', () {
+      const text =
+          '[{"version":"2.0.0","web":true,"added":["A"]},'
+          '{"version":"1.0.0","added":["B"]}]';
+      expect(WhatsNew.parse(text), hasLength(2));
+      expect(WhatsNew.parse(text, web: false).single.version, '1.0.0');
+    });
   });
 
   test('every sound and the version are where they should be', () {

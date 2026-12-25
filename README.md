@@ -112,6 +112,9 @@ You need Android 7 or newer.
 
 Open the app now and then: it schedules the next 200 reminders each time.
 
+Phones get an update only when `assets/whats_new.json` has a new version for
+Android. If a version changes just the web app, add `"web": true` to its entry.
+
 ## Status
 
 In testing, and not on the Play Store yet. Android only for now. Google sign-in

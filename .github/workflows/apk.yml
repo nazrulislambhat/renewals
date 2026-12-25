@@ -15,7 +15,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The web app shares this code. Phones only get a new build when there is a
+  # new version for Android in assets/whats_new.json, or when run by hand.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            release=true
+          else
+            curl -fsSL --retry 5 --retry-all-errors -o published.json \
+              "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/update.json"
+            release=$(python3 tool/needs_release.py < published.json)
+          fi
+          echo "New version for Android: $release"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
   apk:
+    needs: check
+    if: needs.check.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
