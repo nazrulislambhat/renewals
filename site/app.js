@@ -1,1 +1,162 @@
-import{a as it,c as Q,e as nt}from"./js/chunk-LKBMLNM2.js";var V={hero:["2026-12","2027-01","2027-02","2027-03","2027-04","2027-05","2027-06","2027-07","2027-08","2027-09","2027-10","2027-11","2027-12"],flat:{w:1144,h:1222,page:[4.983,7.774,90.035,82.324]}};var ot={shape:1.6,roll:0,sy:0,tiles:1,fill:2.35},rt={...ot,shape:.5},lt=[{...ot,month:0,yaw:.4507,tilt:.0261,far:17.225,ax:-2.6,ay:2.45,az:0,fov:23.5,lx:-13,ly:7.5,lz:6,light:3.1},{...ot,month:1,yaw:-.8462,tilt:-.3206,far:4.573,ax:.15,ay:2.543,az:.907,fov:30,lx:-10,ly:8,lz:7,light:2.8},{...ot,month:1,yaw:-.5404,tilt:.1326,far:15.883,ax:1.9,ay:3.1,az:0,fov:27,sy:-.04,lx:9,ly:10,lz:8,light:2.9}],ct=[{...rt,month:0,yaw:.42,tilt:.04,far:30,ax:.15,ay:2.35,az:0,fov:24,sy:.215,lx:-13,ly:7.5,lz:6,light:3.1},{...rt,month:1,yaw:-.62,tilt:.1,far:11,ax:.5,ay:2.6,az:.9,fov:30,sy:.275,lx:-10,ly:8,lz:7,light:2.8},{...rt,month:1,yaw:-.5,tilt:.1,far:32,ax:.2,ay:2.6,az:0,fov:24,sy:.16,lx:9,ly:10,lz:8,light:2.9}];var f=n=>document.querySelector(n),Y=document.documentElement,at=new Date,xt=matchMedia("(prefers-reduced-motion: reduce)"),J=n=>{let r=new Date(at.getFullYear(),at.getMonth()+n,1);return{m:r.getMonth(),key:`${r.getFullYear()}-${String(r.getMonth()+1).padStart(2,"0")}`}};{let{key:n}=J(0);V.hero.includes(n)&&n!==V.hero[0]&&document.querySelectorAll("#hero source, #hero img").forEach(r=>{let a=r.srcset?"srcset":"src";r[a]=r[a].replaceAll(V.hero[0],n),r.src&&(r.src=r.src.replaceAll(V.hero[0],n))})}{let n=new Date(at.getFullYear(),0,14,9);n-14*864e5<at&&n.setFullYear(n.getFullYear()+1);let r=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long"}),a=[...document.querySelectorAll(".tell button")],C=()=>{let[h,q,P]=a.map(M=>M.getAttribute("aria-pressed")==="true"),D=(M,d)=>{f(M).textContent=d};D("#w0",h?"Tell me":"Not"),D("#w1",q?h?"and":"but":h||!P?"not":"or"),D("#w2",P?h||q?"and":"just":q?"not":"or"),!h&&!q&&!P&&D("#w1","or");let S=a.filter(M=>M.getAttribute("aria-pressed")==="true").map(M=>r.format(new Date(n-M.dataset.h*36e5)));f("#when").textContent=S.length?`Your domain name renews on ${r.format(n)}. You\u2019d hear on ${S.length>1?`${S.slice(0,-1).join(", ")} and ${S.at(-1)}`:S[0]}.`:`Your domain name renews on ${r.format(n)}. It would slip by.`};a.forEach(h=>h.addEventListener("click",()=>{h.setAttribute("aria-pressed",h.getAttribute("aria-pressed")!=="true"),C()})),C()}function wt(){let n=f("#flip"),r=5,a=14,C=1050,h=f("#under"),[q,P,D,S]=V.flat.page,M=`left:${q}%;top:${P}%;width:${D}%;height:${S}%`,d=s=>`/img/cal/page-${J(s).key}.webp`,B=s=>Q.filter(i=>i.month===void 0||i.month===J(s).m).reduce((i,p)=>i+p.price,0);h.style.cssText=M;let c=document.createElement("div");c.className="sheet",c.style.cssText=M,c.hidden=!0;let l=[],y=c;for(let s=0;s<a;s++){let i=document.createElement("div");i.className="strip",i.style.cssText=s?"top:100%;height:100%":`top:0;height:${100/a}%`;let p=document.createElement("i"),b=document.createElement("b");p.append(document.createElement("u")),b.append(document.createElement("u")),s===a-1&&(b.className="end"),i.append(p,b),y.append(i),y=i,l.push([i,p,b])}h.after(c);let K=s=>(s=Math.min(1,Math.max(0,s)),s*s*(3-2*s)),Z=292,u=.34,F=40,T=(s,i)=>Z*K(s*(1+u)-u*(1-i)),O=l.map((s,i)=>Array.from({length:F+1},(p,b)=>{let N=b/F;return{transform:`rotateX(${(T(N,i/(a-1))-(i?T(N,(i-1)/(a-1)):0)).toFixed(3)}deg)`}})),W=l.map((s,i)=>Array.from({length:F+1},(p,b)=>({opacity:(.15*Math.abs(Math.sin(T(b/F,i/(a-1))*Math.PI/180))**1.5).toFixed(3)}))),w=0,H=!1,$=!1,E=()=>{f("#sum").textContent=nt(B(w)),f("#cap").textContent=`due in ${it[J(w).m]}`,f("#prev").disabled=w===0,f("#next").disabled=w===r},X=s=>{let i=new Image;return i.src=d(s),i.decode().catch(()=>{})};async function z(s){let i=w+s;if(H||i<0||i>r)return;H=!0;let p=s>0?w:i;if(await Promise.all([X(w),X(i)]),xt.matches){h.src=d(i),w=i,E(),H=!1;return}c.style.visibility="hidden",c.hidden=!1;let{clientWidth:b,clientHeight:N}=c;l.forEach(([,v],G)=>{v.style.background=`url(${d(p)}) 0 ${-G*N/a}px / ${b}px ${N}px no-repeat`}),await new Promise(v=>requestAnimationFrame(()=>requestAnimationFrame(v)));let j={duration:C,direction:s>0?"normal":"reverse",fill:"both",easing:"linear"},tt=l.flatMap(([v,G,st],A)=>[v.animate(O[A],j),G.firstChild.animate(W[A],j),st.firstChild.animate(W[A],j)]);s>0&&(h.src=d(i)),c.style.visibility="",w=i,setTimeout(E,C*.4),await Promise.all(tt.map(v=>v.finished)),s<0&&(h.src=d(i),await h.decode().catch(()=>{})),c.hidden=!0,tt.forEach(v=>v.cancel()),H=!1,E(),X(Math.min(r,w+1))}h.src=d(0),E(),f("#next").addEventListener("click",()=>{$=!0,z(1)}),f("#prev").addEventListener("click",()=>{$=!0,z(-1)});let R=new IntersectionObserver(([s])=>{s.isIntersecting&&(R.disconnect(),setTimeout(()=>{!$&&!xt.matches&&z(1)},500))},{threshold:.7});R.observe(n);let _=new IntersectionObserver(([s])=>{s.isIntersecting&&(_.disconnect(),X(1))},{rootMargin:"100% 0px"});_.observe(n)}var I=(n,r=0,a=1)=>Math.min(a,Math.max(r,n)),vt=(n,r,a)=>n+(r-n)*a,dt=n=>(n=I(n),n*n*n*(n*(6*n-15)+10));async function Et(){let n=f("#stage"),r=f("#tag"),a=5,C=/[?&]3d/.test(location.search),h=t=>Q.filter(e=>e.month===void 0||e.month===J(t).m).reduce((e,m)=>e+m.price,0),[q,P,D,S,M]=document.querySelectorAll("main > section"),d={},B=!1,c=0,l=0,y=null,K=0,Z=0,u=1,F=0,T=t=>({x:0,v:0,to:0,stiff:t,step(e){let m=this.stiff,o=this.x-this.to,g=(this.v+m*o)*e,x=Math.exp(-m*e);this.v=(this.v-m*g)*x,this.x=this.to+(o+g)*x;let gt=Math.abs(this.x-this.to)<2e-4&&Math.abs(this.v)<.002;return gt&&(this.x=this.to,this.v=0),!gt}}),O=T(13),W=T(13),w=T(7),H=T(7),$=T(7),E=T(7),X=[O,W,w,H,$,E],z=Q.map(()=>0),R=0,_=!1;function s(){if(p())return;c=innerWidth,l=n.clientHeight||innerHeight,B=c/l<.95;let t=e=>e.getBoundingClientRect().top+scrollY;d={day:t(P),tell:t(D),year:t(S),last:t(M)},u=Math.min(devicePixelRatio||1,B?2:1.5,Math.sqrt(32e5/(c*l))),y?.size(c,l,u),b(),A()}let i=(t,e)=>{t.style.opacity=I(e).toFixed(3)},p=()=>!Y.classList.contains("live");function b(){if(p())return;let t=scrollY,e=innerHeight;O.to=dt((t-(d.day-l*.95))/(l*.95)),W.to=I((t-d.year)/Math.max(1,d.last-l-d.year));let m=t>(d.tell+d.year-l)/2?1:0;if(m!==R){R=m;for(let o of X)o.x=o.to,o.v=0}_=t>=d.tell&&t+l<=d.year||t>=d.last,i(q.firstElementChild,1-(t-l*.12)/(l*.32)),i(P.firstElementChild,(t-d.day+l*.28)/(l*.24))}function N(){let t=B?ct:lt,e={};if(R){Object.assign(e,t[2]);let o=W.x*a,g=Math.floor(o);e.month=Math.min(1+a,1+g+dt((o-g-.2)/.8))}else for(let o in t[0])e[o]=vt(t[0][o],t[1][o],O.x);let m=Math.min(1,e.far/16);return e.yaw+=w.x*.1*m,e.spin=$.x,e.tilt=I(e.tilt+H.x*.05*m+E.x,-.34,.9),e}let j="";function tt(t){let e=I(t.month,1,1+a),m=Math.floor(e),o=nt(vt(h(m),h(Math.min(m+1,1+a)),dt(e-m))),g=Math.round(e);j!==o+g&&(j=o+g,f("#sum").textContent=o,f("#cap").textContent=`due in ${it[J(g).m]}`,f("#prev").disabled=g===1,f("#next").disabled=g===1+a)}let v=-1,G=0;function st(t){if(K=0,p())return;let e=t-Z,m=Math.min(.034,e/1e3||.016);Z=t;let o=!1;for(let x of X)o=x.step(m)||o;for(let x=0;x<z.length;x++)z[x]&&(z[x]=Math.max(0,z[x]-m/.55),y?.hop(x,Math.sin(Math.PI*z[x])),o=!0);let g=N();if(tt(g),y&&!_){if(y.draw(g),v>=0){let x=t<G&&y.where(v);x?(r.style.transform=`translate(${I(x[0]*c,r.offsetWidth/2+12,c-r.offsetWidth/2-12).toFixed(1)}px,${(x[1]*l).toFixed(1)}px) translate(-50%,-100%)`,o=!0):(r.classList.remove("on"),v=-1)}o&&e<120&&(F=F*.95+(e>24?.05:0),F>.5&&u>.7&&(u=Math.max(.7,u*.75),F=0,y.size(c,l,u)))}o&&A()}let A=()=>{!K&&!p()&&(K=requestAnimationFrame(st))},k=null,mt=t=>!p()&&!_&&!t.target.closest?.("a,button,.tell,.last,.foot");addEventListener("pointerdown",t=>{if(!y||!mt(t)||t.button)return;let e=y.pick(t.clientX/c,t.clientY/l);e&&(k={x:t.clientX,y:t.clientY,from:$.to,tip:E.to,hit:e,moved:!1},t.pointerType==="mouse"&&t.preventDefault())}),addEventListener("pointermove",t=>{if(k){let e=t.clientX-k.x,m=t.clientY-k.y;if(Math.hypot(e,m)>6&&(k.moved=!0),k.moved){$.stiff=E.stiff=26;let o=!R&&O.x>.5?.5:3.3;$.to=I(k.from-e/Math.min(c,900)*3.4,-o,o),E.to=I(k.tip+m/l*.8,-.06,.4),Y.classList.add("grabbing"),A()}return}t.pointerType!=="mouse"||p()||(w.to=t.clientX/c-.5,H.to=t.clientY/l-.5,_||A(),y&&Y.classList.toggle("can-grab",mt(t)&&!!y.pick(t.clientX/c,t.clientY/l)))},{passive:!0});let ht=t=>{if(!k)return;let{hit:e,moved:m}=k;if(k=null,Y.classList.remove("grabbing"),$.stiff=E.stiff=5,$.to=E.to=0,!m&&t.type==="pointerup"&&e.tile!==void 0){let o=Q[e.tile],g=o.day+(o.day%10===1&&o.day!==11?"st":o.day%10===2&&o.day!==12?"nd":o.day%10===3&&o.day!==13?"rd":"th");z[e.tile]=1,v=e.tile,G=performance.now()+2600,r.textContent=`${o.name}, ${nt(o.price)} on the ${g}`,r.classList.add("on")}A()};addEventListener("pointerup",ht),addEventListener("pointercancel",ht);let ft=t=>{let e=I(Math.round(W.to*a)+t,0,a);scrollTo({top:d.year+(d.last-l-d.year)*Math.min(.999,e/a)+(e?0:1),behavior:"smooth"})};f("#next").addEventListener("click",()=>ft(1)),f("#prev").addEventListener("click",()=>ft(-1)),addEventListener("scroll",()=>{b(),A()},{passive:!0}),addEventListener("resize",()=>{p()||(innerWidth!==c||Math.abs(n.clientHeight-l)>1)&&s()}),s(),document.fonts.ready.then(s);let{build:bt}=await import("./js/scene-WBK4CHG5.js");await Promise.all(["500","600"].map(t=>document.fonts.load(`${t} 40px "Instrument Sans"`)));let L=await bt(n,!0),et=B?ct:lt,ut=t=>{throw Y.dataset.ms=t.toFixed(1),L.gl.dispose(),new Error(`3D takes ${t.toFixed(0)} ms a frame here`)};L.size(c,l,u);let pt=L.time(et[0],3);pt>100&&!C&&ut(pt),await L.warm(1+a),L.size(64,64,1);for(let t of et)L.draw({...t,month:t.month+.5}),L.draw(t),await new Promise(e=>setTimeout(e));L.size(c,l,u);let U=L.time(et[0]);for(let t=0;t<3&&U>9;t++)t&&(u=Math.max(.75,u*.8),L.size(c,l,u)),await new Promise(e=>setTimeout(e,30)),U=Math.min(U,L.time(et[2]));Y.dataset.ms=U.toFixed(1),U>40&&!C&&ut(U),y=L;let yt=u;s(),yt<u&&(u=yt,y.size(c,l,u));for(let t of[O,W])t.x=t.to,t.v=0;y.draw(N()),Y.classList.add("ready"),n.addEventListener("webglcontextlost",()=>location.reload())}Y.classList.contains("live")?Et().catch(n=>{console.info("Still version:",n.message);let r=[...document.querySelectorAll("main > section")].findLast(a=>a.getBoundingClientRect().top<innerHeight/2);document.querySelectorAll(".words").forEach(a=>{a.style.opacity=""}),Y.classList.remove("live"),scrollY>40&&r?.scrollIntoView({behavior:"instant"});for(let a of["#next","#prev"])f(a).replaceWith(f(a).cloneNode(!0));wt()}):wt();
+// The question at the top of the page works like the app: answer it, and the
+// next payment arrives. Without this script the page still reads the same.
+const $ = (id) => document.getElementById(id);
+const items = JSON.parse($("questions").textContent);
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const ask = $("ask"), icon = $("icon"), number = $("number"), pocket = $("pocket"), sheet = $("sheet");
+const question = ask.querySelector(".question"), result = ask.querySelector(".result"), flaps = ask.querySelector(".flaps").children;
+const money = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+const RED = "#C5161D", INK = "#17181C";
+let at = 0, busy = false, turn = 0;
+
+const move = (el, frames, options) => still.matches || !el.animate ? Promise.resolve() : el.animate(frames, options).finished.catch(() => {});
+
+// Turns the number through a few others, like a railway station board. The four
+// layers are: the next top, the old bottom, the old top falling, the next
+// bottom landing.
+async function flip(from, to) {
+  const run = ++turn, n = Math.min(5, Math.abs(to - from));
+  if (still.matches || !n) return void (number.textContent = to);
+  const [nextTop, oldBottom, falling, landing] = flaps, box = number.parentElement;
+  let now = from;
+  box.classList.add("turning");
+  for (let i = 1; i <= n; i++) {
+    const next = Math.round(from + (to - from) * i / n), last = i === n;
+    nextTop.textContent = landing.textContent = next;
+    oldBottom.textContent = falling.textContent = now;
+    landing.style.visibility = "hidden"; falling.style.visibility = "";
+    await falling.animate([{ transform: "rotateX(0)", filter: "brightness(1)" }, { transform: "rotateX(-90deg)", filter: "brightness(.72)" }], { duration: last ? 190 : 85, easing: "ease-in" }).finished;
+    if (run !== turn) return;
+    falling.style.visibility = "hidden"; landing.style.visibility = "";
+    await landing.animate([{ transform: "rotateX(90deg)", filter: "brightness(.72)" }, { transform: "rotateX(0)", filter: "brightness(1)" }], { duration: last ? 340 : 85, easing: last ? "cubic-bezier(.3,1.7,.5,1)" : "ease-out" }).finished;
+    if (run !== turn) return;
+    now = next;
+  }
+  box.classList.remove("turning");
+}
+
+const own = {
+  lift: [[{ translate: "0 0" }, { translate: "0 -9%" }, { translate: "0 0" }, { translate: "0 -9%" }, { translate: "0 0" }], 760],
+  ring: [[{ rotate: "0deg" }, { rotate: "-10deg" }, { rotate: "9deg" }, { rotate: "-7deg" }, { rotate: "4deg" }, { rotate: "0deg" }], 760],
+  beat: [[{ scale: 1 }, { scale: 1.12 }, { scale: 1 }, { scale: 1.12 }, { scale: 1 }], 760],
+  spin: [[{ rotate: "0deg" }, { rotate: "360deg" }], 700],
+  turn: [[{ transform: "perspective(400px) rotateY(0)" }, { transform: "perspective(400px) rotateY(360deg)" }], 700],
+  drip: [[{ scale: "1 1" }, { scale: ".92 1.1" }, { scale: "1.07 .93" }, { scale: "1 1" }], 700],
+  bob: [[{ translate: "0 0", rotate: "0deg" }, { translate: "0 -8%", rotate: "-7deg" }, { translate: "0 0", rotate: "0deg" }, { translate: "0 -8%", rotate: "7deg" }, { translate: "0 0", rotate: "0deg" }], 760],
+  flicker: [[{ opacity: 1 }, { opacity: .2 }, { opacity: 1 }, { opacity: .45 }, { opacity: 1 }], 420],
+  drive: [[{ translate: "0 0" }, { translate: "-14% 0", rotate: "-3deg" }, { translate: "8% 0", rotate: "2deg" }, { translate: "0 0" }], 700],
+  land: [[{ translate: "0 0", scale: "1 1" }, { translate: "0 -14%" }, { translate: "0 0", scale: "1.08 .9" }, { scale: "1 1" }], 620],
+};
+const ownMove = (el, name) => move(el, own[name][0], { duration: own[name][1], easing: "ease-in-out" });
+
+// The icon drops in, the number turns, and the words come up behind it.
+function arrive(from) {
+  const it = items[at];
+  move(icon, [{ transform: "translateY(-120vh)", easing: "cubic-bezier(.5,0,.9,.6)" }, { transform: "translateY(3%) scale(1.06,.92)", offset: .55 }, { transform: "translateY(-3%) scale(.98,1.03)", offset: .78 }, { transform: "none" }], { duration: 620 })
+    .then(() => ownMove(icon, { Gym: "lift", Rent: "land", Music: "bob" }[it.name]));
+  [...$("lines").children].forEach((line, i) => move(line, [{ translate: "0 60%", opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 420, delay: 160 + i * 70, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
+  flip(from, it.days);
+}
+
+function show(from) {
+  const it = items[at], pay = it.ask === "pay";
+  icon.querySelector("path").setAttribute("d", it.path);
+  const lines = $("lines").children;
+  lines[0].textContent = (it.days === 1 ? "day" : "days") + " until ";
+  lines[1].textContent = it.name + (pay ? " is due " : " takes ");
+  lines[2].textContent = money(it.price);
+  number.textContent = it.days;
+  $("why").textContent = pay ? "Paid it already?" : money(it.price * 12) + " a year. Still using it?";
+  $("no").textContent = pay ? "Later" : "Cancel";
+  $("yes").textContent = pay ? "Paid" : "Keep";
+  view("ask");
+  arrive(from);
+}
+
+// The old colour is a sheet that lifts away from the new one.
+function view(name) {
+  const old = ask.dataset.view;
+  if ((old === "ask") !== (name === "ask")) {
+    sheet.style.background = old === "ask" ? RED : INK;
+    move(sheet, [{ transform: "none" }, { transform: "translateY(-101%)" }], { duration: 520, easing: "cubic-bezier(.7,0,.2,1)" });
+  }
+  const typing = ask.contains(document.activeElement) && document.activeElement !== document.body;
+  ask.dataset.view = name;
+  question.hidden = name !== "ask"; result.hidden = name === "ask";
+  if (typing) (name === "ask" ? $("yes") : $("next")).focus({ preventScroll: true });
+}
+
+function draw() {
+  move($("done").querySelector("path"), [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 460, delay: 180, easing: "cubic-bezier(.6,0,.2,1)", fill: "backwards" });
+}
+
+function cancelled() {
+  const it = items[at], total = it.price * 12, saved = $("saved");
+  saved.textContent = money(total); $("stays").textContent = "a year stays in your pocket";
+  $("then").textContent = "You send one message, and we remind you to check.";
+  $("next").textContent = at < items.length - 1 ? "Next: " + items[at + 1].name : "Done";
+  view("gone"); draw();
+  if (still.matches) return;
+  const t0 = performance.now() + 260;
+  (function count(now) {
+    if (ask.dataset.view !== "gone") return;
+    const k = Math.min(1, Math.max(0, (now - t0) / 800));
+    saved.textContent = money(total * (1 - (1 - k) ** 3));
+    if (k < 1) requestAnimationFrame(count);
+  })(performance.now());
+}
+
+function next() {
+  const from = items[at].days;
+  if (at < items.length - 1) { at++; return show(from); }
+  $("saved").textContent = "That’s all it takes."; $("stays").textContent = "";
+  $("then").textContent = "One question before each payment. Then nothing, until the next one.";
+  $("next").textContent = "Start again";
+  view("end"); draw();
+}
+
+async function answer(yes) {
+  if (busy) return;
+  busy = true;
+  const cancel = !yes && items[at].ask === "keep";
+  if (cancel) {
+    await move(icon, [{ transform: "none" }, { transform: "rotate(13deg)", offset: .3, easing: "cubic-bezier(.6,0,1,.6)" }, { transform: "translateY(130vh) rotate(70deg)" }], { duration: 620 });
+  } else if (yes) {
+    const a = icon.getBoundingClientRect(), b = pocket.getBoundingClientRect();
+    const x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2;
+    await move(icon, [{ transform: "none" }, { transform: "translateY(4%) scale(1.05,.94)", offset: .25, easing: "cubic-bezier(.5,0,.8,.5)" }, { transform: `translate(${x}px,${y}px) scale(.05)` }], { duration: 520 });
+    move(pocket, [{ transform: "none" }, { transform: "translateY(4px) scale(1.25,1.15)" }, { transform: "scale(.96)" }, { transform: "none" }], { duration: 340 });
+  }
+  busy = false;
+  cancel ? cancelled() : next();
+}
+
+$("yes").onclick = () => answer(true);
+$("no").onclick = () => answer(false);
+$("next").onclick = () => {
+  if (ask.dataset.view === "end") { at = 0; show(7); } else next();
+};
+
+// A real date in the message: three days from now.
+const day = new Date(); day.setDate(day.getDate() + items[0].days);
+$("date").textContent = day.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+
+// The wall: icons land once when they come into view, and each makes its own
+// small move when pointed at or tapped.
+const wall = $("wall");
+wall.addEventListener("pointerover", (e) => {
+  const li = e.target.closest("li");
+  if (!li || li.contains(e.relatedTarget)) return;
+  const svg = li.firstElementChild;
+  if (!svg.getAnimations().length) ownMove(svg, li.dataset.move);
+});
+if (!still.matches && "IntersectionObserver" in window) {
+  const seen = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    seen.disconnect();
+    [...wall.children].forEach((li, i) => move(li, [{ scale: 0 }, { scale: 1 }], { duration: 380, delay: (i % 12) * 35 + Math.floor(i / 12) * 60, easing: "cubic-bezier(.3,1.5,.5,1)", fill: "backwards" }));
+  }, { threshold: .15 });
+  seen.observe(wall);
+}
+
+if (document.visibilityState === "visible") arrive(items[0].days + 1);

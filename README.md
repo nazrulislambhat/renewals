@@ -147,11 +147,9 @@ starts keeping or sending anything new.
 - `branding/`: logos, icons, wallpapers and store pictures
 - `web/` and `webapp/`: the same app for browsers, built by Vercel for
   app.tickpocket.com.
-- `site/`: the website, as Vercel serves it. `site-src/` holds its code and
-  the 3D calendar its pictures are taken from. After a change there, run
-  `npm install && npm run build` in it. Visitors get the live calendar; devices
-  without 3D get still pictures of it. `npm run pictures` takes the pictures
-  again (needs Playwright); do that before December 2027, the last month they cover.
+- `site/`: the website, as Vercel serves it. `site-src/home.py` writes the
+  homepage and `site-src/pages.py` the policy and help pages. Run both, in that
+  order, after a change to either or to `style.css` or `app.js`.
 - The project URL and publishable key are in `lib/core/config.dart`. Both are
   public by design. Never commit the secret or service-role key.
 - The database lives in `supabase/migrations/`.
