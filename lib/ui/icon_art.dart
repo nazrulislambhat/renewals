@@ -100,8 +100,8 @@ class ArtIcon extends StatelessWidget {
             ),
             child: Image(
               image: image,
-              width: size * (size > 100 ? 0.56 : 0.8),
-              height: size * (size > 100 ? 0.56 : 0.8),
+              width: size * (size > 100 ? 0.56 : 1),
+              height: size * (size > 100 ? 0.56 : 1),
               fit: BoxFit.cover,
               gaplessPlayback: true,
               filterQuality: FilterQuality.medium,

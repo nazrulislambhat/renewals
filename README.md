@@ -22,9 +22,9 @@ insurance, broadband and domain names each renew on their own date, and the
 reminders are scattered across emails, bank messages and apps. You often find
 out when the money has gone, or when a domain has already lapsed.
 
-TickPocket puts them all on one calendar. It shows what is still to pay this
-month and what is coming next, and tells you early enough to pay, cancel or
-change your mind.
+TickPocket shows one payment at a time: how many days are left, what it takes,
+and a question. Keep it or cancel it? Have you paid it? You answer in the app or
+on the reminder, and it moves on to the next one.
 
 It only tracks and reminds. It never connects to your bank or makes payments.
 
@@ -33,44 +33,30 @@ It only tracks and reminds. It never connects to your bank or makes payments.
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/home.png" alt="Home screen with this month's remaining total, a calendar and a list of upcoming payments"><br>
-      What's left to pay this month
+      <img src="docs/screenshots/home.png" alt="The first screen: 3 days until Gym takes ₹1,499, with Cancel and Keep"><br>
+      One payment, with the days left
     </td>
     <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/page-turn.png" alt="A calendar page curling upwards to show the month beneath"><br>
-      Flip to the next month
+      <img src="docs/screenshots/bill.png" alt="Rent is due in 1 day, with Later and Paid"><br>
+      Bills ask if they are paid
     </td>
     <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/next-month.png" alt="January's calendar and the total due that month"><br>
-      Next month's total and dates
-    </td>
-  </tr>
-  <tr>
-    <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/reminders.png" alt="Edit screen with price, repeat and reminder choices"><br>
-      Reminders weeks, days or hours before
-    </td>
-    <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/everything.png" alt="A list of every subscription with its logo, next date and price"><br>
-      Everything in one list
-    </td>
-    <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/logo-picker.png" alt="Logo sheet with upload, website and search options"><br>
-      Upload a logo or search for one
+      <img src="docs/screenshots/gone.png" alt="A tick, and ₹17,988 a year stays in your pocket"><br>
+      What you save when you cancel
     </td>
   </tr>
   <tr>
     <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/dark.png" alt="Home screen in dark mode"><br>
-      Dark mode
+      <img src="docs/screenshots/all.png" alt="A list with the days left on each payment"><br>
+      Everything, soonest first
     </td>
     <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/first-run.png" alt="Empty home screen with an Add a renewal button"><br>
-      First run, no account needed
+      <img src="docs/screenshots/form.png" alt="The form for one payment"><br>
+      A price, a date and a question
     </td>
     <td width="33%" align="center" valign="top">
-      <img src="docs/screenshots/sign-in.png" alt="Sign-in screen with an option to use the app without an account"><br>
-      Optional account for backup
+      <img src="docs/screenshots/icons.png" alt="A grid of icons with search"><br>
+      Icons for everyday things
     </td>
   </tr>
 </table>
@@ -82,16 +68,19 @@ branch.
 
 ## What it does
 
-- **Calendar:** a desk calendar with pages that curl over. Each due date shows
-  the service's logo, which fades once the date has passed.
-- **Totals:** what is left to pay this month, or what is due in any other month.
-- **Everything:** one list of all your items, with search and sorting.
+- **One at a time:** the soonest payment fills the screen, with the days left.
+- **Keep or cancel:** for anything optional. Cancelling gives you the message to
+  send, asks the next day whether they confirmed, shows what you save in a year,
+  and checks on the day that nothing was charged.
+- **Paid or later:** for bills. One you put off stays until it is paid.
+- **Everything:** one list of all your items, soonest first.
+- **On computers:** a wall calendar and a table, for now.
 - **Anything with a date:** one-time, weekly, monthly, every 3 months or yearly.
 - **Reminders:** as many as you like per item, from a week before to the exact
   time, or any custom number of minutes, hours, days or weeks. They are set on
   the phone, so they work offline.
-- **Logos:** over 4,500 built in. For other services, the app can fetch one
-  from a website, or you can upload a picture and it is trimmed and centred.
+- **Icons:** 240 everyday things from rent and EMI to school fees, over 4,500
+  company logos, or a picture of your own.
 - **Works without an account:** sign in only if you want a backup or a second
   phone. Items and currency follow you, changes made offline sync later, and
   the newest edit wins.
@@ -117,8 +106,9 @@ Android. If a version changes just the web app, add `"web": true` to its entry.
 
 ## Status
 
-In testing, and not on the Play Store yet. Android only for now. Google sign-in
-is built but switched off.
+In testing, and not on the Play Store yet. The everyday icons are from
+[Phosphor](https://phosphoricons.com) (MIT licence); run `tool/build_things.py`
+after changing `tool/things.txt`.
 
 ## Privacy
 
