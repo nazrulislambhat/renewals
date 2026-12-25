@@ -118,6 +118,18 @@ void main() {
   }
 
   Future<void> tap(WidgetTester t, String s) async {
+    // Rows below the edge of the screen aren't built until they are near.
+    if (find.text(s).evaluate().isEmpty) {
+      await t.scrollUntilVisible(
+        find.text(s),
+        150,
+        scrollable: find
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+            )
+            .last,
+      );
+    }
     await t.ensureVisible(find.text(s).last);
     await t.pumpAndSettle();
     await t.tap(find.text(s).last);

@@ -159,42 +159,63 @@ class _PickPageState extends State<PickPage> {
           onPressed: n == 0 ? null : () => unawaited(_next()),
         ),
       ],
-      body: ListView.builder(
+      body: CustomScrollView(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
-        itemCount: rows.length + 1,
-        itemBuilder: (context, i) => i > 0
-            ? rows[i - 1]
-            : Column(
+        slivers: [
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(24, 10, 24, 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const BigTitle('What do you\npay for?'),
-                  const FieldLabel('Search, or type your own', top: 18),
-                  TextField(
-                    controller: _query,
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.done,
-                    inputFormatters: [LengthLimitingTextInputFormatter(60)],
-                    style: const TextStyle(fontSize: 20),
-                    decoration: InputDecoration(
-                      suffixIcon: q.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: 'Clear search',
-                              icon: const Icon(Icons.close),
-                              onPressed: () => setState(_query.clear),
-                            ),
-                    ),
-                    onChanged: (_) {
-                      setState(() {});
-                      if (_scroll.hasClients) _scroll.jumpTo(0);
-                    },
-                  ),
+                  BigTitle('What do you\npay for?'),
+                  FieldLabel('Search, or type your own', top: 18),
                 ],
               ),
+            ),
+          ),
+          // Always within reach, however far down the list someone is.
+          PinnedHeaderSliver(
+            child: ColoredBox(
+              color: context.colors.background,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 6),
+                child: Semantics(
+                  label: 'Search, or type your own',
+                  child: _field(q),
+                ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+            sliver: SliverList.list(children: rows),
+          ),
+        ],
       ),
     );
   }
+
+  Widget _field(String q) => TextField(
+    controller: _query,
+    textCapitalization: TextCapitalization.sentences,
+    textInputAction: TextInputAction.done,
+    inputFormatters: [LengthLimitingTextInputFormatter(60)],
+    style: const TextStyle(fontSize: 20),
+    decoration: InputDecoration(
+      suffixIcon: q.isEmpty
+          ? null
+          : IconButton(
+              tooltip: 'Clear search',
+              icon: const Icon(Icons.close),
+              onPressed: () => setState(_query.clear),
+            ),
+    ),
+    onChanged: (_) {
+      setState(() {});
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+    },
+  );
 }
 
 class _Pick extends StatelessWidget {
