@@ -177,9 +177,10 @@ void main() {
     await t.pump();
     await film(t, 'gone', [300, 500, 800]);
     await _save(t, 'gone');
-    await t.tap(find.text('Done'));
+    await t.tap(find.textContaining('Next: '));
     await t.pump();
-    await film(t, 'calm', [150, 350, 700]);
+    await film(t, 'next', [150, 350, 700, 1100]);
+    await tap(t, find.text('Keep'));
     await _save(t, 'calm');
     await t.tap(find.textContaining('See all'));
     await t.pump();
